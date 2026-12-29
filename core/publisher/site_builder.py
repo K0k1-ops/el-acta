@@ -810,8 +810,8 @@ def build_site(nba_root: Path | None = None, out_dir: Path | None = None, noinde
     robots = "User-agent: *\nDisallow: /\n" if noindex else "User-agent: *\nAllow: /\n"
     (dist / "robots.txt").write_text(robots, encoding="utf-8")
 
-    (dist / "tiktokETzRKOZexgmU52hnWCJSOpbH2Sb18eyN.txt").write_text(
-        "tiktok-developers-site-verification=ETzRKOZexgmU52hnWCJSOpbH2Sb18eyN", encoding="utf-8"
+    (dist / "tiktok8hnAoyZErQ8X7WrxtsC2KXZAKWyaMzl6.txt").write_text(
+        "tiktok-developers-site-verification=8hnAoyZErQ8X7WrxtsC2KXZAKWyaMzl6", encoding="utf-8"
     )
 
     total_bytes = sum(f.stat().st_size for f in dist.rglob("*") if f.is_file())

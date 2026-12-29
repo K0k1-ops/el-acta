@@ -53,7 +53,7 @@ jobs:
       - name: Comprobar archivos de TikTok en producción
         run: |
           for u in \
-            "${PUBLIC_SITE_URL}/tiktokETzRKOZexgmU52hnWCJSOpbH2Sb18eyN.txt" \
+            "${PUBLIC_SITE_URL}/tiktok8hnAoyZErQ8X7WrxtsC2KXZAKWyaMzl6.txt" \
             "${PUBLIC_SITE_URL}/privacidad/" \
             "${PUBLIC_SITE_URL}/terminos/"; do
             ok=0
