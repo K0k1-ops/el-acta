@@ -22,8 +22,9 @@ SEARCH_ROOTS = [
     Path("output"),
 ]
 
-MAX_VIDEO_BYTES = 49 * 1024 * 1024  # margen bajo el límite de 50 MB de Telegram Bot API
+MAX_FILE_BYTES = 49 * 1024 * 1024  # margen bajo el límite de 50 MB de Telegram Bot API
 MAX_TG_CAPTION_UTF16 = 1024
+MAX_GROUP_SIZE = 10
 DEFAULT_SITE_URL = "https://el-acta.eric-mudarra.workers.dev"
 
 
@@ -65,6 +66,32 @@ def find_video(slot: str, target_date: str) -> Path:
             f"No se encontró {filename} para {target_date} en: {checked}"
         )
     return matches[0]
+
+
+def find_carousel_files(slot: str, target_date: str) -> list[Path]:
+    if slot == "daily":
+        cdir = Path("content/nba") / target_date / "social" / "carousel"
+    elif slot == "lupa":
+        cdir = Path("content/nba") / target_date / "lupa" / "carousel"
+    else:
+        cdir = Path("content/nba") / "_previews" / target_date / "carousel"
+
+    if cdir.is_dir():
+        manifest = cdir / "manifest.json"
+        if manifest.is_file():
+            data = json.loads(manifest.read_text(encoding="utf-8"))
+            names = [str(n).strip() for n in (data.get("slides") or []) if str(n).strip()]
+            files = [cdir / n for n in names if (cdir / n).is_file()]
+            if files:
+                return files
+        files = sorted(p for p in cdir.glob("slide_*.jpg") if p.is_file())
+        if files:
+            return files
+
+    raise FileNotFoundError(
+        f"No se encontró carrusel 4:5 para {slot}/{target_date} en {cdir} "
+        f"(ejecuta primero: python -m core.renderer.carousel_4x5 --slot {slot} --date {target_date})"
+    )
 
 
 def _find_text_file(directory: Path, preferred_name: str) -> Path | None:
@@ -114,11 +141,26 @@ def build_copy_text(slot: str, target_date: str, site_url: str) -> str:
     )
 
 
-def send_document(token: str, chat_id: str, video_path: Path, caption: str) -> None:
-    size = video_path.stat().st_size
-    if size > MAX_VIDEO_BYTES:
+def _run_tg_curl(cmd: list[str], token: str, action: str) -> None:
+    res = subprocess.run(cmd, capture_output=True, text=True, timeout=180)
+    if res.returncode != 0:
+        err = res.stderr.strip().replace(token, "***")
+        raise RuntimeError(f"curl falló (exit {res.returncode}): {err}")
+    try:
+        data = json.loads(res.stdout)
+    except json.JSONDecodeError as exc:
+        snippet = res.stdout[:200].replace(token, "***")
+        raise RuntimeError(f"Respuesta no JSON de Telegram: {snippet}") from exc
+    if not data.get("ok"):
+        desc = str(data.get("description", data)).replace(token, "***")
+        raise RuntimeError(f"Telegram {action} error: {desc}")
+
+
+def send_document(token: str, chat_id: str, file_path: Path, caption: str = "") -> None:
+    size = file_path.stat().st_size
+    if size > MAX_FILE_BYTES:
         raise RuntimeError(
-            f"{video_path} pesa {size / (1024 * 1024):.1f} MB (límite Telegram Bot API: 50 MB)."
+            f"{file_path} pesa {size / (1024 * 1024):.1f} MB (límite Telegram Bot API: 50 MB)."
         )
     url = f"https://api.telegram.org/bot{token}/sendDocument"
     cmd = [
@@ -131,23 +173,53 @@ def send_document(token: str, chat_id: str, video_path: Path, caption: str) -> N
         f"chat_id={chat_id}",
         "--form-string",
         "disable_content_type_detection=true",
-        "--form-string",
-        f"caption={_truncate_utf16(caption, MAX_TG_CAPTION_UTF16)}",
-        "-F",
-        f"document=@{video_path}",
     ]
-    res = subprocess.run(cmd, capture_output=True, text=True, timeout=180)
-    if res.returncode != 0:
-        err = res.stderr.strip().replace(token, "***")
-        raise RuntimeError(f"curl falló (exit {res.returncode}): {err}")
-    try:
-        data = json.loads(res.stdout)
-    except json.JSONDecodeError as exc:
-        snippet = res.stdout[:200].replace(token, "***")
-        raise RuntimeError(f"Respuesta no JSON de Telegram: {snippet}") from exc
-    if not data.get("ok"):
-        desc = str(data.get("description", data)).replace(token, "***")
-        raise RuntimeError(f"Telegram sendDocument error: {desc}")
+    if caption:
+        cmd.extend(["--form-string", f"caption={_truncate_utf16(caption, MAX_TG_CAPTION_UTF16)}"])
+    cmd.extend(["-F", f"document=@{file_path};filename={file_path.name}"])
+    _run_tg_curl(cmd, token, "sendDocument")
+
+
+def send_media_group_documents(
+    token: str, chat_id: str, file_paths: list[Path], caption: str = ""
+) -> None:
+    for p in file_paths:
+        size = p.stat().st_size
+        if size > MAX_FILE_BYTES:
+            raise RuntimeError(
+                f"{p} pesa {size / (1024 * 1024):.1f} MB (límite Telegram Bot API: 50 MB)."
+            )
+
+    batches = [file_paths[i : i + MAX_GROUP_SIZE] for i in range(0, len(file_paths), MAX_GROUP_SIZE)]
+    url = f"https://api.telegram.org/bot{token}/sendMediaGroup"
+
+    for b_idx, batch in enumerate(batches):
+        is_last_batch = b_idx == len(batches) - 1
+        if len(batch) == 1:
+            send_document(token, chat_id, batch[0], caption if is_last_batch else "")
+            continue
+        media_items: list[dict[str, object]] = []
+        cmd = [
+            "curl",
+            "-sS",
+            "-X",
+            "POST",
+            url,
+            "--form-string",
+            f"chat_id={chat_id}",
+        ]
+        for i, p in enumerate(batch):
+            item: dict[str, object] = {
+                "type": "document",
+                "media": f"attach://file{i}",
+                "disable_content_type_detection": True,
+            }
+            if is_last_batch and i == len(batch) - 1 and caption:
+                item["caption"] = caption
+            media_items.append(item)
+            cmd.extend(["-F", f"file{i}=@{p};filename={p.name}"])
+        cmd.extend(["--form-string", f"media={json.dumps(media_items, ensure_ascii=False)}"])
+        _run_tg_curl(cmd, token, "sendMediaGroup")
 
 
 def send_text(token: str, chat_id: str, text: str) -> None:
@@ -176,6 +248,7 @@ def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--slot", required=True, choices=sorted(SLOT_FILES))
     parser.add_argument("--date", required=True)
+    parser.add_argument("--mode", choices=("carousel", "video"), default="carousel")
     parser.add_argument("--caption-file", default="")
     parser.add_argument("--dry-run", action="store_true")
     args = parser.parse_args()
@@ -186,7 +259,6 @@ def main() -> int:
         or DEFAULT_SITE_URL
     )
 
-    video_path = find_video(args.slot, args.date)
     if args.caption_file and Path(args.caption_file).is_file():
         copy_text = Path(args.caption_file).read_text(encoding="utf-8").strip()
     else:
@@ -195,8 +267,48 @@ def main() -> int:
     caption_len = _utf16_len(copy_text)
     needs_extra_msg = caption_len > MAX_TG_CAPTION_UTF16
 
+    if args.mode == "carousel":
+        files = find_carousel_files(args.slot, args.date)
+        total_kb = sum(p.stat().st_size for p in files) // 1024
+        if args.dry_run:
+            print(f"DRY-RUN modo=carousel · {len(files)} láminas ({total_kb} KB):")
+            for p in files:
+                print(f"  - {p} ({p.stat().st_size // 1024} KB)")
+            print(
+                f"DRY-RUN longitud UTF-16: {caption_len} "
+                f"({'álbum + mensaje aparte (>1024)' if needs_extra_msg else 'en el mismo envío'})"
+            )
+            print("--- CAPTION ---")
+            print(copy_text)
+            return 0
+
+        token = os.environ.get("TELEGRAM_BOT_TOKEN", "").strip()
+        chat_id = os.environ.get("TELEGRAM_TIKTOK_CHAT_ID", "").strip()
+        if not token or not chat_id:
+            raise SystemExit("ERROR: faltan TELEGRAM_BOT_TOKEN o TELEGRAM_TIKTOK_CHAT_ID.")
+
+        inline_caption = "" if needs_extra_msg else copy_text
+        if len(files) == 1:
+            send_document(token, chat_id, files[0], inline_caption)
+        else:
+            send_media_group_documents(token, chat_id, files, inline_caption)
+        if needs_extra_msg:
+            send_text(token, chat_id, copy_text)
+            print(
+                f"OK: enviadas {len(files)} láminas como documentos + copy completo aparte "
+                f"({caption_len} UTF-16 > {MAX_TG_CAPTION_UTF16})."
+            )
+        else:
+            print(
+                f"OK: enviadas {len(files)} láminas ({total_kb} KB) con descripción completa "
+                f"({caption_len} UTF-16)."
+            )
+        return 0
+
+    # --- Respaldo mode=video ---
+    video_path = find_video(args.slot, args.date)
     if args.dry_run:
-        print(f"DRY-RUN archivo: {video_path} ({video_path.stat().st_size} bytes)")
+        print(f"DRY-RUN modo=video · archivo: {video_path} ({video_path.stat().st_size} bytes)")
         print(
             f"DRY-RUN longitud UTF-16: {caption_len} "
             f"({'2 mensajes: supera 1024' if needs_extra_msg else '1 solo mensaje'})"
@@ -210,7 +322,7 @@ def main() -> int:
     if not token or not chat_id:
         raise SystemExit("ERROR: faltan TELEGRAM_BOT_TOKEN o TELEGRAM_TIKTOK_CHAT_ID.")
 
-    send_document(token, chat_id, video_path, copy_text)
+    send_document(token, chat_id, video_path, "" if needs_extra_msg else copy_text)
     if needs_extra_msg:
         send_text(token, chat_id, copy_text)
         print(
@@ -220,7 +332,7 @@ def main() -> int:
     else:
         print(
             f"OK: enviado documento {video_path} ({video_path.stat().st_size} bytes) "
-            f"con descripción completa ({caption_len} UTF-16) en 1 mensaje."
+            f"con descripción completa ({caption_len} UTF-16)."
         )
     return 0
 

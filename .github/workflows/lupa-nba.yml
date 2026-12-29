@@ -140,6 +140,11 @@ jobs:
             python -m core.renderer.slot_reel_mp4 --slot lupa --date "$T"
           fi
 
+      - name: Generar carrusel 4:5 (JPEG)
+        if: steps.gate.outputs.should_run == 'true' && steps.gate.outputs.mode != 'youtube-test'
+        run: |
+          python -m core.renderer.carousel_4x5 --slot lupa --date "${{ steps.gate.outputs.target_date }}"
+
       - name: Prueba en seco (mode=probe)
         if: steps.gate.outputs.should_run == 'true' && steps.gate.outputs.mode == 'probe'
         run: |
@@ -268,7 +273,7 @@ jobs:
             --mode "${{ steps.gate.outputs.mode }}" \
             --reason "Fallo subiendo La lupa a TikTok (revisar TIKTOK_REFRESH_TOKEN, estado de la app o secretos TIKTOK_*)."
 
-      - name: Enviar vídeo 9:16 de TikTok a Telegram privado
+      - name: Enviar carrusel 4:5 de TikTok a Telegram privado
         id: tiktok_telegram
         if: steps.gate.outputs.should_run == 'true' && steps.gate.outputs.mode == 'live'
         continue-on-error: true
@@ -303,7 +308,7 @@ jobs:
             --mode "${{ steps.gate.outputs.mode }}" \
             --reason "Fallo enviando La lupa a Telegram privado para TikTok manual (revisar TELEGRAM_TIKTOK_CHAT_ID o peso >50 MB)."
 
-      - name: Subir vídeo 9:16 a Instagram Reels
+      - name: Subir carrusel 4:5 a Instagram
         id: instagram_upload
         if: steps.gate.outputs.should_run == 'true' && steps.gate.outputs.mode == 'live'
         continue-on-error: true

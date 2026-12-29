@@ -250,6 +250,9 @@ def _copy_lupa(src: Path, dst: Path, date_str: str, noindex: bool) -> dict | Non
     v_path = lupa_src / "lupa_9x16.mp4"
     if v_path.exists():
         shutil.copy2(v_path, lupa_dst / v_path.name)
+    c_dir = lupa_src / "carousel"
+    if c_dir.is_dir():
+        shutil.copytree(c_dir, lupa_dst / "carousel", dirs_exist_ok=True)
     has_social = (src / "social" / "index.html").exists()
     (lupa_dst / "index.html").write_text(
         _render_lupa_page(date_str, angle, text, has_social=has_social, noindex=noindex),
@@ -720,6 +723,9 @@ def build_site(nba_root: Path | None = None, out_dir: Path | None = None, noinde
             pv_path = p_src / "previa_9x16.mp4"
             if pv_path.exists():
                 shutil.copy2(pv_path, dst_p / pv_path.name)
+            pc_dir = p_src / "carousel"
+            if pc_dir.is_dir():
+                shutil.copytree(pc_dir, dst_p / "carousel", dirs_exist_ok=True)
             p_text = (p_src / "previa.txt").read_text(encoding="utf-8").strip()
             (dst_p / "index.html").write_text(
                 _render_previa_page(p_date, p_data, p_text, noindex=noindex),

@@ -20,7 +20,9 @@ STATE_PATH = ROOT_DIR / "state" / "published.json"
 MADRID_TZ = ZoneInfo("Europe/Madrid")
 
 VALID_SLOTS = ("daily", "lupa", "previa")
+VALID_MODES = ("carousel", "reels")
 MAX_CAPTION_LEN = 2200
+MAX_CAROUSEL_ITEMS = 10
 DEFAULT_GRAPH_BASE = "https://graph.instagram.com"
 HASHTAGS = "#NBA #Baloncesto #ElActa"
 
@@ -58,6 +60,34 @@ def _default_video_relpath(slot: str, target_date: str) -> str:
     if slot == "lupa":
         return f"/nba/{target_date}/lupa/lupa_9x16.mp4"
     return f"/nba/previa/{target_date}/previa_9x16.mp4"
+
+
+def _default_carousel_dir_and_rel(slot: str, target_date: str) -> tuple[Path, str]:
+    if slot == "daily":
+        return (
+            CONTENT_DIR / "nba" / target_date / "social" / "carousel",
+            f"/nba/{target_date}/social/carousel",
+        )
+    if slot == "lupa":
+        return (
+            CONTENT_DIR / "nba" / target_date / "lupa" / "carousel",
+            f"/nba/{target_date}/lupa/carousel",
+        )
+    return (
+        CONTENT_DIR / "nba" / "_previews" / target_date / "carousel",
+        f"/nba/previa/{target_date}/carousel",
+    )
+
+
+def _list_carousel_files(carousel_dir: Path) -> list[Path]:
+    manifest = carousel_dir / "manifest.json"
+    if manifest.is_file():
+        data = json.loads(manifest.read_text(encoding="utf-8"))
+        names = [str(n).strip() for n in (data.get("slides") or []) if str(n).strip()]
+        files = [carousel_dir / n for n in names if (carousel_dir / n).is_file()]
+        if files:
+            return files
+    return sorted(p for p in carousel_dir.glob("slide_*.jpg") if p.is_file())
 
 
 def _finalize_caption(body: str, web_url: str | None) -> str:
@@ -195,11 +225,11 @@ def _safe_error_detail(resp: requests.Response, token: str) -> str:
     return _sanitize(str(err or data)[:300], token)
 
 
-def check_public_video_url(
-    video_url: str, retries: int = 1, delay_s: float = 10.0
+def check_public_media_url(
+    media_url: str, retries: int = 1, delay_s: float = 10.0, label: str = "Medio"
 ) -> dict[str, Any]:
-    if not video_url.startswith("https://"):
-        raise ValueError(f"Instagram requiere video_url HTTPS (actual: {video_url})")
+    if not media_url.startswith("https://"):
+        raise ValueError(f"Instagram requiere URL HTTPS (actual: {media_url})")
     last: dict[str, Any] = {
         "ok": False,
         "status": 0,
@@ -209,21 +239,23 @@ def check_public_video_url(
     attempts = max(1, retries)
     for attempt in range(1, attempts + 1):
         try:
-            resp = requests.head(video_url, allow_redirects=True, timeout=15)
+            resp = requests.head(media_url, allow_redirects=True, timeout=15)
             try:
                 if resp.status_code == 405:
                     resp.close()
                     resp = requests.get(
-                        video_url,
+                        media_url,
                         headers={"Range": "bytes=0-1"},
                         stream=True,
                         allow_redirects=True,
                         timeout=15,
                     )
+                ct = resp.headers.get("Content-Type", "")
+                is_html = ct.lower().startswith("text/html")
                 last = {
-                    "ok": resp.status_code in (200, 206),
+                    "ok": (resp.status_code in (200, 206)) and (not is_html),
                     "status": resp.status_code,
-                    "content_type": resp.headers.get("Content-Type", ""),
+                    "content_type": ct,
                     "content_length": resp.headers.get("Content-Length", ""),
                 }
             finally:
@@ -238,16 +270,24 @@ def check_public_video_url(
             }
         if last["ok"]:
             return last
-        retryable = last["status"] in (0, 404, 408, 425, 429) or last["status"] >= 500
+        retryable = (
+            last["status"] in (0, 200, 206, 404, 408, 425, 429) or last["status"] >= 500
+        )
         if attempt < attempts and retryable:
             print(
-                f"MP4 aún no disponible (intento {attempt}/{attempts}, HTTP {last['status']}); "
-                f"reintentando en {int(delay_s)}s..."
+                f"{label} aún no disponible (intento {attempt}/{attempts}, "
+                f"HTTP {last['status']}, {last['content_type']}); reintentando en {int(delay_s)}s..."
             )
             time.sleep(delay_s)
             continue
         break
     return last
+
+
+def check_public_video_url(
+    video_url: str, retries: int = 1, delay_s: float = 10.0
+) -> dict[str, Any]:
+    return check_public_media_url(video_url, retries=retries, delay_s=delay_s, label="MP4")
 
 
 def resolve_ig_user_id(api_base: str, token: str, explicit_id: str) -> str:
@@ -293,7 +333,7 @@ def create_reel_container(
         ) from None
     if resp.status_code not in (200, 201):
         raise RuntimeError(
-            f"Creación de contenedor falló ({resp.status_code}): {_safe_error_detail(resp, token)}"
+            f"Creación de contenedor Reel falló ({resp.status_code}): {_safe_error_detail(resp, token)}"
         )
     creation_id = str(resp.json().get("id") or "").strip()
     if not creation_id:
@@ -301,11 +341,81 @@ def create_reel_container(
     return creation_id
 
 
+def create_image_container(
+    api_base: str,
+    ig_user_id: str,
+    token: str,
+    image_url: str,
+    is_carousel_item: bool = False,
+    caption: str = "",
+) -> str:
+    payload: dict[str, str] = {
+        "image_url": image_url,
+        "access_token": token,
+    }
+    if is_carousel_item:
+        payload["is_carousel_item"] = "true"
+    elif caption:
+        payload["caption"] = caption
+    try:
+        resp = requests.post(
+            f"{api_base}/{ig_user_id}/media",
+            data=payload,
+            timeout=60,
+        )
+    except requests.RequestException as exc:
+        raise RuntimeError(
+            f"Error de red creando contenedor imagen: {_sanitize(str(exc), token)}"
+        ) from None
+    if resp.status_code not in (200, 201):
+        raise RuntimeError(
+            f"Creación de contenedor imagen falló ({resp.status_code}): {_safe_error_detail(resp, token)}"
+        )
+    creation_id = str(resp.json().get("id") or "").strip()
+    if not creation_id:
+        raise RuntimeError("Instagram no devolvió id del contenedor de imagen.")
+    return creation_id
+
+
+def create_carousel_container(
+    api_base: str, ig_user_id: str, token: str, child_ids: list[str], caption: str
+) -> str:
+    try:
+        resp = requests.post(
+            f"{api_base}/{ig_user_id}/media",
+            data={
+                "media_type": "CAROUSEL",
+                "children": ",".join(child_ids),
+                "caption": caption,
+                "access_token": token,
+            },
+            timeout=60,
+        )
+    except requests.RequestException as exc:
+        raise RuntimeError(
+            f"Error de red creando contenedor carrusel: {_sanitize(str(exc), token)}"
+        ) from None
+    if resp.status_code not in (200, 201):
+        raise RuntimeError(
+            f"Creación de contenedor carrusel falló ({resp.status_code}): {_safe_error_detail(resp, token)}"
+        )
+    creation_id = str(resp.json().get("id") or "").strip()
+    if not creation_id:
+        raise RuntimeError("Instagram no devolvió id del contenedor de carrusel.")
+    return creation_id
+
+
 def wait_for_container(
-    api_base: str, creation_id: str, token: str, max_wait_s: int = 180, poll_s: int = 5
+    api_base: str,
+    creation_id: str,
+    token: str,
+    max_wait_s: int = 180,
+    poll_s: int = 5,
+    allow_empty_status: bool = False,
 ) -> None:
     deadline = time.monotonic() + max_wait_s
     last_status = ""
+    empty_hits = 0
     while time.monotonic() < deadline:
         try:
             resp = requests.get(
@@ -324,13 +434,19 @@ def wait_for_container(
         data = resp.json()
         code = str(data.get("status_code") or "").upper()
         last_status = str(data.get("status") or code)
-        if code == "FINISHED":
+        if code in ("FINISHED", "PUBLISHED"):
             return
         if code in ("ERROR", "EXPIRED"):
-            raise RuntimeError(f"Instagram rechazó el procesamiento del vídeo ({code}): {last_status}")
+            raise RuntimeError(
+                f"Instagram rechazó el procesamiento ({code}): {last_status}"
+            )
+        if allow_empty_status and not code:
+            empty_hits += 1
+            if empty_hits >= 2:
+                return
         time.sleep(poll_s)
     raise RuntimeError(
-        f"Tiempo agotado esperando a que Instagram procese el vídeo (último estado: {last_status})."
+        f"Tiempo agotado esperando procesamiento de Instagram (último estado: {last_status})."
     )
 
 
@@ -348,7 +464,7 @@ def publish_container(
         )
     except requests.RequestException as exc:
         raise RuntimeError(
-            f"Error de red publicando Reel: {_sanitize(str(exc), token)}"
+            f"Error de red publicando en Instagram: {_sanitize(str(exc), token)}"
         ) from None
     if resp.status_code not in (200, 201):
         raise RuntimeError(
@@ -376,24 +492,30 @@ def fetch_permalink(api_base: str, media_id: str, token: str) -> str:
 
 def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(
-        description="Publica los vídeos 9:16 de El Acta (daily, lupa o previa) en Instagram Reels."
+        description="Publica carruseles 4:5 (por defecto) o Reels 9:16 de El Acta en Instagram."
     )
     parser.add_argument("--date", required=True, help="Fecha NBA YYYY-MM-DD")
     parser.add_argument(
         "--slot",
         choices=VALID_SLOTS,
         default="daily",
-        help="Slot editorial: daily (07:45), lupa (13:00) o previa (19:00)",
+        help="Slot editorial: daily (07:45), lupa (13:07) o previa (19:07)",
     )
-    parser.add_argument("--video-url", help="URL pública HTTPS alternativa al MP4")
+    parser.add_argument(
+        "--mode",
+        choices=VALID_MODES,
+        default="carousel",
+        help="Formato de publicación: carousel (por defecto) o reels",
+    )
+    parser.add_argument("--video-url", help="URL pública HTTPS alternativa al MP4 (solo mode=reels)")
     parser.add_argument(
         "--force", action="store_true", help="Publicar aunque ya figure en state/published.json"
     )
     parser.add_argument(
-        "--dry-run", action="store_true", help="Validar caption, archivo local y URL sin publicar"
+        "--dry-run", action="store_true", help="Validar caption, archivos locales y URLs sin publicar"
     )
     parser.add_argument(
-        "--check-url", action="store_true", help="Comprobar HTTP HEAD de la URL pública también en dry-run"
+        "--check-url", action="store_true", help="Comprobar HTTP HEAD de las URLs públicas también en dry-run"
     )
     return parser.parse_args()
 
@@ -437,15 +559,7 @@ def main() -> int:
             return 1
         caption = build_caption_from_previa(text_path, args.date)
 
-    if not args.video_url and not local_video.exists():
-        print(f"ERROR: no existe el vídeo local {local_video}", file=sys.stderr)
-        return 1
-
     base = _site_base()
-    video_url = (args.video_url or "").strip() or (
-        f"{base}{_default_video_relpath(args.slot, args.date)}" if base else ""
-    )
-
     state = load_state()
     existing = find_existing_upload(state, args.date, args.slot)
     if existing and not args.force and not args.dry_run:
@@ -461,15 +575,127 @@ def main() -> int:
         "PUBLIC_SITE_URL": bool(base),
     }
 
+    if args.mode == "carousel":
+        carousel_dir, rel_dir = _default_carousel_dir_and_rel(args.slot, args.date)
+        slide_files = _list_carousel_files(carousel_dir)
+        if not slide_files:
+            print(
+                f"ERROR: no hay láminas JPEG en {carousel_dir} "
+                f"(ejecuta primero: python -m core.renderer.carousel_4x5 --slot {args.slot} --date {args.date})",
+                file=sys.stderr,
+            )
+            return 1
+        if len(slide_files) > MAX_CAROUSEL_ITEMS:
+            print(f"AVISO: recortando carrusel de {len(slide_files)} a {MAX_CAROUSEL_ITEMS} láminas (límite Instagram).")
+            slide_files = slide_files[:MAX_CAROUSEL_ITEMS]
+        slide_urls = [f"{base}{rel_dir}/{p.name}" for p in slide_files] if base else []
+
+        if args.dry_run:
+            total_kb = sum(p.stat().st_size for p in slide_files) // 1024
+            print(f"DRY-RUN OK · {args.date}/{args.slot} (mode=carousel)")
+            print(f"Láminas locales: {len(slide_files)} ({total_kb} KB) en {carousel_dir}")
+            for p in slide_files:
+                print(f"  - {p.name} ({p.stat().st_size // 1024} KB)")
+            print(f"API base: {_api_base()}")
+            if slide_urls:
+                print(f"URLs públicas: {len(slide_urls)} (primera: {slide_urls[0]})")
+                if args.check_url:
+                    print(f"Sondeo primera URL: {check_public_media_url(slide_urls[0], label='JPG')}")
+            else:
+                print("URLs públicas: (falta PUBLIC_SITE_URL)")
+            print(f"Ya publicado en state: {'sí' if existing else 'no'}")
+            print(f"Variables presentes en entorno: {env_status}")
+            print(f"Caption ({len(caption)}/{MAX_CAPTION_LEN} chars):\n---\n{caption}\n---")
+            return 0
+
+        token = os.environ.get("IG_ACCESS_TOKEN", "").strip()
+        if not token:
+            print("ERROR: falta variable de entorno IG_ACCESS_TOKEN", file=sys.stderr)
+            return 1
+        if not slide_urls:
+            print("ERROR: falta PUBLIC_SITE_URL para publicar carrusel en Instagram", file=sys.stderr)
+            return 1
+
+        try:
+            for idx, url in enumerate(slide_urls):
+                retries = 10 if idx == 0 else 6
+                delay_s = 10.0 if idx == 0 else 5.0
+                probe = check_public_media_url(url, retries=retries, delay_s=delay_s, label=f"Lámina {idx + 1}")
+                if not probe["ok"]:
+                    raise RuntimeError(
+                        f"La URL pública de la lámina {idx + 1} no está disponible "
+                        f"(HTTP {probe['status']}, {probe['content_type']}): {url}"
+                    )
+
+            api_base = _api_base()
+            ig_user_id = resolve_ig_user_id(
+                api_base, token, os.environ.get("IG_USER_ID", "").strip()
+            )
+            if len(slide_urls) == 1:
+                media_type = "IMAGE"
+                creation_id = create_image_container(
+                    api_base, ig_user_id, token, slide_urls[0], is_carousel_item=False, caption=caption
+                )
+                wait_for_container(
+                    api_base, creation_id, token, max_wait_s=90, poll_s=3, allow_empty_status=True
+                )
+            else:
+                media_type = "CAROUSEL"
+                child_ids: list[str] = []
+                for idx, url in enumerate(slide_urls, 1):
+                    cid = create_image_container(
+                        api_base, ig_user_id, token, url, is_carousel_item=True
+                    )
+                    wait_for_container(
+                        api_base, cid, token, max_wait_s=90, poll_s=3, allow_empty_status=True
+                    )
+                    child_ids.append(cid)
+                    print(f"Contenedor lámina {idx}/{len(slide_urls)} listo: {cid}")
+                creation_id = create_carousel_container(
+                    api_base, ig_user_id, token, child_ids, caption
+                )
+                wait_for_container(
+                    api_base, creation_id, token, max_wait_s=120, poll_s=3, allow_empty_status=True
+                )
+
+            media_id = publish_container(api_base, ig_user_id, creation_id, token)
+            permalink = fetch_permalink(api_base, media_id, token)
+        except Exception as exc:
+            print(f"ERROR Instagram ({args.date}/{args.slot}): {_sanitize(str(exc), token)}", file=sys.stderr)
+            return 1
+
+        state.setdefault("instagram", {}).setdefault(args.date, []).append(
+            {
+                "slot": args.slot,
+                "media_type": media_type,
+                "media_id": media_id,
+                "creation_id": creation_id,
+                "permalink": permalink,
+                "slide_count": len(slide_urls),
+                "slide_urls": slide_urls,
+                "uploaded_at": datetime.now(MADRID_TZ).isoformat(),
+            }
+        )
+        save_state(state)
+        print(f"OK Instagram {media_type} publicado ({args.slot}, {len(slide_urls)} láminas): {permalink or media_id}")
+        return 0
+
+    # --- Respaldo mode=reels ---
+    if not args.video_url and not local_video.exists():
+        print(f"ERROR: no existe el vídeo local {local_video}", file=sys.stderr)
+        return 1
+    video_url = (args.video_url or "").strip() or (
+        f"{base}{_default_video_relpath(args.slot, args.date)}" if base else ""
+    )
+
     if args.dry_run:
-        print(f"DRY-RUN OK · {args.date}/{args.slot}")
+        print(f"DRY-RUN OK · {args.date}/{args.slot} (mode=reels)")
         if local_video.exists():
             print(f"Vídeo local: {local_video} ({local_video.stat().st_size / (1024 * 1024):.2f} MB)")
         print(f"API base: {_api_base()}")
         print(f"URL pública vídeo: {video_url or '(falta PUBLIC_SITE_URL)'}")
         if video_url and args.check_url:
-            probe = check_public_video_url(video_url)
-            print(f"Sondeo URL pública: {probe}")
+            print(f"Sondeo URL pública: {check_public_video_url(video_url)}")
         print(f"Ya publicado en state: {'sí' if existing else 'no'}")
         print(f"Variables presentes en entorno: {env_status}")
         print(f"Caption ({len(caption)}/{MAX_CAPTION_LEN} chars):\n---\n{caption}\n---")
@@ -505,6 +731,7 @@ def main() -> int:
     state.setdefault("instagram", {}).setdefault(args.date, []).append(
         {
             "slot": args.slot,
+            "media_type": "REELS",
             "media_id": media_id,
             "creation_id": creation_id,
             "permalink": permalink,

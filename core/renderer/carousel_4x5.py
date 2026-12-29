@@ -1,0 +1,715 @@
+from __future__ import annotations
+
+import argparse
+import json
+import shutil
+import subprocess
+import sys
+from functools import lru_cache
+from pathlib import Path
+from typing import Any
+
+from PIL import Image, ImageDraw, ImageFont
+
+from core.config import CONTENT_DIR, PALETTE
+
+W = 1080
+H = 1350
+MARGIN = 64
+
+PAPER = PALETTE.get("paper", "#F6F2E9")
+CARD_BG = PALETTE.get("card", "#FBF8F2")
+INK = PALETTE.get("ink", "#181615")
+MUTED = PALETTE.get("muted", "#6B655D")
+ACCENT = PALETTE.get("accent", "#B33A22")
+LINE = PALETTE.get("line", "#D8D0C2")
+SHADOW = "#E5DDD0"
+SOFT_BG = "#EFE9DD"
+HIGHLIGHT_BG = "#F3EAE2"
+
+RESAMPLE_LANCZOS = getattr(Image, "Resampling", Image).LANCZOS
+
+
+@lru_cache(maxsize=64)
+def _resolve_font_path(bold: bool = False, serif: bool = False) -> str | None:
+    if serif:
+        fc_patterns = (
+            ["Liberation Serif:style=Bold", "DejaVu Serif:style=Bold", "Noto Serif:style=Bold"]
+            if bold
+            else ["Liberation Serif:style=Regular", "DejaVu Serif:style=Regular", "Noto Serif:style=Regular"]
+        )
+        fallbacks = (
+            [
+                "/usr/share/fonts/truetype/liberation/LiberationSerif-Bold.ttf",
+                "/usr/share/fonts/truetype/dejavu/DejaVuSerif-Bold.ttf",
+                "/usr/share/fonts/truetype/noto/NotoSerif-Bold.ttf",
+                "/usr/share/fonts/truetype/freefont/FreeSerifBold.ttf",
+            ]
+            if bold
+            else [
+                "/usr/share/fonts/truetype/liberation/LiberationSerif-Regular.ttf",
+                "/usr/share/fonts/truetype/dejavu/DejaVuSerif.ttf",
+                "/usr/share/fonts/truetype/noto/NotoSerif-Regular.ttf",
+                "/usr/share/fonts/truetype/freefont/FreeSerif.ttf",
+            ]
+        )
+    else:
+        fc_patterns = (
+            ["Liberation Sans:style=Bold", "DejaVu Sans:style=Bold", "Noto Sans:style=Bold"]
+            if bold
+            else ["Liberation Sans:style=Regular", "DejaVu Sans:style=Regular", "Noto Sans:style=Regular"]
+        )
+        fallbacks = (
+            [
+                "/usr/share/fonts/truetype/liberation/LiberationSans-Bold.ttf",
+                "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf",
+                "/usr/share/fonts/truetype/noto/NotoSans-Bold.ttf",
+                "/usr/share/fonts/truetype/freefont/FreeSansBold.ttf",
+            ]
+            if bold
+            else [
+                "/usr/share/fonts/truetype/liberation/LiberationSans-Regular.ttf",
+                "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf",
+                "/usr/share/fonts/truetype/noto/NotoSans-Regular.ttf",
+                "/usr/share/fonts/truetype/freefont/FreeSans.ttf",
+            ]
+        )
+
+    for fp in fallbacks:
+        if Path(fp).is_file():
+            return fp
+
+    if shutil.which("fc-match"):
+        for pat in fc_patterns:
+            try:
+                out = subprocess.check_output(
+                    ["fc-match", "-f", "%{file}", pat],
+                    text=True,
+                    stderr=subprocess.DEVNULL,
+                    timeout=5,
+                ).strip()
+                if out and Path(out).is_file():
+                    return out
+            except Exception:
+                continue
+    return None
+
+
+@lru_cache(maxsize=128)
+def _font(size: int, bold: bool = False, serif: bool = False) -> ImageFont.FreeTypeFont | ImageFont.ImageFont:
+    fp = _resolve_font_path(bold=bold, serif=serif)
+    if fp:
+        try:
+            return ImageFont.truetype(fp, size)
+        except OSError:
+            pass
+    try:
+        return ImageFont.load_default(size=size)
+    except TypeError:
+        return ImageFont.load_default()
+
+
+def _text_w(draw: ImageDraw.ImageDraw, text: str, font: Any) -> int:
+    if not text:
+        return 0
+    box = draw.textbbox((0, 0), text, font=font)
+    return int(box[2] - box[0])
+
+
+def _fit_line(draw: ImageDraw.ImageDraw, text: str, font: Any, max_w: int) -> str:
+    clean = " ".join(str(text or "").split())
+    if _text_w(draw, clean, font) <= max_w:
+        return clean
+    out = clean
+    while len(out) > 1 and _text_w(draw, out + "…", font) > max_w:
+        out = out[:-1]
+    return out.rstrip(" ,.;:-") + "…"
+
+
+def _shrink_font(
+    draw: ImageDraw.ImageDraw,
+    text: str,
+    start_size: int,
+    min_size: int,
+    max_w: int,
+    bold: bool = True,
+    serif: bool = False,
+) -> Any:
+    size = start_size
+    while size > min_size:
+        f = _font(size, bold=bold, serif=serif)
+        if _text_w(draw, text, f) <= max_w:
+            return f
+        size -= 2
+    return _font(min_size, bold=bold, serif=serif)
+
+
+def _wrap_lines(draw: ImageDraw.ImageDraw, text: str, font: Any, max_w: int, max_lines: int) -> list[str]:
+    words = " ".join(str(text or "").split()).split()
+    if not words:
+        return []
+    lines: list[str] = []
+    cur = ""
+    for w in words:
+        cand = w if not cur else f"{cur} {w}"
+        if _text_w(draw, cand, font) <= max_w:
+            cur = cand
+        else:
+            if cur:
+                lines.append(cur)
+                if len(lines) == max_lines:
+                    lines[-1] = _fit_line(draw, lines[-1] + " " + w, font, max_w)
+                    return lines
+            cur = w
+    if cur:
+        lines.append(_fit_line(draw, cur, font, max_w))
+    return lines[:max_lines]
+
+
+def _format_date_es(iso_date: str) -> str:
+    parts = (iso_date or "").split("-")
+    if len(parts) == 3:
+        return f"{parts[2]}/{parts[1]}/{parts[0]}"
+    return iso_date
+
+
+def _fmt_diff(val: Any) -> str:
+    if val is None or val == "":
+        return "—"
+    if isinstance(val, str):
+        s = val.strip()
+        if not s:
+            return "—"
+        try:
+            num = float(s.replace(",", "."))
+        except ValueError:
+            return s
+    else:
+        try:
+            num = float(val)
+        except (TypeError, ValueError):
+            return str(val)
+    if num > 0:
+        return f"+{num:.1f}" if abs(num - round(num)) > 0.05 else f"+{int(round(num))}"
+    return f"{num:.1f}" if abs(num - round(num)) > 0.05 else f"{int(round(num))}"
+
+
+def _fmt_rank(val: Any) -> str:
+    if val is None or val == "":
+        return ""
+    s = str(val).strip()
+    if not s:
+        return ""
+    return s if s.startswith("#") else f"#{s}"
+
+
+def _save_jpeg(img: Image.Image, out_path: Path, quality: int = 92) -> None:
+    if img.mode in ("RGBA", "LA", "P"):
+        rgba = img.convert("RGBA")
+        bg = Image.new("RGB", rgba.size, PAPER)
+        bg.paste(rgba, mask=rgba.split()[-1])
+        rgb = bg
+    elif img.mode != "RGB":
+        rgb = img.convert("RGB")
+    else:
+        rgb = img
+
+    if rgb.size != (W, H):
+        canvas = Image.new("RGB", (W, H), PAPER)
+        ratio = min(W / rgb.width, H / rgb.height)
+        nw = max(1, int(round(rgb.width * ratio)))
+        nh = max(1, int(round(rgb.height * ratio)))
+        resized = rgb.resize((nw, nh), RESAMPLE_LANCZOS)
+        canvas.paste(resized, ((W - nw) // 2, (H - nh) // 2))
+        rgb = canvas
+
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    rgb.save(out_path, format="JPEG", quality=quality, optimize=True, progressive=False)
+
+
+def _clean_carousel_dir(out_dir: Path) -> None:
+    out_dir.mkdir(parents=True, exist_ok=True)
+    for old in out_dir.glob("slide_*.jpg"):
+        old.unlink(missing_ok=True)
+
+
+def _write_manifest(out_dir: Path, slot: str, target_date: str, slide_paths: list[Path]) -> None:
+    manifest = {
+        "slot": slot,
+        "date": target_date,
+        "format": "carousel_4x5",
+        "width": W,
+        "height": H,
+        "slides": [p.name for p in slide_paths],
+    }
+    (out_dir / "manifest.json").write_text(
+        json.dumps(manifest, ensure_ascii=False, indent=2) + "\n",
+        encoding="utf-8",
+    )
+
+
+def _new_chrome(kicker: str, date_label: str, idx: int, total: int) -> tuple[Image.Image, ImageDraw.ImageDraw]:
+    img = Image.new("RGB", (W, H), PAPER)
+    draw = ImageDraw.Draw(img)
+
+    # Línea de cabecera superior
+    draw.rectangle((0, 0, W, 10), fill=ACCENT)
+
+    f_kicker = _font(22, bold=True, serif=False)
+    f_date = _font(22, bold=False, serif=False)
+    draw.text((MARGIN, 52), kicker.upper(), font=f_kicker, fill=ACCENT)
+    dw = _text_w(draw, date_label, f_date)
+    draw.text((W - MARGIN - dw, 52), date_label, font=f_date, fill=MUTED)
+    draw.line((MARGIN, 96, W - MARGIN, 96), fill=LINE, width=2)
+
+    # Pie editorial con paginación
+    draw.line((MARGIN, H - 92, W - MARGIN, H - 92), fill=LINE, width=2)
+    f_foot = _font(21, bold=False, serif=False)
+    f_brand = _font(21, bold=True, serif=True)
+    draw.text((MARGIN, H - 66), "EL ACTA", font=f_brand, fill=INK)
+    bw = _text_w(draw, "EL ACTA", f_brand)
+    draw.text((MARGIN + bw + 14, H - 66), "· Datos verificados · Sin ruido", font=f_foot, fill=MUTED)
+
+    page = f"{idx} / {total}"
+    pw = _text_w(draw, page, _font(22, bold=True, serif=False))
+    draw.text((W - MARGIN - pw, H - 67), page, font=_font(22, bold=True, serif=False), fill=INK)
+    return img, draw
+
+
+def _draw_shadow_card(draw: ImageDraw.ImageDraw, box: tuple[int, int, int, int], radius: int = 20, fill: str = CARD_BG) -> None:
+    x0, y0, x1, y1 = box
+    draw.rounded_rectangle((x0 + 6, y0 + 8, x1 + 6, y1 + 8), radius=radius, fill=SHADOW)
+    draw.rounded_rectangle(box, radius=radius, fill=fill, outline=LINE, width=2)
+
+
+def _draw_pill(
+    draw: ImageDraw.ImageDraw,
+    x: int,
+    y: int,
+    text: str,
+    bg: str = SOFT_BG,
+    fg: str = INK,
+    size: int = 22,
+    pad_x: int = 18,
+    pad_y: int = 9,
+) -> int:
+    font = _font(size, bold=True, serif=False)
+    tw = _text_w(draw, text, font)
+    box_w = tw + pad_x * 2
+    box_h = size + pad_y * 2
+    draw.rounded_rectangle((x, y, x + box_w, y + box_h), radius=box_h // 2, fill=bg)
+    draw.text((x + pad_x, y + pad_y - 2), text, font=font, fill=fg)
+    return box_w
+
+
+def _render_lupa_metrics_slide(lupa: dict[str, Any], date_label: str, idx: int, total: int, out_path: Path) -> None:
+    img, draw = _new_chrome("EL ACTA · LA LUPA", date_label, idx, total)
+    content_w = W - MARGIN * 2
+
+    title = str(lupa.get("title") or "La lupa")
+    subtitle = str(lupa.get("subtitle") or "")
+    f_title = _shrink_font(draw, title, 58, 36, content_w, bold=True, serif=True)
+    draw.text((MARGIN, 132), _fit_line(draw, title, f_title, content_w), font=f_title, fill=INK)
+    if subtitle:
+        draw.text((MARGIN, 206), _fit_line(draw, subtitle, _font(28, bold=False), content_w), font=_font(28, bold=False), fill=MUTED)
+
+    # Tarjeta de cifra protagonista + barra
+    hero_box = (MARGIN, 272, W - MARGIN, 616)
+    _draw_shadow_card(draw, hero_box, radius=22, fill=CARD_BG)
+    hero = str(lupa.get("hero") or "—")
+    hero_sub = str(lupa.get("hero_sub") or "")
+    f_hero = _shrink_font(draw, hero, 120, 68, content_w - 96, bold=True, serif=True)
+    draw.text((MARGIN + 48, 314), hero, font=f_hero, fill=ACCENT)
+    if hero_sub:
+        draw.text(
+            (MARGIN + 48, 456),
+            _fit_line(draw, hero_sub, _font(30, bold=False), content_w - 96),
+            font=_font(30, bold=False),
+            fill=INK,
+        )
+
+    bar_raw = lupa.get("bar_pct")
+    bar_label = str(lupa.get("bar_label") or "").strip()
+    if bar_raw is not None:
+        try:
+            bar_pct = max(0.0, min(100.0, float(str(bar_raw).replace(",", "."))))
+        except (TypeError, ValueError):
+            bar_pct = None
+        if bar_pct is not None:
+            bx0, bx1 = MARGIN + 48, W - MARGIN - 48
+            by = 538
+            draw.rounded_rectangle((bx0, by, bx1, by + 26), radius=13, fill=SOFT_BG)
+            fill_w = max(26, int(round((bx1 - bx0) * (bar_pct / 100.0))))
+            draw.rounded_rectangle((bx0, by, min(bx1, bx0 + fill_w), by + 26), radius=13, fill=ACCENT)
+            if bar_label:
+                draw.text((bx0, by - 36), _fit_line(draw, bar_label, _font(23, bold=True), bx1 - bx0), font=_font(23, bold=True), fill=MUTED)
+
+    # Rejilla 2x2 de métricas
+    metrics = [m for m in (lupa.get("metrics") or []) if isinstance(m, dict)][:4]
+    if metrics:
+        draw.text((MARGIN, 668), "DESGLOSE VERIFICADO", font=_font(23, bold=True), fill=MUTED)
+        gap = 28
+        cell_w = (content_w - gap) // 2
+        cell_h = 216
+        top_y = 716
+        for i, m in enumerate(metrics):
+            col = i % 2
+            row = i // 2
+            cx0 = MARGIN + col * (cell_w + gap)
+            cy0 = top_y + row * (cell_h + gap)
+            _draw_shadow_card(draw, (cx0, cy0, cx0 + cell_w, cy0 + cell_h), radius=18, fill=CARD_BG)
+            label = str(m.get("label") or "").upper()
+            val = str(m.get("value") if m.get("value") is not None else "—")
+            draw.text((cx0 + 34, cy0 + 38), _fit_line(draw, label, _font(22, bold=True), cell_w - 68), font=_font(22, bold=True), fill=MUTED)
+            f_val = _shrink_font(draw, val, 60, 34, cell_w - 68, bold=True, serif=True)
+            draw.text((cx0 + 34, cy0 + 96), _fit_line(draw, val, f_val, cell_w - 68), font=f_val, fill=INK)
+
+    _save_jpeg(img, out_path)
+
+
+def _render_lupa_note_slide(lupa: dict[str, Any], date_label: str, idx: int, total: int, out_path: Path) -> None:
+    img, draw = _new_chrome("EL ACTA · LA LUPA", date_label, idx, total)
+    content_w = W - MARGIN * 2
+
+    kicker = str(lupa.get("kicker") or "LECTURA DEL DATO")
+    _draw_pill(draw, MARGIN, 144, kicker, bg=HIGHLIGHT_BG, fg=ACCENT, size=21)
+
+    headline = str(lupa.get("short_line") or lupa.get("title") or "").strip()
+    f_head = _font(44, bold=True, serif=True)
+    h_lines = _wrap_lines(draw, headline, f_head, content_w, 4)
+    y = 232
+    for ln in h_lines:
+        draw.text((MARGIN, y), ln, font=f_head, fill=INK)
+        y += 58
+
+    draw.line((MARGIN, y + 24, MARGIN + 160, y + 24), fill=ACCENT, width=5)
+
+    note_box_y0 = max(y + 68, 520)
+    note_box_y1 = 1090
+    _draw_shadow_card(draw, (MARGIN, note_box_y0, W - MARGIN, note_box_y1), radius=22, fill=CARD_BG)
+    draw.text((MARGIN + 44, note_box_y0 + 40), "CONTEXTO NUMÉRICO", font=_font(22, bold=True), fill=MUTED)
+
+    note_text = str(lupa.get("note") or "").strip()
+    f_note = _font(32, bold=False, serif=False)
+    n_lines = _wrap_lines(draw, note_text, f_note, content_w - 88, 9)
+    ny = note_box_y0 + 96
+    for ln in n_lines:
+        draw.text((MARGIN + 44, ny), ln, font=f_note, fill=INK)
+        ny += 48
+
+    # Meta del protagonista
+    meta_parts = []
+    if lupa.get("team"):
+        meta_parts.append(str(lupa["team"]))
+    if lupa.get("jersey") not in (None, ""):
+        meta_parts.append(f"#{lupa['jersey']}")
+    if lupa.get("subtitle"):
+        meta_parts.append(str(lupa["subtitle"]))
+    if meta_parts:
+        draw.text((MARGIN, 1140), " · ".join(meta_parts), font=_font(25, bold=True), fill=INK)
+    draw.text(
+        (MARGIN, 1184),
+        "Ficha completa y datos de la jornada en el enlace de la descripción.",
+        font=_font(23, bold=False),
+        fill=MUTED,
+    )
+    _save_jpeg(img, out_path)
+
+
+def _render_previa_featured_slide(
+    previa: dict[str, Any], featured: dict[str, Any], date_label: str, idx: int, total: int, out_path: Path
+) -> None:
+    tz_label = str(previa.get("tz_label") or featured.get("tz_label") or "CET")
+    img, draw = _new_chrome(f"EL ACTA · LA PREVIA ({tz_label})", date_label, idx, total)
+    content_w = W - MARGIN * 2
+
+    _draw_pill(draw, MARGIN, 138, "PARTIDO DESTACADO", bg=HIGHLIGHT_BG, fg=ACCENT, size=22)
+    tipoff = str(featured.get("tipoff_cet") or "—")
+    tip_pill = f"Tip-off {tipoff} {tz_label}"
+    tw = _text_w(draw, tip_pill, _font(22, bold=True)) + 36
+    _draw_pill(draw, W - MARGIN - tw, 138, tip_pill, bg=INK, fg=PAPER, size=22)
+
+    away_code = str(featured.get("away") or "")
+    home_code = str(featured.get("home") or "")
+    matchup = f"{away_code}  vs  {home_code}"
+    f_match = _shrink_font(draw, matchup, 92, 54, content_w, bold=True, serif=True)
+    mw = _text_w(draw, matchup, f_match)
+    draw.text(((W - mw) // 2, 232), matchup, font=f_match, fill=INK)
+
+    sub = f"{featured.get('away_name', away_code)} en {featured.get('home_name', home_code)}"
+    f_sub = _shrink_font(draw, sub, 28, 20, content_w, bold=False)
+    sw = _text_w(draw, sub, f_sub)
+    draw.text(((W - sw) // 2, 348), sub, font=f_sub, fill=MUTED)
+
+    gap = 32
+    card_w = (content_w - gap) // 2
+    cy0, cy1 = 428, 1142
+    sides = [
+        ("away", "VISITANTE", MARGIN),
+        ("home", "LOCAL", MARGIN + card_w + gap),
+    ]
+    for prefix, role, cx0 in sides:
+        _draw_shadow_card(draw, (cx0, cy0, cx0 + card_w, cy1), radius=22, fill=CARD_BG)
+        draw.text((cx0 + 36, cy0 + 36), role, font=_font(21, bold=True), fill=ACCENT if prefix == "home" else MUTED)
+        code = str(featured.get(prefix) or "")
+        name = str(featured.get(f"{prefix}_name") or code)
+        draw.text((cx0 + 36, cy0 + 78), code, font=_font(54, bold=True, serif=True), fill=INK)
+        draw.text(
+            (cx0 + 36, cy0 + 148),
+            _fit_line(draw, name, _font(26, bold=False), card_w - 72),
+            font=_font(26, bold=False),
+            fill=MUTED,
+        )
+        draw.line((cx0 + 36, cy0 + 204, cx0 + card_w - 36, cy0 + 204), fill=LINE, width=2)
+
+        rows = [
+            ("Récord", str(featured.get(f"{prefix}_record") or "—")),
+            ("Puesto", _fmt_rank(featured.get(f"{prefix}_rank")) or "—"),
+            ("Dif. pts", _fmt_diff(featured.get(f"{prefix}_diff"))),
+            ("Últimos 10", str(featured.get(f"{prefix}_l10") or "—")),
+            ("Racha", str(featured.get(f"{prefix}_streak") or "—")),
+        ]
+        ry = cy0 + 238
+        for lbl, val in rows:
+            draw.text((cx0 + 36, ry), lbl, font=_font(24, bold=False), fill=MUTED)
+            vw = _text_w(draw, val, _font(30, bold=True))
+            draw.text((cx0 + card_w - 36 - vw, ry - 4), val, font=_font(30, bold=True), fill=INK)
+            ry += 90
+
+    games_count = int(previa.get("games_count", len(previa.get("games") or [])))
+    foot_note = f"{games_count} partidos programados esta madrugada · Todos los horarios en {tz_label}"
+    fw = _text_w(draw, foot_note, _font(23, bold=False))
+    draw.text(((W - fw) // 2, 1184), foot_note, font=_font(23, bold=False), fill=MUTED)
+    _save_jpeg(img, out_path)
+
+
+def _render_previa_agenda_slide(
+    previa: dict[str, Any],
+    chunk: list[dict[str, Any]],
+    featured_id: str,
+    title: str,
+    date_label: str,
+    idx: int,
+    total: int,
+    out_path: Path,
+) -> None:
+    tz_label = str(previa.get("tz_label") or "CET")
+    img, draw = _new_chrome(f"EL ACTA · LA PREVIA ({tz_label})", date_label, idx, total)
+    content_w = W - MARGIN * 2
+
+    draw.text((MARGIN, 128), title, font=_font(50, bold=True, serif=True), fill=INK)
+    draw.text((MARGIN, 194), f"Horarios en {tz_label} · Visitante @ Local", font=_font(24, bold=False), fill=MUTED)
+
+    top_y = 258
+    row_h = min(92, max(76, 940 // max(1, len(chunk))))
+    for r_i, g in enumerate(chunk):
+        ry0 = top_y + r_i * row_h
+        ry1 = ry0 + row_h - 10
+        is_feat = bool(featured_id) and str(g.get("game_id") or "") == featured_id
+        bg = HIGHLIGHT_BG if is_feat else CARD_BG
+        draw.rounded_rectangle((MARGIN, ry0, W - MARGIN, ry1), radius=14, fill=bg, outline=ACCENT if is_feat else LINE, width=2)
+        if is_feat:
+            draw.rounded_rectangle((MARGIN, ry0, MARGIN + 10, ry1), radius=6, fill=ACCENT)
+
+        tip = str(g.get("tipoff_cet") or "—")
+        draw.text((MARGIN + 28, ry0 + (ry1 - ry0) // 2 - 15), tip, font=_font(28, bold=True), fill=ACCENT if is_feat else INK)
+
+        away = str(g.get("away") or "")
+        home = str(g.get("home") or "")
+        match = f"{away}  @  {home}"
+        draw.text((MARGIN + 170, ry0 + (ry1 - ry0) // 2 - 17), match, font=_font(31, bold=True, serif=True), fill=INK)
+
+        recs = f"{g.get('away_record', '—')}  ·  {g.get('home_record', '—')}"
+        rw = _text_w(draw, recs, _font(25, bold=False))
+        draw.text((W - MARGIN - 28 - rw, ry0 + (ry1 - ry0) // 2 - 14), recs, font=_font(25, bold=False), fill=MUTED)
+
+        if is_feat:
+            tag = "DESTACADO"
+            draw.text((MARGIN + 470, ry0 + (ry1 - ry0) // 2 - 12), tag, font=_font(20, bold=True), fill=ACCENT)
+
+    _save_jpeg(img, out_path)
+
+
+def _render_previa_duels_slide(
+    previa: dict[str, Any], duels: list[dict[str, Any]], date_label: str, idx: int, total: int, out_path: Path
+) -> None:
+    tz_label = str(previa.get("tz_label") or "CET")
+    img, draw = _new_chrome(f"EL ACTA · LA PREVIA ({tz_label})", date_label, idx, total)
+    content_w = W - MARGIN * 2
+
+    draw.text((MARGIN, 128), "Otros duelos a seguir", font=_font(50, bold=True, serif=True), fill=INK)
+    draw.text((MARGIN, 194), "Selección por nivel combinado y balance en la clasificación", font=_font(24, bold=False), fill=MUTED)
+
+    y = 268
+    card_h = 282
+    gap = 34
+    for g in duels[:3]:
+        _draw_shadow_card(draw, (MARGIN, y, W - MARGIN, y + card_h), radius=20, fill=CARD_BG)
+        tip = f"{g.get('tipoff_cet', '—')} {tz_label}"
+        _draw_pill(draw, MARGIN + 34, y + 32, tip, bg=INK, fg=PAPER, size=21)
+
+        away = str(g.get("away") or "")
+        home = str(g.get("home") or "")
+        title = f"{away}  @  {home}"
+        draw.text((MARGIN + 34, y + 98), title, font=_font(54, bold=True, serif=True), fill=INK)
+
+        names = f"{g.get('away_name', away)} vs {g.get('home_name', home)}"
+        draw.text(
+            (MARGIN + 34, y + 170),
+            _fit_line(draw, names, _font(25, bold=False), content_w - 68),
+            font=_font(25, bold=False),
+            fill=MUTED,
+        )
+
+        a_meta = f"{away}: {g.get('away_record', '—')} ({_fmt_rank(g.get('away_rank')) or '—'}) · Dif {_fmt_diff(g.get('away_diff'))}"
+        h_meta = f"{home}: {g.get('home_record', '—')} ({_fmt_rank(g.get('home_rank')) or '—'}) · Dif {_fmt_diff(g.get('home_diff'))}"
+        draw.line((MARGIN + 34, y + 218, W - MARGIN - 34, y + 218), fill=LINE, width=2)
+        draw.text((MARGIN + 34, y + 234), _fit_line(draw, a_meta, _font(22, bold=True), (content_w - 92) // 2), font=_font(22, bold=True), fill=INK)
+        hw = _text_w(draw, h_meta, _font(22, bold=True))
+        draw.text(
+            (max(MARGIN + content_w // 2, W - MARGIN - 34 - hw), y + 234),
+            _fit_line(draw, h_meta, _font(22, bold=True), (content_w - 92) // 2),
+            font=_font(22, bold=True),
+            fill=INK,
+        )
+        y += card_h + gap
+
+    _save_jpeg(img, out_path)
+
+
+def build_daily_carousel(slate_date: str) -> list[Path]:
+    social_dir = CONTENT_DIR / "nba" / slate_date / "social"
+    pngs = sorted(social_dir.glob("slide_*.png"))
+    if not pngs:
+        raise FileNotFoundError(f"No se encontraron láminas slide_*.png en {social_dir}")
+    out_dir = social_dir / "carousel"
+    _clean_carousel_dir(out_dir)
+    out_paths: list[Path] = []
+    for idx, src in enumerate(pngs, 1):
+        dst = out_dir / f"slide_{idx:02d}.jpg"
+        with Image.open(src) as im:
+            _save_jpeg(im, dst)
+        out_paths.append(dst)
+    _write_manifest(out_dir, "daily", slate_date, out_paths)
+    return out_paths
+
+
+def build_lupa_carousel(slate_date: str) -> list[Path]:
+    slot_dir = CONTENT_DIR / "nba" / slate_date / "lupa"
+    json_path = slot_dir / "lupa.json"
+    if not json_path.exists():
+        raise FileNotFoundError(f"No existe {json_path}")
+    lupa = json.loads(json_path.read_text(encoding="utf-8"))
+    date_label = str(lupa.get("date_es") or _format_date_es(slate_date))
+    card_path = slot_dir / "lupa_card.png"
+
+    out_dir = slot_dir / "carousel"
+    _clean_carousel_dir(out_dir)
+    out_paths: list[Path] = []
+
+    has_card = card_path.exists()
+    total = 3 if has_card else 2
+    idx = 1
+
+    if has_card:
+        p1 = out_dir / f"slide_{idx:02d}.jpg"
+        with Image.open(card_path) as im:
+            _save_jpeg(im, p1)
+        out_paths.append(p1)
+        idx += 1
+
+    p_metrics = out_dir / f"slide_{idx:02d}.jpg"
+    _render_lupa_metrics_slide(lupa, date_label, idx, total, p_metrics)
+    out_paths.append(p_metrics)
+    idx += 1
+
+    p_note = out_dir / f"slide_{idx:02d}.jpg"
+    _render_lupa_note_slide(lupa, date_label, idx, total, p_note)
+    out_paths.append(p_note)
+
+    _write_manifest(out_dir, "lupa", slate_date, out_paths)
+    return out_paths
+
+
+def build_previa_carousel(preview_date: str) -> list[Path]:
+    slot_dir = CONTENT_DIR / "nba" / "_previews" / preview_date
+    json_path = slot_dir / "previa.json"
+    if not json_path.exists():
+        raise FileNotFoundError(f"No existe {json_path}")
+    previa = json.loads(json_path.read_text(encoding="utf-8"))
+    games = [g for g in (previa.get("games") or []) if isinstance(g, dict)]
+    games_count = int(previa.get("games_count", len(games)))
+    if games_count == 0 or not games:
+        print(f"[OMITIDO] Sin partidos en previa {preview_date}; no se genera carrusel.")
+        return []
+
+    featured = previa.get("featured") if isinstance(previa.get("featured"), dict) else games[0]
+    featured_id = str(featured.get("game_id") or "")
+    card_path = slot_dir / "previa_card.png"
+    display_date = str(previa.get("display_date_es") or _format_date_es(preview_date))
+    date_label = f"Madrugada {display_date}"
+    tz_label = str(previa.get("tz_label") or "CET")
+
+    chunks = [games[i : i + 10] for i in range(0, len(games), 10)]
+    others = [g for g in games if str(g.get("game_id") or "") != featured_id]
+    others.sort(key=lambda g: float(g.get("match_score") or 0.0), reverse=True)
+    duels = others[:3]
+
+    has_card = card_path.exists()
+    has_duels = len(duels) >= 2
+    total = (1 if has_card else 0) + 1 + len(chunks) + (1 if has_duels else 0)
+
+    out_dir = slot_dir / "carousel"
+    _clean_carousel_dir(out_dir)
+    out_paths: list[Path] = []
+    idx = 1
+
+    if has_card:
+        p_card = out_dir / f"slide_{idx:02d}.jpg"
+        with Image.open(card_path) as im:
+            _save_jpeg(im, p_card)
+        out_paths.append(p_card)
+        idx += 1
+
+    p_feat = out_dir / f"slide_{idx:02d}.jpg"
+    _render_previa_featured_slide(previa, featured, date_label, idx, total, p_feat)
+    out_paths.append(p_feat)
+    idx += 1
+
+    for c_i, chunk in enumerate(chunks, 1):
+        ag_title = f"Agenda {tz_label}" if len(chunks) == 1 else f"Agenda {tz_label} ({c_i}/{len(chunks)})"
+        p_ag = out_dir / f"slide_{idx:02d}.jpg"
+        _render_previa_agenda_slide(previa, chunk, featured_id, ag_title, date_label, idx, total, p_ag)
+        out_paths.append(p_ag)
+        idx += 1
+
+    if has_duels:
+        p_duels = out_dir / f"slide_{idx:02d}.jpg"
+        _render_previa_duels_slide(previa, duels, date_label, idx, total, p_duels)
+        out_paths.append(p_duels)
+
+    _write_manifest(out_dir, "previa", preview_date, out_paths)
+    return out_paths
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description="Genera carruseles 4:5 (JPEG) para daily, lupa y previa.")
+    parser.add_argument("--slot", required=True, choices=("daily", "lupa", "previa"))
+    parser.add_argument("--date", required=True, help="Fecha YYYY-MM-DD")
+    args = parser.parse_args()
+
+    if args.slot == "daily":
+        paths = build_daily_carousel(args.date)
+    elif args.slot == "lupa":
+        paths = build_lupa_carousel(args.date)
+    else:
+        paths = build_previa_carousel(args.date)
+
+    if paths:
+        total_kb = sum(p.stat().st_size for p in paths) // 1024
+        print(f"OK carrusel 4:5 ({args.slot}/{args.date}): {len(paths)} láminas ({total_kb} KB) -> {paths[0].parent}")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
