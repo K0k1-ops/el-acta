@@ -242,6 +242,43 @@ jobs:
             --mode "${{ steps.gate.outputs.mode }}" \
             --reason "Fallo subiendo el Short de La previa a YouTube (revisar refresh_token, cuota o secretos YT_*)."
 
+      - name: Subir vídeo 9:16 a TikTok
+        id: tiktok_upload
+        if: steps.gate.outputs.should_run == 'true' && steps.gate.outputs.mode == 'live' && steps.previa_meta.outputs.has_games == 'true'
+        continue-on-error: true
+        env:
+          TIKTOK_CLIENT_KEY: ${{ secrets.TIKTOK_CLIENT_KEY }}
+          TIKTOK_CLIENT_SECRET: ${{ secrets.TIKTOK_CLIENT_SECRET }}
+          TIKTOK_REFRESH_TOKEN: ${{ secrets.TIKTOK_REFRESH_TOKEN }}
+          TIKTOK_MODE: ${{ vars.TIKTOK_MODE || 'inbox' }}
+          TIKTOK_PRIVACY: ${{ vars.TIKTOK_PRIVACY || 'SELF_ONLY' }}
+        run: |
+          if [ -z "$TIKTOK_CLIENT_KEY" ] && [ -z "$TIKTOK_CLIENT_SECRET" ] && [ -z "$TIKTOK_REFRESH_TOKEN" ]; then
+            echo "SKIP: TikTok aún sin configurar (faltan secrets TIKTOK_*)."
+            exit 0
+          fi
+          if [ -z "$TIKTOK_CLIENT_KEY" ] || [ -z "$TIKTOK_CLIENT_SECRET" ] || [ -z "$TIKTOK_REFRESH_TOKEN" ]; then
+            echo "ERROR: Configuración parcial de TikTok. Revisa TIKTOK_CLIENT_KEY, TIKTOK_CLIENT_SECRET y TIKTOK_REFRESH_TOKEN."
+            exit 1
+          fi
+          python -m core.publisher.tiktok \
+            --slot previa \
+            --date "${{ steps.gate.outputs.target_date }}" \
+            --mode "${TIKTOK_MODE:-inbox}" \
+            --privacy "${TIKTOK_PRIVACY:-SELF_ONLY}"
+
+      - name: Aviso de fallo de TikTok por Telegram
+        if: steps.gate.outputs.should_run == 'true' && steps.tiktok_upload.outcome == 'failure'
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: |
+          python -m core.publisher.notify_failure \
+            --workflow "previa-nba/tiktok" \
+            --date "${{ steps.gate.outputs.target_date }}" \
+            --mode "${{ steps.gate.outputs.mode }}" \
+            --reason "Fallo subiendo La previa a TikTok (revisar TIKTOK_REFRESH_TOKEN, estado de la app o secretos TIKTOK_*)."
+
       - name: Guardar La previa y estado en el repositorio
         if: steps.gate.outputs.should_run == 'true' && (steps.gate.outputs.mode == 'live' || steps.gate.outputs.mode == 'youtube-test')
         run: |
