@@ -598,7 +598,7 @@ def _render_home(
     </section>
 
     <footer>
-      Compilado el {_esc(now_es.strftime("%d/%m/%Y %H:%M %Z"))}. Datos verificados de box score oficial antes de cada publicación · <a href="./feed.xml" style="color:inherit;">RSS</a>.
+      Compilado el {_esc(now_es.strftime("%d/%m/%Y %H:%M %Z"))}. Datos verificados de box score oficial antes de cada publicación · <a href="./feed.xml" style="color:inherit;">RSS</a> · <a href="./privacidad/index.html" style="color:inherit;">Privacidad</a> · <a href="./terminos/index.html" style="color:inherit;">Términos</a>.
     </footer>
   </main>
 </body>
@@ -640,6 +640,33 @@ def _render_404() -> str:
   </div>
 </body>
 </html>'''
+
+
+def _render_legal_page(title: str, heading: str, body_html: str, noindex: bool) -> str:
+    robots_meta = '<meta name="robots" content="noindex, nofollow" />' if noindex else ""
+    return f"""<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  {robots_meta}
+  <title>{_esc(title)} · {_esc(BRAND_NAME)}</title>
+  <style>{_render_slot_css()}</style>
+</head>
+<body>
+  <main class="wrap">
+    <nav class="nav">
+      <a href="../index.html">← Portada y archivo</a>
+    </nav>
+    <article class="card">
+      <div class="kicker">Información legal · {_esc(BRAND_NAME)}</div>
+      <h1>{_esc(heading)}</h1>
+      <div class="copy" style="margin-top:16px;">{body_html}</div>
+    </article>
+    <footer>{_esc(BRAND_NAME)} · {_esc(BRAND_TAGLINE)}</footer>
+  </main>
+</body>
+</html>"""
 
 
 def build_site(nba_root: Path | None = None, out_dir: Path | None = None, noindex: bool | None = None) -> dict:
@@ -715,6 +742,36 @@ def build_site(nba_root: Path | None = None, out_dir: Path | None = None, noinde
         encoding="utf-8",
     )
     (dist / "404.html").write_text(_render_404(), encoding="utf-8")
+
+    contact_email = "elactadeportivo@gmail.com"
+    privacy_html = (
+        f"<p><strong>Última actualización:</strong> 29 de diciembre de 2026.</p>"
+        f"<p>{_esc(BRAND_NAME)} es una publicación automatizada de resúmenes, análisis y previas de la NBA. "
+        f"Esta web estática no utiliza cookies de rastreo ni formularios de registro para visitantes.</p>"
+        f"<p><strong>Uso de APIs de terceros (TikTok, YouTube, Meta):</strong> las integraciones se utilizan "
+        f"exclusivamente para autorizar y publicar contenido en las cuentas oficiales de {_esc(BRAND_NAME)}. "
+        f"No recopilamos, vendemos ni compartimos datos personales de terceros.</p>"
+        f"<p><strong>Contacto:</strong> {_esc(contact_email)}</p>"
+    )
+    terms_html = (
+        f"<p><strong>Última actualización:</strong> 29 de diciembre de 2026.</p>"
+        f"<p>Al acceder a {_esc(BRAND_NAME)} o a sus perfiles oficiales en redes sociales, aceptas que el contenido "
+        f"publicado tiene carácter estrictamente informativo y editorial sobre estadísticas deportivas.</p>"
+        f"<p>Los datos mostrados proceden de fuentes estadísticas y se revisan mediante comprobaciones automáticas "
+        f"antes de publicarse; no constituyen asesoramiento de ningún tipo. "
+        f"La herramienta de publicación está destinada únicamente a la gestión de las cuentas oficiales de {_esc(BRAND_NAME)}.</p>"
+        f"<p><strong>Contacto:</strong> {_esc(contact_email)}</p>"
+    )
+    for slug, title, heading, body in (
+        ("privacidad", "Política de privacidad", "Política de privacidad", privacy_html),
+        ("terminos", "Términos de servicio", "Términos de servicio", terms_html),
+    ):
+        legal_dir = dist / slug
+        legal_dir.mkdir(parents=True, exist_ok=True)
+        (legal_dir / "index.html").write_text(
+            _render_legal_page(title, heading, body, noindex=noindex),
+            encoding="utf-8",
+        )
 
     public_base = os.environ.get("PUBLIC_SITE_URL", "https://el-acta.eric-mudarra.workers.dev").strip().rstrip("/")
     rss_xml, feed_items = _render_rss_feed(editions_meta, previews_meta, public_base)
