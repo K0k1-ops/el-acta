@@ -29,5 +29,18 @@
       "project": "el-acta",
       "deployed_at": "2026-12-29T15:40:38.923424+01:00"
     }
+  },
+  "youtube": {
+    "2026-12-28": [
+      {
+        "slot": "lupa",
+        "video_id": "zGZWoeuAJhE",
+        "url": "https://youtube.com/shorts/zGZWoeuAJhE",
+        "privacy": "private",
+        "title": "Jakob Poeltl: 90,9% en tiros de campo (10/11) | La lupa · El Acta #Shorts",
+        "file": "content/nba/2026-12-28/social/reel_9x16.mp4",
+        "uploaded_at": "2026-12-29T16:44:34.917787+01:00"
+      }
+    ]
   }
 }
