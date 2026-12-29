@@ -692,9 +692,128 @@ def build_previa_carousel(preview_date: str) -> list[Path]:
     return out_paths
 
 
+def _load_portrait_safe(person_id: int) -> Image.Image | None:
+    if not person_id:
+        return None
+    credits_path = Path("sports/nba/media/credits.json")
+    players_dir = Path("sports/nba/media/players")
+    if not credits_path.is_file() or not players_dir.is_dir():
+        return None
+    try:
+        credits = json.loads(credits_path.read_text(encoding="utf-8"))
+    except Exception:
+        return None
+    info = credits.get(str(person_id))
+    if not isinstance(info, dict) or not info.get("file"):
+        return None
+    fp = players_dir / str(info["file"])
+    if not fp.is_file():
+        return None
+    try:
+        with Image.open(fp) as im:
+            return im.convert("RGBA")
+    except Exception:
+        return None
+
+
+def build_historico_carousel(slate_date: str) -> list[Path]:
+    slot_dir = CONTENT_DIR / "nba" / slate_date / "historico"
+    json_path = slot_dir / "historico.json"
+    if not json_path.is_file():
+        return []
+    data = json.loads(json_path.read_text(encoding="utf-8"))
+    if not data.get("triggered"):
+        return []
+
+    date_label = _format_date_es(str(data.get("slate_date") or slate_date))
+    label = str(data.get("label") or "ANOMALÍA")
+    out_dir = slot_dir / "carousel"
+    _clean_carousel_dir(out_dir)
+
+    # Lámina 1: portada con retrato seguro (si existe) y cifra protagonista
+    img1, draw1 = _new_chrome(f"EL ACTA · {label}", date_label, 1, 2)
+    content_w = W - MARGIN * 2
+    _draw_pill(draw1, MARGIN, 136, f"REGISTRO {label}", bg=HIGHLIGHT_BG, fg=ACCENT, size=22)
+
+    title = str(data.get("title") or "")
+    subtitle = str(data.get("subtitle") or "")
+    f_title = _shrink_font(draw1, title, 64, 38, content_w, bold=True, serif=True)
+    draw1.text((MARGIN, 212), _fit_line(draw1, title, f_title, content_w), font=f_title, fill=INK)
+    if subtitle:
+        draw1.text((MARGIN, 294), _fit_line(draw1, subtitle, _font(28, bold=False), content_w), font=_font(28, bold=False), fill=MUTED)
+
+    portrait = _load_portrait_safe(int(data.get("person_id") or 0))
+    hero_x = MARGIN
+    if portrait is not None:
+        box = (MARGIN, 368, MARGIN + 300, 748)
+        _draw_shadow_card(draw1, box, radius=20, fill=CARD_BG)
+        ratio = max(292 / max(1, portrait.width), 372 / max(1, portrait.height))
+        nw = max(1, int(round(portrait.width * ratio)))
+        nh = max(1, int(round(portrait.height * ratio)))
+        resized = portrait.resize((nw, nh), RESAMPLE_LANCZOS)
+        crop = resized.crop((max(0, (nw - 292) // 2), 0, min(nw, (nw - 292) // 2 + 292), min(nh, 372)))
+        img1.paste(crop, (MARGIN + 4, 372), crop)
+        hero_x = MARGIN + 340
+
+    hero = str(data.get("hero") or "—")
+    hero_sub = str(data.get("hero_sub") or "")
+    f_hero = _shrink_font(draw1, hero, 126 if portrait is None else 96, 60, W - MARGIN - hero_x, bold=True, serif=True)
+    draw1.text((hero_x, 420), hero, font=f_hero, fill=ACCENT)
+    if hero_sub:
+        h_lines = _wrap_lines(draw1, hero_sub, _font(28, bold=False), W - MARGIN - hero_x, 3)
+        hy = 568 if portrait is not None else 592
+        for ln in h_lines:
+            draw1.text((hero_x, hy), ln, font=_font(28, bold=False), fill=INK)
+            hy += 40
+
+    _draw_shadow_card(draw1, (MARGIN, 816, W - MARGIN, 1140), radius=22, fill=CARD_BG)
+    draw1.text((MARGIN + 40, 860), "LECTURA", font=_font(22, bold=True), fill=MUTED)
+    hl_lines = _wrap_lines(draw1, str(data.get("headline") or ""), _font(42, bold=True, serif=True), content_w - 80, 3)
+    hy = 916
+    for ln in hl_lines:
+        draw1.text((MARGIN + 40, hy), ln, font=_font(42, bold=True, serif=True), fill=INK)
+        hy += 56
+
+    p1 = out_dir / "slide_01.jpg"
+    _save_jpeg(img1, p1)
+
+    # Lámina 2: desglose 2x2 + nota verificada
+    img2, draw2 = _new_chrome(f"EL ACTA · {label}", date_label, 2, 2)
+    draw2.text((MARGIN, 136), "DESGLOSE VERIFICADO", font=_font(24, bold=True), fill=MUTED)
+    metrics = [m for m in (data.get("metrics") or []) if isinstance(m, dict)][:4]
+    gap = 28
+    cell_w = (content_w - gap) // 2
+    cell_h = 216
+    for i, m in enumerate(metrics):
+        col = i % 2
+        row = i // 2
+        cx0 = MARGIN + col * (cell_w + gap)
+        cy0 = 188 + row * (cell_h + gap)
+        _draw_shadow_card(draw2, (cx0, cy0, cx0 + cell_w, cy0 + cell_h), radius=18, fill=CARD_BG)
+        draw2.text((cx0 + 34, cy0 + 38), _fit_line(draw2, str(m.get("label") or "").upper(), _font(22, bold=True), cell_w - 68), font=_font(22, bold=True), fill=MUTED)
+        val = str(m.get("value") or "—")
+        f_val = _shrink_font(draw2, val, 58, 34, cell_w - 68, bold=True, serif=True)
+        draw2.text((cx0 + 34, cy0 + 96), _fit_line(draw2, val, f_val, cell_w - 68), font=f_val, fill=INK)
+
+    _draw_shadow_card(draw2, (MARGIN, 712, W - MARGIN, 1136), radius=22, fill=CARD_BG)
+    draw2.text((MARGIN + 40, 756), "CONTEXTO DEL REGISTRO", font=_font(22, bold=True), fill=MUTED)
+    n_lines = _wrap_lines(draw2, str(data.get("note") or ""), _font(32, bold=False), content_w - 80, 6)
+    ny = 816
+    for ln in n_lines:
+        draw2.text((MARGIN + 40, ny), ln, font=_font(32, bold=False), fill=INK)
+        ny += 48
+
+    p2 = out_dir / "slide_02.jpg"
+    _save_jpeg(img2, p2)
+
+    paths = [p1, p2]
+    _write_manifest(out_dir, "historico", slate_date, paths)
+    return paths
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description="Genera carruseles 4:5 (JPEG) para daily, lupa y previa.")
-    parser.add_argument("--slot", required=True, choices=("daily", "lupa", "previa"))
+    parser.add_argument("--slot", required=True, choices=("daily", "lupa", "previa", "historico"))
     parser.add_argument("--date", required=True, help="Fecha YYYY-MM-DD")
     args = parser.parse_args()
 
@@ -702,6 +821,8 @@ def main() -> int:
         paths = build_daily_carousel(args.date)
     elif args.slot == "lupa":
         paths = build_lupa_carousel(args.date)
+    elif args.slot == "historico":
+        paths = build_historico_carousel(args.date)
     else:
         paths = build_previa_carousel(args.date)
 

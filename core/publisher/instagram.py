@@ -19,7 +19,7 @@ CONTENT_DIR = ROOT_DIR / "content"
 STATE_PATH = ROOT_DIR / "state" / "published.json"
 MADRID_TZ = ZoneInfo("Europe/Madrid")
 
-VALID_SLOTS = ("daily", "lupa", "previa")
+VALID_SLOTS = ("daily", "lupa", "previa", "historico")
 VALID_MODES = ("carousel", "reels")
 MAX_CAPTION_LEN = 2200
 MAX_CAROUSEL_ITEMS = 10
@@ -59,6 +59,8 @@ def _default_video_relpath(slot: str, target_date: str) -> str:
         return f"/nba/{target_date}/social/reel_9x16.mp4"
     if slot == "lupa":
         return f"/nba/{target_date}/lupa/lupa_9x16.mp4"
+    if slot == "historico":
+        return f"/nba/{target_date}/historico/historico_9x16.mp4"
     return f"/nba/previa/{target_date}/previa_9x16.mp4"
 
 
@@ -72,6 +74,11 @@ def _default_carousel_dir_and_rel(slot: str, target_date: str) -> tuple[Path, st
         return (
             CONTENT_DIR / "nba" / target_date / "lupa" / "carousel",
             f"/nba/{target_date}/lupa/carousel",
+        )
+    if slot == "historico":
+        return (
+            CONTENT_DIR / "nba" / target_date / "historico" / "carousel",
+            f"/nba/{target_date}/historico/carousel",
         )
     return (
         CONTENT_DIR / "nba" / "_previews" / target_date / "carousel",
@@ -174,6 +181,30 @@ def build_caption_from_previa(text_path: Path, target_date: str) -> str:
     base = _site_base()
     web_url = f"La previa completa: {base}/nba/previa/{target_date}/index.html" if base else None
     return _finalize_caption(raw, web_url)
+
+
+def build_caption_from_historico(historico_path: Path, target_date: str) -> str:
+    data = json.loads(historico_path.read_text(encoding="utf-8"))
+    label = _clean_single_line(data.get("label") or "ANOMALÍA")
+    title = _clean_single_line(data.get("title") or "")
+    hero = _clean_single_line(data.get("hero") or "")
+    hero_sub = _clean_single_line(data.get("hero_sub") or "")
+    headline = _clean_single_line(data.get("headline") or "")
+    note = _clean_single_line(data.get("note") or "")
+    date_es = _format_date_es(str(data.get("slate_date") or target_date))
+
+    lines = [f"EL ACTA · {label} NBA", f"Jornada {date_es}"]
+    head = " · ".join(p for p in (title, hero, hero_sub) if p)
+    if head:
+        lines.extend(["", head])
+    if headline:
+        lines.extend(["", headline])
+    if note:
+        lines.append(note)
+
+    base = _site_base()
+    web_url = f"Registro completo: {base}/nba/{target_date}/historico/index.html" if base else None
+    return _finalize_caption("\n".join(lines), web_url)
 
 
 def load_state() -> dict[str, Any]:
@@ -545,6 +576,17 @@ def main() -> int:
             print(f"ERROR: no existe el texto {text_path}", file=sys.stderr)
             return 1
         caption = build_caption_from_lupa(text_path, args.date)
+    elif args.slot == "historico":
+        local_video = day_dir / "historico" / "historico_9x16.mp4"
+        historico_json = day_dir / "historico" / "historico.json"
+        if not historico_json.exists():
+            print(f"SKIP: Instagram (historico/{args.date}) sin evaluación previa.")
+            return 0
+        hdata = json.loads(historico_json.read_text(encoding="utf-8"))
+        if not hdata.get("triggered"):
+            print(f"SKIP: Instagram (historico/{args.date}) sin umbral superado.")
+            return 0
+        caption = build_caption_from_historico(historico_json, args.date)
     else:
         previa_json = previa_dir / "previa.json"
         if previa_json.exists():
