@@ -23,5 +23,11 @@
       }
     ]
   },
-  "deploys": {}
+  "deploys": {
+    "2026-12-28": {
+      "backend": "cloudflare_workers",
+      "project": "el-acta",
+      "deployed_at": "2026-12-29T15:40:38.923424+01:00"
+    }
+  }
 }
