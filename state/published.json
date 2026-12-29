@@ -27,7 +27,7 @@
     "2026-12-28": {
       "backend": "cloudflare_workers",
       "project": "el-acta",
-      "deployed_at": "2026-12-29T15:40:38.923424+01:00"
+      "deployed_at": "2026-12-29T20:24:41.175303+01:00"
     }
   },
   "youtube": {
@@ -78,6 +78,29 @@
         "title": "Previa NBA 30/12 (9 partidos): SAS @ MEM · 02:00 CET | El Acta #Shorts",
         "file": "content/nba/_previews/2026-12-29/previa_9x16.mp4",
         "uploaded_at": "2026-12-29T17:02:07.625453+01:00"
+      }
+    ]
+  },
+  "slots": {
+    "previa": {
+      "2026-12-29": [
+        {
+          "chat_id": "2019064943",
+          "mode": "card+buttons",
+          "sent_at": "2026-12-29T20:24:42.455112+01:00"
+        }
+      ]
+    }
+  },
+  "instagram": {
+    "2026-12-29": [
+      {
+        "slot": "previa",
+        "media_id": "18143627284644273",
+        "creation_id": "17927366373254964",
+        "permalink": "https://www.instagram.com/reel/Dhi0tOct8n-/",
+        "video_url": "https://el-acta.eric-mudarra.workers.dev/nba/previa/2026-12-29/previa_9x16.mp4",
+        "uploaded_at": "2026-12-29T20:25:58.730026+01:00"
       }
     ]
   }
