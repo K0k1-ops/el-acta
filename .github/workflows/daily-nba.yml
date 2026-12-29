@@ -191,5 +191,18 @@ jobs:
             echo "Sin cambios nuevos que guardar."
           else
             git commit -m "nba: edición ${{ steps.gate.outputs.target_date }}"
+            git pull --rebase origin main
             git push
           fi
+
+      - name: Aviso de fallo por Telegram
+        if: failure() && steps.gate.outputs.should_run == 'true'
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: |
+          python -m core.publisher.notify_failure \
+            --workflow "daily-nba" \
+            --date "${{ steps.gate.outputs.target_date }}" \
+            --mode "${{ steps.gate.outputs.mode }}" \
+            --reason "Fallo en generación, QA, despliegue web o envío de la edición diaria."

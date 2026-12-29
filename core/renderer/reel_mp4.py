@@ -97,11 +97,13 @@ def _format_date_es(slate_date: str) -> str:
 
 def _detect_tz_label(edition: dict) -> str:
     upcoming = edition.get("upcoming_cet") or []
-    if upcoming and isinstance(upcoming[0], dict):
-        tip = str(upcoming[0].get("tipoff_cet") or "")
-        if "CEST" in tip:
-            return "CEST"
-    return "CET"
+    if any("CEST" in str(u.get("tipoff_cet", "")) for u in upcoming if isinstance(u, dict)):
+        return "CEST"
+    if upcoming:
+        return "CET"
+    from datetime import datetime
+    from zoneinfo import ZoneInfo
+    return datetime.now(ZoneInfo("Europe/Madrid")).strftime("%Z") or "CET"
 
 
 def _slide_meta(edition: dict, key: str) -> tuple[str, str]:

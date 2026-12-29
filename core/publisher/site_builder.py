@@ -65,6 +65,308 @@ def list_nba_editions(nba_root: Path | None = None) -> list[tuple[str, Path]]:
     return found
 
 
+def _tz_label_from_upcoming(upcoming: list[dict]) -> str:
+    if any("CEST" in str(u.get("tipoff_cet", "")) for u in upcoming if isinstance(u, dict)):
+        return "CEST"
+    if upcoming:
+        return "CET"
+    return datetime.now(ZoneInfo(TIMEZONE_ES)).strftime("%Z") or "CET"
+
+
+def _fmt_diff_es(val) -> str:
+    if val is None:
+        return "—"
+    num = float(val)
+    sign = "+" if num > 0 else ""
+    if num.is_integer():
+        return f"{sign}{int(num)}"
+    return f"{sign}{num:.1f}".replace(".", ",")
+
+
+def _qa_ok(qa_path: Path) -> tuple[bool, dict]:
+    if not qa_path.exists():
+        return False, {}
+    try:
+        qa = json.loads(qa_path.read_text(encoding="utf-8"))
+        return qa.get("all_passed") is True, qa
+    except Exception:
+        return False, {}
+
+
+def _render_slot_css() -> str:
+    p = PALETTE
+    return f"""
+    * {{ box-sizing: border-box; }}
+    body {{
+      margin: 0; background: {p["paper"]}; color: {p["ink"]};
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      line-height: 1.5;
+    }}
+    .wrap {{ max-width: 820px; margin: 0 auto; padding: 28px 18px 48px; }}
+    .nav {{ display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 20px; font-size: 0.9rem; }}
+    .nav a {{ color: {p["accent"]}; text-decoration: none; font-weight: 600; }}
+    .card {{
+      background: {p["card"]}; border: 1px solid {p["rule"]};
+      border-top: 4px solid {p["accent"]}; padding: 22px;
+    }}
+    .kicker {{
+      font-size: 0.78rem; font-weight: 700; letter-spacing: 0.08em;
+      text-transform: uppercase; color: {p["positive"]};
+    }}
+    h1 {{
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 1.9rem; margin: 6px 0 6px; line-height: 1.2;
+    }}
+    .sub {{ color: {p["muted"]}; margin: 0 0 18px; }}
+    .figure {{ margin: 0 0 18px; text-align: center; }}
+    .figure img {{
+      width: 100%; max-width: 560px; height: auto;
+      border: 1px solid {p["rule"]}; background: {p["surface"]};
+    }}
+    .copy {{
+      background: {p["surface"]}; border: 1px solid {p["rule"]};
+      padding: 14px 16px; font-size: 0.96rem; margin-bottom: 18px;
+    }}
+    .copy p {{ margin: 0 0 8px; }}
+    .copy p:last-child {{ margin-bottom: 0; }}
+    table {{ width: 100%; border-collapse: collapse; margin-top: 12px; font-size: 0.92rem; }}
+    th, td {{ padding: 8px 10px; border-bottom: 1px solid {p["rule"]}; text-align: left; }}
+    th {{ font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.05em; color: {p["muted"]}; }}
+    .mono {{ font-variant-numeric: tabular-nums; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }}
+    .feat-row {{ background: {p["surface"]}; font-weight: 700; }}
+    footer {{ margin-top: 22px; font-size: 0.8rem; color: {p["muted"]}; }}
+    """
+
+
+def _render_lupa_page(date_str: str, angle: dict, text: str, has_social: bool, noindex: bool) -> str:
+    robots_meta = '<meta name="robots" content="noindex, nofollow" />' if noindex else ""
+    paras = "".join(
+        f"<p>{_esc(ln)}</p>" if ln.strip() else ""
+        for ln in (text or "").splitlines()
+    )
+    soc_link = ' · <a href="../social/index.html">Carrusel 4:5</a>' if has_social else ""
+    return f"""<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  {robots_meta}
+  <title>La lupa · {_esc(angle.get("title", ""))} · {_esc(BRAND_NAME)}</title>
+  <style>{_render_slot_css()}</style>
+</head>
+<body>
+  <main class="wrap">
+    <nav class="nav">
+      <a href="../../../index.html">← Portada y archivo</a> ·
+      <a href="../index.html">Briefing completo</a>{soc_link}
+    </nav>
+    <article class="card">
+      <div class="kicker">{_esc(angle.get("kicker", "LA LUPA"))} · Jornada {_esc(_fecha_es(date_str))}</div>
+      <h1>{_esc(angle.get("title", "Dato de la jornada"))}</h1>
+      <p class="sub">{_esc(angle.get("hero", ""))} {_esc(angle.get("hero_sub", ""))} · {_esc(angle.get("subtitle", ""))}</p>
+      <div class="figure">
+        <img src="./lupa_card.png" alt="Tarjeta La lupa {_esc(angle.get('title', ''))}" loading="eager" />
+      </div>
+      <div class="copy">{paras}</div>
+    </article>
+    <footer>{_esc(BRAND_NAME)} · Datos verificados de box score oficial.</footer>
+  </main>
+</body>
+</html>"""
+
+
+def _render_previa_page(date_str: str, data: dict, text: str, noindex: bool) -> str:
+    robots_meta = '<meta name="robots" content="noindex, nofollow" />' if noindex else ""
+    tz = str(data.get("tz_label") or "CET")
+    feat = data.get("featured") or {}
+    games = data.get("games") or []
+    rows = []
+    for g in games:
+        cls = ' class="feat-row"' if g.get("game_id") == feat.get("game_id") else ""
+        rows.append(
+            f"<tr{cls}>"
+            f'<td class="mono">{_esc(g.get("tipoff_cet", ""))}</td>'
+            f'<td>{_esc(g.get("away", ""))} ({_esc(g.get("away_record", "-"))}) @ {_esc(g.get("home", ""))} ({_esc(g.get("home_record", "-"))})</td>'
+            f'<td class="mono">{_esc(_fmt_diff_es(g.get("away_diff")))} / {_esc(_fmt_diff_es(g.get("home_diff")))}</td>'
+            f'<td class="mono">{_esc(g.get("away_streak", "-"))} / {_esc(g.get("home_streak", "-"))}</td>'
+            f"</tr>"
+        )
+    paras = "".join(
+        f"<p>{_esc(ln)}</p>" if ln.strip() else ""
+        for ln in (text or "").splitlines()
+    )
+    return f"""<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  {robots_meta}
+  <title>La previa {tz} · Madrugada {_esc(data.get("display_date_es", date_str))} · {_esc(BRAND_NAME)}</title>
+  <style>{_render_slot_css()}</style>
+</head>
+<body>
+  <main class="wrap">
+    <nav class="nav">
+      <a href="../../../index.html">← Portada y archivo</a> ·
+      <a href="../../ultima/index.html">Última edición</a>
+    </nav>
+    <article class="card">
+      <div class="kicker">LA PREVIA {_esc(tz)} · {_esc(data.get("games_count", 0))} PARTIDOS</div>
+      <h1>Madrugada del {_esc(data.get("display_date_es", date_str))}</h1>
+      <p class="sub">Destacado: {_esc(feat.get("away", ""))} @ {_esc(feat.get("home", ""))} · {_esc(feat.get("tipoff_cet", ""))}</p>
+      <div class="figure">
+        <img src="./previa_card.png" alt="Tarjeta La previa {_esc(date_str)}" loading="eager" />
+      </div>
+      <table>
+        <thead>
+          <tr><th>Hora ({_esc(tz)})</th><th>Partido (balance)</th><th>Dif.</th><th>Racha</th></tr>
+        </thead>
+        <tbody>{"".join(rows)}</tbody>
+      </table>
+      <div class="copy" style="margin-top:18px;">{paras}</div>
+    </article>
+    <footer>{_esc(BRAND_NAME)} · Horarios convertidos a {_esc(TIMEZONE_ES)} ({_esc(tz)}).</footer>
+  </main>
+</body>
+</html>"""
+
+
+def _copy_lupa(src: Path, dst: Path, date_str: str, noindex: bool) -> dict | None:
+    lupa_src = src / "lupa"
+    if not lupa_src.is_dir():
+        return None
+    ok, _ = _qa_ok(lupa_src / "qa_report.json")
+    j_path = lupa_src / "lupa.json"
+    t_path = lupa_src / "lupa.txt"
+    c_path = lupa_src / "lupa_card.png"
+    if not (ok and j_path.exists() and t_path.exists() and c_path.exists()):
+        return None
+    angle = json.loads(j_path.read_text(encoding="utf-8"))
+    text = t_path.read_text(encoding="utf-8").strip()
+    lupa_dst = dst / "lupa"
+    lupa_dst.mkdir(parents=True, exist_ok=True)
+    for fp in (j_path, t_path, c_path):
+        shutil.copy2(fp, lupa_dst / fp.name)
+    has_social = (src / "social" / "index.html").exists()
+    (lupa_dst / "index.html").write_text(
+        _render_lupa_page(date_str, angle, text, has_social=has_social, noindex=noindex),
+        encoding="utf-8",
+    )
+    return {
+        "date": date_str,
+        "kicker": angle.get("kicker", "LA LUPA"),
+        "title": angle.get("title", ""),
+        "hero": angle.get("hero", ""),
+        "hero_sub": angle.get("hero_sub", ""),
+        "subtitle": angle.get("subtitle", ""),
+    }
+
+
+def _list_nba_previews(nba_root: Path | None = None) -> list[tuple[str, Path, dict]]:
+    base = (nba_root or (CONTENT_DIR / "nba")) / "_previews"
+    if not base.exists():
+        return []
+    found: list[tuple[str, Path, dict]] = []
+    for entry in base.iterdir():
+        if entry.is_symlink() or not entry.is_dir():
+            continue
+        if not DATE_DIR_RE.fullmatch(entry.name):
+            continue
+        ok, qa = _qa_ok(entry / "qa_report.json")
+        if not ok or qa.get("has_games") is not True:
+            continue
+        j_path = entry / "previa.json"
+        t_path = entry / "previa.txt"
+        c_path = entry / "previa_card.png"
+        if j_path.exists() and t_path.exists() and c_path.exists():
+            data = json.loads(j_path.read_text(encoding="utf-8"))
+            found.append((entry.name, entry, data))
+    found.sort(key=lambda x: x[0], reverse=True)
+    return found
+
+
+def _render_rss_feed(editions_meta: list[dict], previews_meta: list[dict], base_url: str) -> tuple[str, int]:
+    from datetime import timedelta
+    from email.utils import format_datetime
+    from xml.sax.saxutils import escape as xml_escape
+
+    tz = ZoneInfo(TIMEZONE_ES)
+    now_es = datetime.now(tz)
+    items: list[tuple[datetime, str]] = []
+
+    for em in editions_meta[:14]:
+        d_str = em["date"]
+        pub_dt = datetime.strptime(d_str, "%Y-%m-%d").replace(hour=7, minute=45, tzinfo=tz) + timedelta(days=1)
+        link = f"{base_url}/nba/{d_str}/index.html"
+        mvp = em.get("mvp") or {}
+        desc = f"{em['games_count']} partidos analizados."
+        if mvp:
+            desc += f" MVP: {mvp.get('name', '')} ({mvp.get('team', '')}) · {mvp.get('pts', 0)} PTS / {mvp.get('reb', 0)} REB / {mvp.get('ast', 0)} AST."
+        ed_title = f"Edición NBA · {d_str}"
+        items.append((
+            pub_dt,
+            f"    <item>\n"
+            f"      <title>{xml_escape(ed_title)}</title>\n"
+            f"      <link>{xml_escape(link)}</link>\n"
+            f"      <guid isPermaLink=\"true\">{xml_escape(link)}</guid>\n"
+            f"      <pubDate>{format_datetime(pub_dt)}</pubDate>\n"
+            f"      <description>{xml_escape(desc)}</description>\n"
+            f"    </item>",
+        ))
+        lupa = em.get("lupa")
+        if lupa:
+            l_dt = datetime.strptime(d_str, "%Y-%m-%d").replace(hour=13, minute=0, tzinfo=tz) + timedelta(days=1)
+            l_link = f"{base_url}/nba/{d_str}/lupa/index.html"
+            l_desc = f"{lupa.get('hero', '')} {lupa.get('hero_sub', '')} · {lupa.get('subtitle', '')}".strip()
+            l_title = f"La lupa · {lupa.get('title', '')} ({d_str})"
+            items.append((
+                l_dt,
+                f"    <item>\n"
+                f"      <title>{xml_escape(l_title)}</title>\n"
+                f"      <link>{xml_escape(l_link)}</link>\n"
+                f"      <guid isPermaLink=\"true\">{xml_escape(l_link)}</guid>\n"
+                f"      <pubDate>{format_datetime(l_dt)}</pubDate>\n"
+                f"      <description>{xml_escape(l_desc)}</description>\n"
+                f"    </item>",
+            ))
+
+    for pm in previews_meta[:10]:
+        d_str = pm["date"]
+        tz_lbl = pm.get("tz_label", "CET")
+        p_dt = datetime.strptime(d_str, "%Y-%m-%d").replace(hour=19, minute=0, tzinfo=tz)
+        p_link = f"{base_url}/nba/previa/{d_str}/index.html"
+        feat = pm.get("featured") or {}
+        p_desc = f"{pm.get('games_count', 0)} partidos ({tz_lbl}). Destacado: {feat.get('away', '')} @ {feat.get('home', '')} ({feat.get('tipoff_cet', '')})."
+        p_title = f"La previa {tz_lbl} · {pm.get('display_date_es', d_str)}"
+        items.append((
+            p_dt,
+            f"    <item>\n"
+            f"      <title>{xml_escape(p_title)}</title>\n"
+            f"      <link>{xml_escape(p_link)}</link>\n"
+            f"      <guid isPermaLink=\"true\">{xml_escape(p_link)}</guid>\n"
+            f"      <pubDate>{format_datetime(p_dt)}</pubDate>\n"
+            f"      <description>{xml_escape(p_desc)}</description>\n"
+            f"    </item>",
+        ))
+
+    items.sort(key=lambda x: x[0], reverse=True)
+    body = "\n".join(x[1] for x in items[:30])
+    xml = (
+        '<?xml version="1.0" encoding="UTF-8"?>\n'
+        '<rss version="2.0">\n'
+        '  <channel>\n'
+        f'    <title>{xml_escape(BRAND_NAME + " · NBA")}</title>\n'
+        f'    <link>{xml_escape(base_url + "/")}</link>\n'
+        f'    <description>{xml_escape(BRAND_TAGLINE)}</description>\n'
+        '    <language>es-ES</language>\n'
+        f'    <lastBuildDate>{format_datetime(now_es)}</lastBuildDate>\n'
+        f'{body}\n'
+        '  </channel>\n'
+        '</rss>\n'
+    )
+    return xml, len(items[:30])
+
+
 def _copy_edition(src: Path, dst: Path) -> None:
     if dst.exists():
         shutil.rmtree(dst)
@@ -79,7 +381,12 @@ def _copy_edition(src: Path, dst: Path) -> None:
             shutil.copytree(s, dst / sub, symlinks=False)
 
 
-def _render_home(editions_meta: list[dict], noindex: bool) -> str:
+def _render_home(
+    editions_meta: list[dict],
+    noindex: bool,
+    latest_lupa: dict | None = None,
+    latest_previa: dict | None = None,
+) -> str:
     p = PALETTE
     now_es = datetime.now(ZoneInfo(TIMEZONE_ES))
     latest = editions_meta[0]
@@ -103,6 +410,32 @@ def _render_home(editions_meta: list[dict], noindex: bool) -> str:
         if has_social else ""
     )
 
+    slots_cards = []
+    if latest_lupa:
+        slots_cards.append(
+            f'<div class="slot-card">'
+            f'<div class="slot-tag">{_esc(latest_lupa.get("kicker", "LA LUPA"))}</div>'
+            f'<h4>{_esc(latest_lupa.get("title", ""))}</h4>'
+            f'<p class="slot-meta">{_esc(latest_lupa.get("hero", ""))} {_esc(latest_lupa.get("hero_sub", ""))} · Jornada {_esc(_fecha_es(latest_lupa["date"]))}</p>'
+            f'<a href="./nba/{_esc(latest_lupa["date"])}/lupa/index.html">Abrir La lupa →</a>'
+            f'</div>'
+        )
+    if latest_previa:
+        feat = latest_previa.get("featured") or {}
+        tz_p = latest_previa.get("tz_label", "CET")
+        slots_cards.append(
+            f'<div class="slot-card">'
+            f'<div class="slot-tag">LA PREVIA {_esc(tz_p)} · {_esc(latest_previa.get("games_count", 0))} PARTIDOS</div>'
+            f'<h4>{_esc(feat.get("away", ""))} @ {_esc(feat.get("home", ""))}</h4>'
+            f'<p class="slot-meta">Madrugada {_esc(latest_previa.get("display_date_es", latest_previa["date"]))} · {_esc(feat.get("tipoff_cet", ""))}</p>'
+            f'<a href="./nba/previa/{_esc(latest_previa["date"])}/index.html">Abrir agenda {_esc(tz_p)} →</a>'
+            f'</div>'
+        )
+    slots_section = (
+        '<section><h3>En foco</h3><div class="slot-grid">' + "".join(slots_cards) + '</div></section>'
+        if slots_cards else ""
+    )
+
     rows = []
     for em in editions_meta:
         m = em.get("mvp")
@@ -111,12 +444,17 @@ def _render_home(editions_meta: list[dict], noindex: bool) -> str:
             f'<a href="./nba/{_esc(em["date"])}/social/index.html">4:5</a>'
             if em.get("has_social") else "—"
         )
+        lupa_link = (
+            f'<a href="./nba/{_esc(em["date"])}/lupa/index.html">Ver</a>'
+            if em.get("has_lupa") else "—"
+        )
         rows.append(
             f'<tr>'
             f'  <td class="mono"><a href="./nba/{_esc(em["date"])}/index.html"><strong>{_esc(em["date"])}</strong></a></td>'
             f'  <td class="num">{em["games_count"]}</td>'
             f'  <td>{mvp_txt}</td>'
             f'  <td class="num">{soc_link}</td>'
+            f'  <td class="num">{lupa_link}</td>'
             f'</tr>'
         )
 
@@ -214,7 +552,14 @@ def _render_home(editions_meta: list[dict], noindex: bool) -> str:
       margin-top: 28px; padding-top: 12px; border-top: 1px solid var(--rule);
       font-size: 0.74rem; color: var(--muted);
     }}
+    .slot-grid {{ display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 14px; margin-bottom: 24px; }}
+    .slot-card {{ background: var(--card); border: 1px solid var(--rule); border-top: 3px solid var(--positive); padding: 16px 18px; }}
+    .slot-tag {{ font-size: 0.72rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--positive); }}
+    .slot-card h4 {{ font-family: Georgia, serif; font-size: 1.15rem; margin: 4px 0; }}
+    .slot-meta {{ font-size: 0.88rem; color: var(--muted); margin: 0 0 10px; }}
+    .slot-card a {{ font-size: 0.88rem; font-weight: 600; color: var(--accent); text-decoration: none; }}
   </style>
+  <link rel="alternate" type="application/rss+xml" title="El Acta · NBA" href="./feed.xml" />
 </head>
 <body>
   <main class="wrap">
@@ -227,7 +572,7 @@ def _render_home(editions_meta: list[dict], noindex: bool) -> str:
     <article class="hero">
       <div class="hero-tag">Última edición publicada</div>
       <h2>Jornada del {_esc(_fecha_es(latest["date"]))}</h2>
-      <p class="hero-sub">{latest["games_count"]} partidos analizados · Quinteto en media pista, 6 líderes, duelos 2 vs 2, tabla y agenda CET.</p>
+      <p class="hero-sub">{latest["games_count"]} partidos analizados · Quinteto en media pista, 6 líderes, duelos 2 vs 2, tabla y agenda {_esc(latest.get("tz_label", "CET"))}.</p>
       {mvp_block}
       <div class="actions">
         <a class="btn" href="./nba/ultima/index.html">Leer briefing completo</a>
@@ -235,11 +580,13 @@ def _render_home(editions_meta: list[dict], noindex: bool) -> str:
       </div>
     </article>
 
+    {slots_section}
+
     <section>
       <h3>Archivo de ediciones ({len(editions_meta)})</h3>
       <table>
         <thead>
-          <tr><th>Jornada NBA</th><th class="num">Part.</th><th>MVP ganador</th><th class="num">Carrusel</th></tr>
+          <tr><th>Jornada NBA</th><th class="num">Part.</th><th>MVP ganador</th><th class="num">Carrusel</th><th class="num">Lupa</th></tr>
         </thead>
         <tbody>
           {"".join(rows)}
@@ -248,7 +595,7 @@ def _render_home(editions_meta: list[dict], noindex: bool) -> str:
     </section>
 
     <footer>
-      Compilado el {_esc(now_es.strftime("%d/%m/%Y %H:%M CET"))}. Datos verificados de box score oficial antes de cada publicación.
+      Compilado el {_esc(now_es.strftime("%d/%m/%Y %H:%M %Z"))}. Datos verificados de box score oficial antes de cada publicación · <a href="./feed.xml" style="color:inherit;">RSS</a>.
     </footer>
   </main>
 </body>
@@ -303,26 +650,69 @@ def build_site(nba_root: Path | None = None, out_dir: Path | None = None, noinde
     nba_dist = dist / "nba"
     nba_dist.mkdir(parents=True, exist_ok=True)
 
+    if noindex is None:
+        noindex = os.environ.get("SITE_NOINDEX", "0").strip() == "1"
+
     editions_meta: list[dict] = []
+    lupa_count = 0
     for d_str, src_dir in editions:
         _copy_edition(src_dir, nba_dist / d_str)
         data = json.loads((src_dir / "edition.json").read_text(encoding="utf-8"))
+        lupa_meta = _copy_lupa(src_dir, nba_dist / d_str, d_str, noindex=noindex)
+        if lupa_meta:
+            lupa_count += 1
         editions_meta.append({
             "date": d_str,
             "games_count": len(data.get("games") or []),
             "mvp": data.get("mvp"),
             "has_social": (src_dir / "social" / "index.html").exists(),
+            "has_lupa": lupa_meta is not None,
+            "lupa": lupa_meta,
+            "tz_label": _tz_label_from_upcoming(data.get("upcoming_cet") or []),
         })
 
     # Copia real (sin symlink) para compatibilidad total con Cloudflare
     latest_date, latest_src = editions[0]
     _copy_edition(latest_src, nba_dist / "ultima")
+    _copy_lupa(latest_src, nba_dist / "ultima", latest_date, noindex=noindex)
 
-    if noindex is None:
-        noindex = os.environ.get("SITE_NOINDEX", "0").strip() == "1"
+    # Previas CET/CEST bajo /nba/previa/{fecha}/ y /nba/previa/ultima/
+    previews_found = _list_nba_previews(nba_root)
+    previews_meta: list[dict] = []
+    if previews_found:
+        previa_root = nba_dist / "previa"
+        previa_root.mkdir(parents=True, exist_ok=True)
+        for p_date, p_src, p_data in previews_found:
+            dst_p = previa_root / p_date
+            dst_p.mkdir(parents=True, exist_ok=True)
+            for fname in ("previa.json", "previa.txt", "previa_card.png"):
+                shutil.copy2(p_src / fname, dst_p / fname)
+            p_text = (p_src / "previa.txt").read_text(encoding="utf-8").strip()
+            (dst_p / "index.html").write_text(
+                _render_previa_page(p_date, p_data, p_text, noindex=noindex),
+                encoding="utf-8",
+            )
+            previews_meta.append({
+                "date": p_date,
+                "display_date_es": p_data.get("display_date_es", p_date),
+                "tz_label": p_data.get("tz_label", "CET"),
+                "games_count": p_data.get("games_count", 0),
+                "featured": p_data.get("featured"),
+            })
+        shutil.copytree(previa_root / previews_found[0][0], previa_root / "ultima", dirs_exist_ok=True)
 
-    (dist / "index.html").write_text(_render_home(editions_meta, noindex=noindex), encoding="utf-8")
+    latest_lupa = next((em["lupa"] for em in editions_meta if em.get("lupa")), None)
+    latest_previa = previews_meta[0] if previews_meta else None
+
+    (dist / "index.html").write_text(
+        _render_home(editions_meta, noindex=noindex, latest_lupa=latest_lupa, latest_previa=latest_previa),
+        encoding="utf-8",
+    )
     (dist / "404.html").write_text(_render_404(), encoding="utf-8")
+
+    public_base = os.environ.get("PUBLIC_SITE_URL", "https://el-acta.eric-mudarra.workers.dev").strip().rstrip("/")
+    rss_xml, feed_items = _render_rss_feed(editions_meta, previews_meta, public_base)
+    (dist / "feed.xml").write_text(rss_xml, encoding="utf-8")
 
     headers = """/*
   X-Content-Type-Options: nosniff
@@ -331,7 +721,13 @@ def build_site(nba_root: Path | None = None, out_dir: Path | None = None, noinde
 /index.html
   Cache-Control: public, max-age=300, must-revalidate
 
+/feed.xml
+  Cache-Control: public, max-age=300, must-revalidate
+
 /nba/ultima/*
+  Cache-Control: public, max-age=300, must-revalidate
+
+/nba/previa/ultima/*
   Cache-Control: public, max-age=300, must-revalidate
 
 /nba/*/assets/*
@@ -347,6 +743,9 @@ def build_site(nba_root: Path | None = None, out_dir: Path | None = None, noinde
         "dist": str(dist),
         "latest_date": latest_date,
         "editions_count": len(editions_meta),
+        "lupa_count": lupa_count,
+        "previews_count": len(previews_meta),
+        "feed_items": feed_items,
         "total_mb": round(total_bytes / (1024 * 1024), 2),
         "noindex": noindex,
     }

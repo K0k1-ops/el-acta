@@ -32,15 +32,17 @@ def _build_keyboard(slot: str, slate_date: str, public_url: str) -> dict | None:
     if slot == "lupa":
         return {
             "inline_keyboard": [
-                [{"text": "Leer briefing completo", "url": f"{base}/nba/{slate_date}/index.html"}],
+                [{"text": "Ver La lupa en la web", "url": f"{base}/nba/{slate_date}/lupa/index.html"}],
                 [
-                    {"text": "Ver carrusel 4:5", "url": f"{base}/nba/{slate_date}/social/index.html"},
-                    {"text": "Portada y archivo", "url": f"{base}/"},
+                    {"text": "Briefing completo", "url": f"{base}/nba/{slate_date}/index.html"},
+                    {"text": "Carrusel 4:5", "url": f"{base}/nba/{slate_date}/social/index.html"},
                 ],
+                [{"text": "Portada y archivo", "url": f"{base}/"}],
             ]
         }
     return {
         "inline_keyboard": [
+            [{"text": "Ver La previa en la web", "url": f"{base}/nba/previa/{slate_date}/index.html"}],
             [{"text": "Portada y archivo", "url": f"{base}/"}],
         ]
     }

@@ -28,16 +28,27 @@ on:
 permissions:
   contents: write
 
+concurrency:
+  group: el-acta-nba-previa
+  cancel-in-progress: false
+
 env:
+  PYTHONPATH: .
+  PYTHONUNBUFFERED: "1"
   PUBLIC_SITE_URL: "https://el-acta.eric-mudarra.workers.dev"
+  CLOUDFLARE_PROJECT_NAME: "el-acta"
+  DEPLOY_BACKEND: "cloudflare_workers"
+  SITE_NOINDEX: "1"
 
 jobs:
   previa:
     runs-on: ubuntu-latest
-    timeout-minutes: 8
+    timeout-minutes: 10
     steps:
       - name: Descargar repositorio
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
 
       - name: Comprobar hora España (DST) y fecha ET
         id: gate
@@ -60,11 +71,13 @@ jobs:
           if [ -z "$TARGET_DATE" ]; then
             TARGET_DATE=$(TZ=America/New_York date +%Y-%m-%d)
           fi
+          LATEST_DATE=$(find content/nba -maxdepth 1 -type d -regextype posix-extended -regex '.*/[0-9]{4}-[0-9]{2}-[0-9]{2}' -exec test -f '{}/index.html' \; -exec test -f '{}/edition.json' \; -printf '%f\n' | sort -r | head -n 1)
           echo "should_run=true" >> "$GITHUB_OUTPUT"
           echo "mode=$MODE" >> "$GITHUB_OUTPUT"
           echo "force=$FORCE" >> "$GITHUB_OUTPUT"
           echo "target_date=$TARGET_DATE" >> "$GITHUB_OUTPUT"
-          echo "Ejecutando La previa para fecha ET $TARGET_DATE (mode=$MODE, force=$FORCE)"
+          echo "latest_date=$LATEST_DATE" >> "$GITHUB_OUTPUT"
+          echo "Ejecutando La previa para fecha ET $TARGET_DATE (mode=$MODE, force=$FORCE, web_ref=$LATEST_DATE)"
 
       - name: Configurar Python
         if: steps.gate.outputs.should_run == 'true'
@@ -81,20 +94,60 @@ jobs:
           pip install -q -r requirements.txt
 
       - name: Generar La previa
+        id: previa_meta
         if: steps.gate.outputs.should_run == 'true'
         run: |
           python -m sports.nba.previa --date "${{ steps.gate.outputs.target_date }}"
+          HAS_GAMES=$(python -c "import json; d=json.load(open('content/nba/_previews/${{ steps.gate.outputs.target_date }}/qa_report.json')); print('true' if d.get('has_games') is True else 'false')")
+          echo "has_games=$HAS_GAMES" >> "$GITHUB_OUTPUT"
+          echo "has_games=$HAS_GAMES"
+
+      - name: Configurar Node.js (para wrangler)
+        if: steps.gate.outputs.should_run == 'true' && steps.gate.outputs.mode == 'live' && steps.previa_meta.outputs.has_games == 'true'
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
 
       - name: Prueba en seco (mode=probe)
         if: steps.gate.outputs.should_run == 'true' && steps.gate.outputs.mode == 'probe'
         run: |
+          python -c "from core.publisher.site_builder import build_site; print(build_site())"
           python -m core.publisher.publish_slot \
             --slot previa \
             --date "${{ steps.gate.outputs.target_date }}" \
             --dry-run
 
+      - name: Desplegar web en Cloudflare primero (mode=live)
+        if: steps.gate.outputs.should_run == 'true' && steps.gate.outputs.mode == 'live' && steps.previa_meta.outputs.has_games == 'true'
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          test -n "$CLOUDFLARE_API_TOKEN" || (echo "Falta secret CLOUDFLARE_API_TOKEN" && exit 1)
+          test -n "$CLOUDFLARE_ACCOUNT_ID" || (echo "Falta secret CLOUDFLARE_ACCOUNT_ID" && exit 1)
+          test -n "${{ steps.gate.outputs.latest_date }}" || (echo "Sin edición base para desplegar dist/" && exit 1)
+          python -m core.publisher.publish \
+            --date "${{ steps.gate.outputs.latest_date }}" \
+            --build-site \
+            --deploy cloudflare_workers
+
+      - name: Confirmar HTTP 200 en La previa web antes de Telegram
+        if: steps.gate.outputs.should_run == 'true' && steps.gate.outputs.mode == 'live' && steps.previa_meta.outputs.has_games == 'true'
+        run: |
+          URL="${PUBLIC_SITE_URL}/nba/previa/${{ steps.gate.outputs.target_date }}/index.html"
+          for i in 1 2 3 4 5; do
+            CODE=$(curl -sL --max-time 15 -o /dev/null -w "%{http_code}" "$URL" || echo "000")
+            echo "Intento $i -> HTTP $CODE ($URL)"
+            if [ "$CODE" = "200" ]; then
+              exit 0
+            fi
+            sleep 5
+          done
+          echo "La previa web no devolvió 200 a tiempo; se omite Telegram para evitar enlaces rotos."
+          exit 1
+
       - name: Enviar La previa a Telegram (mode=live)
-        if: steps.gate.outputs.should_run == 'true' && steps.gate.outputs.mode == 'live'
+        if: steps.gate.outputs.should_run == 'true' && steps.gate.outputs.mode == 'live' && steps.previa_meta.outputs.has_games == 'true'
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
@@ -121,3 +174,15 @@ jobs:
             git pull --rebase origin main
             git push
           fi
+
+      - name: Aviso de fallo por Telegram
+        if: failure() && steps.gate.outputs.should_run == 'true'
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: |
+          python -m core.publisher.notify_failure \
+            --workflow "previa-nba" \
+            --date "${{ steps.gate.outputs.target_date }}" \
+            --mode "${{ steps.gate.outputs.mode }}" \
+            --reason "Fallo en La previa, despliegue web o envío a Telegram."

@@ -82,7 +82,13 @@ def render_tg_card(edition: dict, out_path: Path) -> Path:
     draw.text((pad_x, cy0 + 30), "ÚLTIMA EDICIÓN PUBLICADA", font=_get_font("sans_bold", 17), fill=PALETTE["accent"])
     title = f"Jornada del {_fecha_es(slate_date)}"
     draw.text((pad_x, cy0 + 58), _fit(draw, title, _get_font("serif_bold", 42), inner_w), font=_get_font("serif_bold", 42), fill=PALETTE["ink"])
-    sub = f"{len(games)} partidos analizados · Quinteto en media pista, 6 líderes, duelos 2 vs 2, tabla y agenda CET."
+    _up = edition.get("upcoming_cet") or []
+    _tz_lbl = "CEST" if any("CEST" in str(u.get("tipoff_cet", "")) for u in _up if isinstance(u, dict)) else ("CET" if _up else "")
+    if not _tz_lbl:
+        from datetime import datetime as _dt
+        from zoneinfo import ZoneInfo as _ZI
+        _tz_lbl = _dt.now(_ZI("Europe/Madrid")).strftime("%Z") or "CET"
+    sub = f"{len(games)} partidos analizados · Quinteto en media pista, 6 líderes, duelos 2 vs 2, tabla y agenda {_tz_lbl}."
     draw.text((pad_x, cy0 + 114), _fit(draw, sub, _get_font("sans", 20), inner_w), font=_get_font("sans", 20), fill=PALETTE["muted"])
 
     # Bloque MVP ganador

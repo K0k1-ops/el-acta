@@ -1138,7 +1138,7 @@ def render_nba_edition(edition: dict, out_dir: Path) -> Path:
     <div class="meta-bar">
       <span>{_esc(_fecha_es_larga(now_es))}</span>
       <span>Jornada NBA: {_esc(edition["slate_date"])} ({len(games)} partidos)</span>
-      <span>Generado: {_esc(now_es.strftime("%H:%M CET"))}</span>
+      <span>Generado: {_esc(now_es.strftime("%H:%M %Z"))}</span>
     </div>
 
     {warn_banner}

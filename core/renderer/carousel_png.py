@@ -774,7 +774,12 @@ def _render_standings_and_agenda(edition: dict, idx: int, total: int) -> Image.I
             draw.text((tx0 + 425, ry + 12), str(r.get("streak", "")), font=fr, fill=_hex("muted"))
 
     # Agenda próxima madrugada cuadrada
-    draw.text((MARGIN, 738), "AGENDA PRÓXIMA MADRUGADA · HORA ESPAÑA (CET)", font=_get_font("sans_bold", 22), fill=_hex("accent"))
+    _tz_lbl = "CEST" if any("CEST" in str(u.get("tipoff_cet", "")) for u in upcoming if isinstance(u, dict)) else ("CET" if upcoming else "")
+    if not _tz_lbl:
+        from datetime import datetime as _dt
+        from zoneinfo import ZoneInfo as _ZI
+        _tz_lbl = _dt.now(_ZI("Europe/Madrid")).strftime("%Z") or "CET"
+    draw.text((MARGIN, 738), f"AGENDA PRÓXIMA MADRUGADA · HORA ESPAÑA ({_tz_lbl})", font=_get_font("sans_bold", 22), fill=_hex("accent"))
     ag_y = 778
     if not upcoming:
         draw.rectangle((MARGIN, ag_y, W - MARGIN, ag_y + 120), fill=_hex("card"), outline=_hex("rule"), width=2)
@@ -852,9 +857,15 @@ def render_carousel(edition: dict, out_dir: Path) -> list[Path]:
             lbl,
             lambda i, chunk=ch, cidx=ci: _render_games_chunk(edition, chunk, cidx, len(game_chunks), credits, i, total),
         ))
+    _up_list = edition.get("upcoming_cet") or []
+    _ag_tz = "CEST" if any("CEST" in str(u.get("tipoff_cet", "")) for u in _up_list if isinstance(u, dict)) else ("CET" if _up_list else "")
+    if not _ag_tz:
+        from datetime import datetime as _dt
+        from zoneinfo import ZoneInfo as _ZI
+        _ag_tz = _dt.now(_ZI("Europe/Madrid")).strftime("%Z") or "CET"
     slide_specs.append((
         f"slide_{total:02d}_tabla_agenda.png",
-        "Clasificación Top 10 y Agenda CET",
+        f"Clasificación Top 10 y Agenda {_ag_tz}",
         lambda i: _render_standings_and_agenda(edition, i, total),
     ))
 

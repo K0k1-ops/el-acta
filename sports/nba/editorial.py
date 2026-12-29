@@ -60,6 +60,16 @@ def _movers_line(rows: list[dict], label: str) -> str:
     return f"{label}: {', '.join(movers)}."
 
 
+def _tz_label(upcoming: list[dict]) -> str:
+    if any("CEST" in str(u.get("tipoff_cet", "")) for u in upcoming if isinstance(u, dict)):
+        return "CEST"
+    if upcoming:
+        return "CET"
+    from datetime import datetime
+    from zoneinfo import ZoneInfo
+    return datetime.now(ZoneInfo("Europe/Madrid")).strftime("%Z") or "CET"
+
+
 def build_briefing_md(edition: dict) -> str:
     date_es = _fecha_es(edition.get("slate_date", ""))
     games = edition.get("games") or []
@@ -138,7 +148,7 @@ def build_briefing_md(edition: dict) -> str:
     lines.append(f"- {_movers_line(west, 'Cambios Oeste')}")
     lines.append("")
 
-    lines.append("## Próxima madrugada (CET)")
+    lines.append(f"## Próxima madrugada ({_tz_label(upcoming)})")
     if upcoming:
         for u in upcoming[:6]:
             lines.append(f"- {u['date_es']} {u['tipoff_cet']}: {u['away']} @ {u['home']}")
@@ -219,7 +229,7 @@ def build_social_caption(edition: dict) -> str:
         )
     lines.extend([
         "",
-        "En el carrusel: quinteto sobre media pista, 6 líderes, duelos 2 vs 2, tabla y horarios CET.",
+        f"En el carrusel: quinteto sobre media pista, 6 líderes, duelos 2 vs 2, tabla y horarios {_tz_label(edition.get('upcoming_cet') or [])}.",
         "¿Cambiarías a algún jugador del quinteto?",
         "",
         "#NBA #ElActa #Baloncesto",
@@ -274,7 +284,7 @@ def build_thread_x(edition: dict) -> str:
     tail = f"Tabla Top 10\n{e_mv}\n{w_mv}"
     if upcoming:
         u0 = upcoming[0]
-        extra = f"\nAgenda CET: {len(upcoming)} partidos desde {u0['tipoff_cet']} ({u0['away']} @ {u0['home']})."
+        extra = f"\nAgenda {_tz_label(upcoming)}: {len(upcoming)} partidos desde {u0['tipoff_cet']} ({u0['away']} @ {u0['home']})."
         if len(tail + extra) <= 265:
             tail += extra
     raw_posts.append(tail)
