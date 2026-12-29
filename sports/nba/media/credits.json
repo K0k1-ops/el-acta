@@ -1,0 +1,49 @@
+{
+  "_instrucciones": {
+    "formato": "Clave = personId NBA como string. Ejemplo de entrada abajo.",
+    "campos": "name, file (en sports/nba/media/players/), author, license, source_url"
+  },
+  "ejemplo_ignorado": {
+    "name": "Nombre Jugador",
+    "file": "jugador.jpg",
+    "author": "Autor Wikimedia",
+    "license": "CC-BY-SA 4.0",
+    "source_url": "https://commons.wikimedia.org/wiki/File:Ejemplo.jpg"
+  },
+  "_misses": {},
+  "1630314": {
+    "name": "Brandon Williams",
+    "file": "1630314_brandon-williams.jpg",
+    "author": "Sgt. Nataja Ford",
+    "license": "Public domain",
+    "source_url": "https://commons.wikimedia.org/wiki/File:Brandon_Williams_(241110-A-EU436-1002)_(cropped).jpg"
+  },
+  "1626164": {
+    "name": "Devin Booker",
+    "file": "1626164_devin-booker.jpg",
+    "author": "Clément Bardot",
+    "license": "CC BY-SA 4.0",
+    "source_url": "https://commons.wikimedia.org/wiki/File:Devin_Booker,_Olympic_Games_2024_(cropped).jpg"
+  },
+  "202331": {
+    "name": "Paul George",
+    "file": "202331_paul-george.jpg",
+    "author": "All-Pro Reels",
+    "license": "CC BY-SA 4.0",
+    "source_url": "https://commons.wikimedia.org/wiki/File:Paul_George_Washington_Wizards_vs._Boston_Celtics_-_55683383626_(cropped).jpg"
+  },
+  "1630596": {
+    "name": "Evan Mobley",
+    "file": "1630596_evan-mobley.jpg",
+    "author": "Erik Drost",
+    "license": "CC BY 2.0",
+    "source_url": "https://commons.wikimedia.org/wiki/File:Evan_Mobley_(cropped).jpg"
+  },
+  "203497": {
+    "name": "Rudy Gobert",
+    "file": "203497_rudy-gobert.jpg",
+    "author": "Erik Drost",
+    "license": "CC BY 2.0",
+    "source_url": "https://commons.wikimedia.org/wiki/File:Rudy_Gobert.jpg"
+  }
+}

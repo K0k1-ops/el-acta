@@ -1,0 +1,69 @@
+{
+  "slate_date": "2026-12-28",
+  "all_passed": true,
+  "integrity_errors": [],
+  "verify": [
+    {
+      "label": "briefing.md",
+      "passed": true,
+      "checked_tokens": 104,
+      "errors": []
+    },
+    {
+      "label": "telegram.txt",
+      "passed": true,
+      "checked_tokens": 20,
+      "errors": []
+    },
+    {
+      "label": "social_caption.txt",
+      "passed": true,
+      "checked_tokens": 10,
+      "errors": []
+    },
+    {
+      "label": "thread_x.txt",
+      "passed": true,
+      "checked_tokens": 20,
+      "errors": []
+    }
+  ],
+  "linter": [
+    {
+      "label": "briefing.md",
+      "passed": true,
+      "score": 100,
+      "errors": [],
+      "warnings": []
+    },
+    {
+      "label": "telegram.txt",
+      "passed": true,
+      "score": 100,
+      "errors": [],
+      "warnings": []
+    },
+    {
+      "label": "social_caption.txt",
+      "passed": true,
+      "score": 100,
+      "errors": [],
+      "warnings": []
+    },
+    {
+      "label": "thread_x.txt",
+      "passed": true,
+      "score": 100,
+      "errors": [],
+      "warnings": []
+    }
+  ],
+  "thread_max_chars": 258,
+  "thread_within_280": true,
+  "files": [
+    "/home/ericma/Escritorio/proyecto-deporte/content/nba/2026-12-28/editorial/briefing.md",
+    "/home/ericma/Escritorio/proyecto-deporte/content/nba/2026-12-28/editorial/telegram.txt",
+    "/home/ericma/Escritorio/proyecto-deporte/content/nba/2026-12-28/editorial/social_caption.txt",
+    "/home/ericma/Escritorio/proyecto-deporte/content/nba/2026-12-28/editorial/thread_x.txt"
+  ]
+}
