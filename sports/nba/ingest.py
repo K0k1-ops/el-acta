@@ -26,8 +26,21 @@ HEADERS = {
     "Sec-Fetch-Site": "same-site",
 }
 
-SESSION = requests.Session()
-SESSION.headers.update(HEADERS)
+NBA_HEADERS = {
+    "Origin": "https://www.nba.com",
+    "Referer": "https://www.nba.com/",
+}
+
+try:
+    from curl_cffi import requests as _cffi_requests
+
+    SESSION = _cffi_requests.Session(impersonate="chrome")
+    SESSION.headers.update(NBA_HEADERS)
+    HTTP_CLIENT = "curl_cffi"
+except ImportError:
+    SESSION = requests.Session()
+    SESSION.headers.update(HEADERS)
+    HTTP_CLIENT = "requests"
 
 EAST_TEAMS = {
     "ATL", "BOS", "BKN", "CHA", "CHI", "CLE", "DET", "IND",
