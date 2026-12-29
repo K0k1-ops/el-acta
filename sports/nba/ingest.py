@@ -265,7 +265,7 @@ def get_upcoming_games_cet(schedule: dict, slate_date: date) -> list[dict]:
         if utc_raw:
             try:
                 dt_es = datetime.fromisoformat(utc_raw.replace("Z", "+00:00")).astimezone(tz_es)
-                cet_time = dt_es.strftime("%H:%M CET")
+                cet_time = dt_es.strftime("%H:%M %Z")
                 cet_date = dt_es.strftime("%d/%m")
                 sort_key = dt_es.isoformat()
             except ValueError:

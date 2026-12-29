@@ -1,0 +1,36 @@
+{
+  "score": 94.25,
+  "kind": "efficiency",
+  "kicker": "LA LUPA · EFICIENCIA DE TIRO",
+  "title": "Jakob Poeltl",
+  "subtitle": "TOR vs NOP (108-95)",
+  "hero": "90,9%",
+  "hero_sub": "en tiros de campo (10/11)",
+  "metrics": [
+    {
+      "label": "PTS",
+      "value": "20"
+    },
+    {
+      "label": "REB",
+      "value": "9"
+    },
+    {
+      "label": "AST",
+      "value": "4"
+    },
+    {
+      "label": "+/-",
+      "value": "+33"
+    }
+  ],
+  "note": "Acierto de 10/11 en tiros de campo en TOR vs NOP (108-95). Cierre en 20 puntos, 9 rebotes y 4 asistencias, con +33 en pista.",
+  "short_line": "Con 10/11 en tiros de campo, J. Poeltl firmó 20 puntos, 9 rebotes y 4 asistencias.",
+  "person_id": 1627751,
+  "team": "TOR",
+  "jersey": "19",
+  "bar_pct": 90.9,
+  "bar_label": "Acierto TC: 90,9% (10/11)",
+  "date_es": "28/12/2026",
+  "slate_date": "2026-12-28"
+}

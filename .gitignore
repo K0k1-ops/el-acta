@@ -10,3 +10,4 @@ __pycache__/
 .DS_Store
 state/*
 !state/published.json
+*.mp4

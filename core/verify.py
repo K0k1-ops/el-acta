@@ -21,7 +21,7 @@ IGNORE_PATTERNS = [
         r"agosto|septiembre|octubre|noviembre|diciembre)(?:\s+de\s+\d{4})?\b",
         re.IGNORECASE,
     ),
-    re.compile(r"\b\d{1,2}:\d{2}(?:\s*CET|\s*min)?\b", re.IGNORECASE),  # horas / minutos MM:SS
+    re.compile(r"\b\d{1,2}:\d{2}(?:\s*CES?T|\s*min)?\b", re.IGNORECASE),  # horas / minutos MM:SS
     re.compile(r"\b3[Pp]\b"),                                  # etiqueta triples 3P
     re.compile(r"\b2\s*vs?\s*2\b", re.IGNORECASE),             # etiqueta 2 vs 2
     re.compile(r"\b[Tt]op\s+(?:3|5|6|8|10)\b"),                # etiqueta Top 10
@@ -228,7 +228,7 @@ def verify_text(text: str, edition: dict, label: str = "texto") -> dict:
         allowed_dates.add(f"{int(sdate[8:10])}/{int(sdate[5:7])}")
 
     agenda_dt_re = re.compile(
-        r"\b(\d{1,2})/(\d{1,2})(?=\s*(?:·|\||a\s+las)?\s*(?:\d{1,2}:\d{2}(?:\s*CET)?|CET)\b)",
+        r"\b(\d{1,2})/(\d{1,2})(?=\s*(?:·|\||a\s+las)?\s*(?:\d{1,2}:\d{2}(?:\s*CES?T)?|CES?T)\b)",
         re.IGNORECASE,
     )
 

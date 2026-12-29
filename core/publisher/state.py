@@ -52,3 +52,19 @@ def mark_deployed(slate_date: str, backend: str, project_name: str, path: Path =
         "deployed_at": datetime.now(ZoneInfo(TIMEZONE_ES)).isoformat(),
     }
     save_ledger(ledger, path)
+
+def is_slot_sent(slot: str, slate_date: str, chat_id: str, path: Path = DEFAULT_LEDGER_PATH) -> bool:
+    ledger = load_ledger(path)
+    entries = ledger.get("slots", {}).get(slot, {}).get(slate_date, [])
+    return any(str(e.get("chat_id")) == str(chat_id) for e in entries)
+
+
+def mark_slot_sent(slot: str, slate_date: str, chat_id: str, mode: str, path: Path = DEFAULT_LEDGER_PATH) -> None:
+    ledger = load_ledger(path)
+    entries = ledger.setdefault("slots", {}).setdefault(slot, {}).setdefault(slate_date, [])
+    entries.append({
+        "chat_id": str(chat_id),
+        "mode": mode,
+        "sent_at": datetime.now(ZoneInfo(TIMEZONE_ES)).isoformat(),
+    })
+    save_ledger(ledger, path)

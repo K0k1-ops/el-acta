@@ -1,0 +1,123 @@
+name: El Acta — La previa CET/CEST
+
+on:
+  schedule:
+    # 19:00 hora España: 17:00 UTC en verano (CEST), 18:00 UTC en invierno (CET)
+    - cron: "0 17 * * *"
+    - cron: "0 18 * * *"
+  workflow_dispatch:
+    inputs:
+      date:
+        description: "Fecha ET YYYY-MM-DD (vacío = hoy en America/New_York)"
+        required: false
+        type: string
+      mode:
+        description: "Modo de ejecución"
+        required: false
+        default: "probe"
+        type: choice
+        options:
+          - probe
+          - live
+      force:
+        description: "Reenviar aunque ya figure en state/published.json"
+        required: false
+        default: false
+        type: boolean
+
+permissions:
+  contents: write
+
+env:
+  PUBLIC_SITE_URL: "https://el-acta.eric-mudarra.workers.dev"
+
+jobs:
+  previa:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - name: Descargar repositorio
+        uses: actions/checkout@v4
+
+      - name: Comprobar hora España (DST) y fecha ET
+        id: gate
+        run: |
+          if [ "${{ github.event_name }}" = "schedule" ]; then
+            HOUR_ES=$(TZ=Europe/Madrid date +%H)
+            if [ "$HOUR_ES" != "19" ]; then
+              echo "Hora España=$HOUR_ES (esperando 19); se omite."
+              echo "should_run=false" >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
+            MODE="live"
+            FORCE="false"
+            TARGET_DATE=""
+          else
+            MODE="${{ inputs.mode || 'probe' }}"
+            FORCE="${{ inputs.force || 'false' }}"
+            TARGET_DATE="${{ inputs.date }}"
+          fi
+          if [ -z "$TARGET_DATE" ]; then
+            TARGET_DATE=$(TZ=America/New_York date +%Y-%m-%d)
+          fi
+          echo "should_run=true" >> "$GITHUB_OUTPUT"
+          echo "mode=$MODE" >> "$GITHUB_OUTPUT"
+          echo "force=$FORCE" >> "$GITHUB_OUTPUT"
+          echo "target_date=$TARGET_DATE" >> "$GITHUB_OUTPUT"
+          echo "Ejecutando La previa para fecha ET $TARGET_DATE (mode=$MODE, force=$FORCE)"
+
+      - name: Configurar Python
+        if: steps.gate.outputs.should_run == 'true'
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: "pip"
+
+      - name: Instalar fuentes y dependencias Python
+        if: steps.gate.outputs.should_run == 'true'
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq fonts-liberation fonts-dejavu-core
+          pip install -q -r requirements.txt
+
+      - name: Generar La previa
+        if: steps.gate.outputs.should_run == 'true'
+        run: |
+          python -m sports.nba.previa --date "${{ steps.gate.outputs.target_date }}"
+
+      - name: Prueba en seco (mode=probe)
+        if: steps.gate.outputs.should_run == 'true' && steps.gate.outputs.mode == 'probe'
+        run: |
+          python -m core.publisher.publish_slot \
+            --slot previa \
+            --date "${{ steps.gate.outputs.target_date }}" \
+            --dry-run
+
+      - name: Enviar La previa a Telegram (mode=live)
+        if: steps.gate.outputs.should_run == 'true' && steps.gate.outputs.mode == 'live'
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: |
+          EXTRA=""
+          if [ "${{ steps.gate.outputs.force }}" = "true" ]; then
+            EXTRA="--force"
+          fi
+          python -m core.publisher.publish_slot \
+            --slot previa \
+            --date "${{ steps.gate.outputs.target_date }}" $EXTRA
+
+      - name: Guardar La previa y estado en el repositorio
+        if: steps.gate.outputs.should_run == 'true' && steps.gate.outputs.mode == 'live'
+        run: |
+          git config user.name "el-acta-bot"
+          git config user.email "el-acta-bot@users.noreply.github.com"
+          test -d "content/nba/_previews/${{ steps.gate.outputs.target_date }}" && git add -A "content/nba/_previews/${{ steps.gate.outputs.target_date }}" || true
+          test -f state/published.json && git add state/published.json || true
+          if git diff --cached --quiet; then
+            echo "Sin cambios nuevos que guardar."
+          else
+            git commit -m "nba: la previa ${{ steps.gate.outputs.target_date }}"
+            git pull --rebase origin main
+            git push
+          fi

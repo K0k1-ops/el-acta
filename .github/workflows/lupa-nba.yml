@@ -1,0 +1,126 @@
+name: El Acta — La lupa + vídeo 9:16
+
+on:
+  schedule:
+    # 13:00 hora España: 11:00 UTC en verano (CEST), 12:00 UTC en invierno (CET)
+    - cron: "0 11 * * *"
+    - cron: "0 12 * * *"
+  workflow_dispatch:
+    inputs:
+      date:
+        description: "Fecha YYYY-MM-DD (vacío = última jornada ET)"
+        required: false
+        type: string
+      mode:
+        description: "Modo de ejecución"
+        required: false
+        default: "probe"
+        type: choice
+        options:
+          - probe
+          - live
+      force:
+        description: "Reenviar aunque ya figure en state/published.json"
+        required: false
+        default: false
+        type: boolean
+
+permissions:
+  contents: write
+
+env:
+  PUBLIC_SITE_URL: "https://el-acta.eric-mudarra.workers.dev"
+
+jobs:
+  lupa:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Descargar repositorio
+        uses: actions/checkout@v4
+
+      - name: Comprobar hora España (DST) y fecha objetivo
+        id: gate
+        run: |
+          if [ "${{ github.event_name }}" = "schedule" ]; then
+            HOUR_ES=$(TZ=Europe/Madrid date +%H)
+            if [ "$HOUR_ES" != "13" ]; then
+              echo "Hora España=$HOUR_ES (esperando 13); se omite."
+              echo "should_run=false" >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
+            MODE="live"
+            FORCE="false"
+            TARGET_DATE=""
+          else
+            MODE="${{ inputs.mode || 'probe' }}"
+            FORCE="${{ inputs.force || 'false' }}"
+            TARGET_DATE="${{ inputs.date }}"
+          fi
+          if [ -z "$TARGET_DATE" ]; then
+            TARGET_DATE=$(TZ=America/New_York date -d "yesterday" +%Y-%m-%d)
+          fi
+          echo "should_run=true" >> "$GITHUB_OUTPUT"
+          echo "mode=$MODE" >> "$GITHUB_OUTPUT"
+          echo "force=$FORCE" >> "$GITHUB_OUTPUT"
+          echo "target_date=$TARGET_DATE" >> "$GITHUB_OUTPUT"
+          echo "Ejecutando La lupa para $TARGET_DATE (mode=$MODE, force=$FORCE)"
+
+      - name: Configurar Python
+        if: steps.gate.outputs.should_run == 'true'
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: "pip"
+
+      - name: Instalar fuentes, ffmpeg y dependencias Python
+        if: steps.gate.outputs.should_run == 'true'
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg fonts-liberation fonts-dejavu-core
+          pip install -q -r requirements.txt
+
+      - name: Generar La lupa y vídeo 9:16
+        if: steps.gate.outputs.should_run == 'true'
+        run: |
+          python -m sports.nba.lupa --date "${{ steps.gate.outputs.target_date }}"
+          python -m core.renderer.reel_mp4 --date "${{ steps.gate.outputs.target_date }}"
+
+      - name: Prueba en seco (mode=probe)
+        if: steps.gate.outputs.should_run == 'true' && steps.gate.outputs.mode == 'probe'
+        run: |
+          python -m core.publisher.publish_slot \
+            --slot lupa \
+            --date "${{ steps.gate.outputs.target_date }}" \
+            --video \
+            --dry-run
+
+      - name: Enviar La lupa + vídeo 9:16 a Telegram (mode=live)
+        if: steps.gate.outputs.should_run == 'true' && steps.gate.outputs.mode == 'live'
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: |
+          EXTRA=""
+          if [ "${{ steps.gate.outputs.force }}" = "true" ]; then
+            EXTRA="--force"
+          fi
+          python -m core.publisher.publish_slot \
+            --slot lupa \
+            --date "${{ steps.gate.outputs.target_date }}" \
+            --video $EXTRA
+
+      - name: Guardar La lupa y estado en el repositorio
+        if: steps.gate.outputs.should_run == 'true' && steps.gate.outputs.mode == 'live'
+        run: |
+          git config user.name "el-acta-bot"
+          git config user.email "el-acta-bot@users.noreply.github.com"
+          git add -A "content/nba/${{ steps.gate.outputs.target_date }}/lupa"
+          test -f state/published.json && git add state/published.json || true
+          if git diff --cached --quiet; then
+            echo "Sin cambios nuevos que guardar."
+          else
+            git commit -m "nba: la lupa ${{ steps.gate.outputs.target_date }}"
+            git pull --rebase origin main
+            git push
+          fi
