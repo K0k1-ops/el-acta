@@ -152,7 +152,7 @@ jobs:
         run: |
           URL="${PUBLIC_SITE_URL}/nba/${{ steps.gate.outputs.target_date }}/index.html"
           for i in 1 2 3 4 5; do
-            CODE=$(curl -s -o /dev/null -w "%{http_code}" "$URL" || echo "000")
+            CODE=$(curl -sL --max-time 15 -o /dev/null -w "%{http_code}" "$URL" || echo "000")
             echo "Intento $i -> HTTP $CODE ($URL)"
             if [ "$CODE" = "200" ]; then
               exit 0
