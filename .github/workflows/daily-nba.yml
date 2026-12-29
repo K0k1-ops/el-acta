@@ -387,7 +387,8 @@ jobs:
             echo "Sin cambios nuevos que guardar."
           else
             git commit -m "$COMMIT_MSG"
-            git pull --rebase origin main
+            echo "Pendientes sin commit:" && git status --short
+            git pull --rebase --autostash origin main
             git push
           fi
 

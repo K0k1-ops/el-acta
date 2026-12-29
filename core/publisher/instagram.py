@@ -195,24 +195,59 @@ def _safe_error_detail(resp: requests.Response, token: str) -> str:
     return _sanitize(str(err or data)[:300], token)
 
 
-def check_public_video_url(video_url: str) -> dict[str, Any]:
+def check_public_video_url(
+    video_url: str, retries: int = 1, delay_s: float = 10.0
+) -> dict[str, Any]:
     if not video_url.startswith("https://"):
         raise ValueError(f"Instagram requiere video_url HTTPS (actual: {video_url})")
-    resp = requests.head(video_url, allow_redirects=True, timeout=15)
-    if resp.status_code == 405:
-        resp = requests.get(
-            video_url,
-            headers={"Range": "bytes=0-1"},
-            stream=True,
-            allow_redirects=True,
-            timeout=15,
-        )
-    return {
-        "ok": resp.status_code in (200, 206),
-        "status": resp.status_code,
-        "content_type": resp.headers.get("Content-Type", ""),
-        "content_length": resp.headers.get("Content-Length", ""),
+    last: dict[str, Any] = {
+        "ok": False,
+        "status": 0,
+        "content_type": "",
+        "content_length": "",
     }
+    attempts = max(1, retries)
+    for attempt in range(1, attempts + 1):
+        try:
+            resp = requests.head(video_url, allow_redirects=True, timeout=15)
+            try:
+                if resp.status_code == 405:
+                    resp.close()
+                    resp = requests.get(
+                        video_url,
+                        headers={"Range": "bytes=0-1"},
+                        stream=True,
+                        allow_redirects=True,
+                        timeout=15,
+                    )
+                last = {
+                    "ok": resp.status_code in (200, 206),
+                    "status": resp.status_code,
+                    "content_type": resp.headers.get("Content-Type", ""),
+                    "content_length": resp.headers.get("Content-Length", ""),
+                }
+            finally:
+                resp.close()
+        except requests.RequestException as exc:
+            last = {
+                "ok": False,
+                "status": 0,
+                "content_type": "",
+                "content_length": "",
+                "error": str(exc),
+            }
+        if last["ok"]:
+            return last
+        retryable = last["status"] in (0, 404, 408, 425, 429) or last["status"] >= 500
+        if attempt < attempts and retryable:
+            print(
+                f"MP4 aún no disponible (intento {attempt}/{attempts}, HTTP {last['status']}); "
+                f"reintentando en {int(delay_s)}s..."
+            )
+            time.sleep(delay_s)
+            continue
+        break
+    return last
 
 
 def resolve_ig_user_id(api_base: str, token: str, explicit_id: str) -> str:
@@ -449,7 +484,7 @@ def main() -> int:
         return 1
 
     try:
-        probe = check_public_video_url(video_url)
+        probe = check_public_video_url(video_url, retries=10, delay_s=10.0)
         if not probe["ok"]:
             raise RuntimeError(
                 f"La URL pública del MP4 no está disponible (HTTP {probe['status']}): {video_url}"
