@@ -15,7 +15,7 @@ TIMEZONE_NBA = "America/New_York"
 
 # Opciones: "nba_headshot" (uniforme para pruebas locales; propiedad de la NBA),
 #           "wikimedia" (licencias libres CC/PD), o "dorsal" (solo tipográfico).
-PHOTO_MODE = "nba_headshot"
+PHOTO_MODE = "wikimedia"
 
 PALETTE = {
     "paper": "#F6F2E9",

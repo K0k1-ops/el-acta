@@ -25,7 +25,7 @@ NBA_HEADERS = {
 WIKI_API = "https://en.wikipedia.org/w/api.php"
 COMMONS_API = "https://commons.wikimedia.org/w/api.php"
 WIKI_HEADERS = {
-    "User-Agent": "ElActaNBA/0.2 (editorial local basketball tool; python-requests)"
+    "User-Agent": "ElActaNBA/0.2 (https://github.com/K0k1-ops/el-acta; editorial basketball tool)"
 }
 ALLOWED_MIMES = {"image/jpeg": ".jpg", "image/png": ".png", "image/webp": ".webp"}
 MISS_RETRY_DAYS = 14
@@ -281,7 +281,8 @@ def ensure_photos_for_players(players: list[dict]) -> dict[str, int]:
             misses.pop(key, None)
             changed = True
             stats["downloaded"] += 1
-        except Exception:
+        except Exception as exc:
+            print(f"  [WIKI AVISO] No se pudo descargar foto de {name}: {exc}")
             stats["missing"] += 1
         time.sleep(0.4)
 

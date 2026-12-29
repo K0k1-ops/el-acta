@@ -10,7 +10,9 @@
     "license": "CC-BY-SA 4.0",
     "source_url": "https://commons.wikimedia.org/wiki/File:Ejemplo.jpg"
   },
-  "_misses": {},
+  "_misses": {
+    "1627751": "2026-12-29"
+  },
   "1630314": {
     "name": "Brandon Williams",
     "file": "1630314_brandon-williams.jpg",
@@ -45,5 +47,82 @@
     "author": "Erik Drost",
     "license": "CC BY 2.0",
     "source_url": "https://commons.wikimedia.org/wiki/File:Rudy_Gobert.jpg"
+  },
+  "1630180": {
+    "name": "Saddiq Bey",
+    "file": "1630180_saddiq-bey.jpg",
+    "author": "User:Zafer",
+    "license": "CC BY-SA 4.0",
+    "source_url": "https://commons.wikimedia.org/wiki/File:Saddiq_Bey_20260826_(cropped).JPG"
+  },
+  "1630224": {
+    "name": "Jalen Green",
+    "file": "1630224_jalen-green.jpg",
+    "author": "All-Pro Reels",
+    "license": "CC BY-SA 2.0",
+    "source_url": "https://commons.wikimedia.org/wiki/File:Jalen_Green_2022_(cropped).jpg"
+  },
+  "1630193": {
+    "name": "Immanuel Quickley",
+    "file": "1630193_immanuel-quickley.png",
+    "author": "FanDuel",
+    "license": "CC BY 3.0",
+    "source_url": "https://commons.wikimedia.org/wiki/File:Immanuel_Quickley_FanDuel_interview_2.png"
+  },
+  "1628378": {
+    "name": "Donovan Mitchell",
+    "file": "1628378_donovan-mitchell.jpg",
+    "author": "Erik Drost",
+    "license": "CC BY 2.0",
+    "source_url": "https://commons.wikimedia.org/wiki/File:Donovan_Mitchell_Pregame.jpg"
+  },
+  "1630202": {
+    "name": "Payton Pritchard",
+    "file": "1630202_payton-pritchard.jpg",
+    "author": "Hameltion",
+    "license": "CC BY-SA 4.0",
+    "source_url": "https://commons.wikimedia.org/wiki/File:Celtics_at_Wizards_2024-12-027_(cropped).jpg"
+  },
+  "1627777": {
+    "name": "Georges Niang",
+    "file": "1627777_georges-niang.jpg",
+    "author": "Erik Drost",
+    "license": "CC BY 2.0",
+    "source_url": "https://commons.wikimedia.org/wiki/File:Georges_Niang_2023_(cropped).jpg"
+  },
+  "1627749": {
+    "name": "Dejounte Murray",
+    "file": "1627749_dejounte-murray.jpg",
+    "author": "Erik Drost",
+    "license": "CC BY 2.0",
+    "source_url": "https://commons.wikimedia.org/wiki/File:Dejounte_Murray_2022.jpg"
+  },
+  "1630183": {
+    "name": "Jaden McDaniels",
+    "file": "1630183_jaden-mcdaniels.png",
+    "author": "AWProductions",
+    "license": "CC BY 3.0",
+    "source_url": "https://commons.wikimedia.org/wiki/File:Jaden_McDaniels_2023_Crawsover_Pro-Am_02.png"
+  },
+  "203999": {
+    "name": "Nikola Jokić",
+    "file": "203999_nikola-jokic.jpg",
+    "author": "All-Pro Reels",
+    "license": "CC BY-SA 2.0",
+    "source_url": "https://commons.wikimedia.org/wiki/File:Nikola_Jokic_free_throw_(cropped).jpg"
+  },
+  "1627750": {
+    "name": "Jamal Murray",
+    "file": "1627750_jamal-murray.jpg",
+    "author": "All-Pro Reels",
+    "license": "CC BY-SA 2.0",
+    "source_url": "https://commons.wikimedia.org/wiki/File:Jamal_Murray_free_throw_(cropped).jpg"
+  },
+  "1630245": {
+    "name": "Ayo Dosunmu",
+    "file": "1630245_ayo-dosunmu.jpg",
+    "author": "All-Pro Reels",
+    "license": "CC BY-SA 2.0",
+    "source_url": "https://commons.wikimedia.org/wiki/File:Ayo_Dosunmu_with_the_Chicago_Bulls_in_January_1,_2022.jpg"
   }
 }

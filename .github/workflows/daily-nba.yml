@@ -144,8 +144,7 @@ jobs:
           python -m core.publisher.publish \
             --date "${{ steps.gate.outputs.target_date }}" \
             --build-site \
-            --deploy cloudflare_workers \
-            --allow-nba-headshots
+            --deploy cloudflare_workers
 
       - name: Confirmar HTTP 200 en la web antes de avisar por Telegram
         if: steps.gate.outputs.should_run == 'true' && steps.gate.outputs.mode == 'live'
@@ -176,7 +175,8 @@ jobs:
           fi
           python -m core.publisher.publish \
             --date "${{ steps.gate.outputs.target_date }}" \
-            --telegram $EXTRA
+            --telegram \
+            --deploy none $EXTRA
 
       - name: Guardar edición y estado en el repositorio
         if: steps.gate.outputs.should_run == 'true' && steps.gate.outputs.mode == 'live'
@@ -185,6 +185,8 @@ jobs:
           git config user.email "el-acta-bot@users.noreply.github.com"
           git add -A content/nba
           test -f state/published.json && git add state/published.json || true
+          test -f sports/nba/media/credits.json && git add sports/nba/media/credits.json || true
+          test -d sports/nba/media/players && git add sports/nba/media/players || true
           if git diff --cached --quiet; then
             echo "Sin cambios nuevos que guardar."
           else
