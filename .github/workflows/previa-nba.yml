@@ -3,8 +3,8 @@ name: El Acta — La previa CET/CEST
 on:
   schedule:
     # 19:00 hora España: 17:00 UTC en verano (CEST), 18:00 UTC en invierno (CET)
-    - cron: "0 17 * * *"
-    - cron: "0 18 * * *"
+    - cron: "7 17 * * *"
+    - cron: "7 18 * * *"
   workflow_dispatch:
     inputs:
       date:

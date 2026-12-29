@@ -3,8 +3,8 @@ name: El Acta — La lupa + vídeo 9:16
 on:
   schedule:
     # 13:00 hora España: 11:00 UTC en verano (CEST), 12:00 UTC en invierno (CET)
-    - cron: "0 11 * * *"
-    - cron: "0 12 * * *"
+    - cron: "7 11 * * *"
+    - cron: "7 12 * * *"
   workflow_dispatch:
     inputs:
       date:
