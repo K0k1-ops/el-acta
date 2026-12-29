@@ -1,0 +1,70 @@
+name: Deploy site (Cloudflare)
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  PYTHONPATH: .
+  PYTHONUNBUFFERED: "1"
+  PUBLIC_SITE_URL: "https://el-acta.eric-mudarra.workers.dev"
+  CLOUDFLARE_PROJECT_NAME: "el-acta"
+  DEPLOY_BACKEND: "cloudflare_workers"
+  SITE_NOINDEX: "1"
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repo
+        uses: actions/checkout@v4
+
+      - name: Configurar Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Instalar dependencias Python
+        run: |
+          python -m pip install --upgrade pip -q
+          pip install -r requirements.txt -q
+
+      - name: Configurar Node.js (para wrangler)
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Construir dist/ y desplegar en Cloudflare
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          test -n "$CLOUDFLARE_API_TOKEN" || (echo "Falta secret CLOUDFLARE_API_TOKEN" && exit 1)
+          test -n "$CLOUDFLARE_ACCOUNT_ID" || (echo "Falta secret CLOUDFLARE_ACCOUNT_ID" && exit 1)
+          LATEST="$(python -c 'from core.publisher.site_builder import list_nba_editions; eds = list_nba_editions(); assert eds, "Sin ediciones en content/nba/"; print(eds[0][0])')"
+          echo "Desplegando con edición base: $LATEST"
+          python -m core.publisher.publish \
+            --date "$LATEST" \
+            --build-site \
+            --deploy cloudflare_workers
+
+      - name: Comprobar archivos de TikTok en producción
+        run: |
+          for u in \
+            "${PUBLIC_SITE_URL}/tiktokETzRKOZexgmU52hnWCJSOpbH2Sb18eyN.txt" \
+            "${PUBLIC_SITE_URL}/privacidad/" \
+            "${PUBLIC_SITE_URL}/terminos/"; do
+            ok=0
+            for i in 1 2 3 4 5; do
+              code="$(curl -sL -o /dev/null -w "%{http_code}" --max-time 15 "$u")"
+              echo "[$i/5] $code -> $u"
+              if [ "$code" -eq 200 ]; then
+                ok=1
+                break
+              fi
+              sleep 3
+            done
+            test "$ok" -eq 1 || (echo "ERROR: $u no devolvió 200" && exit 1)
+          done
