@@ -12,13 +12,14 @@ on:
         required: false
         type: string
       mode:
-        description: "Modo de ejecución"
+        description: "probe = prueba en seco | live = web+Telegram+YT | youtube-test = solo Short privado"
         required: false
         default: "probe"
         type: choice
         options:
           - probe
           - live
+          - youtube-test
       force:
         description: "Reenviar aunque ya figure en state/published.json"
         required: false
@@ -43,7 +44,7 @@ env:
 jobs:
   previa:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 12
     steps:
       - name: Descargar repositorio
         uses: actions/checkout@v4
@@ -52,8 +53,15 @@ jobs:
 
       - name: Comprobar hora España (DST) y fecha ET
         id: gate
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          INPUT_MODE: ${{ inputs.mode }}
+          INPUT_FORCE: ${{ inputs.force }}
+          INPUT_DATE: ${{ inputs.date }}
+          VAR_YT_ENABLED: ${{ vars.YT_ENABLED }}
+          VAR_YT_PRIVACY: ${{ vars.YT_PRIVACY }}
         run: |
-          if [ "${{ github.event_name }}" = "schedule" ]; then
+          if [ "$EVENT_NAME" = "schedule" ]; then
             HOUR_ES=$(TZ=Europe/Madrid date +%H)
             if [ "$HOUR_ES" != "19" ]; then
               echo "Hora España=$HOUR_ES (esperando 19); se omite."
@@ -63,13 +71,29 @@ jobs:
             MODE="live"
             FORCE="false"
             TARGET_DATE=""
+            YT_ENABLED="${VAR_YT_ENABLED:-true}"
           else
-            MODE="${{ inputs.mode || 'probe' }}"
-            FORCE="${{ inputs.force || 'false' }}"
-            TARGET_DATE="${{ inputs.date }}"
+            MODE="${INPUT_MODE:-probe}"
+            FORCE="${INPUT_FORCE:-false}"
+            TARGET_DATE="$INPUT_DATE"
+            if [ "$MODE" = "youtube-test" ]; then
+              YT_ENABLED="true"
+            else
+              YT_ENABLED="${VAR_YT_ENABLED:-true}"
+            fi
           fi
+          YT_ENABLED=$(echo "$YT_ENABLED" | tr '[:upper:]' '[:lower:]')
+          YT_PRIVACY=$(echo "${VAR_YT_PRIVACY:-private}" | tr '[:upper:]' '[:lower:]')
+          case "$YT_PRIVACY" in
+            private|unlisted|public) ;;
+            *) YT_PRIVACY="private" ;;
+          esac
           if [ -z "$TARGET_DATE" ]; then
             TARGET_DATE=$(TZ=America/New_York date +%Y-%m-%d)
+          fi
+          if ! echo "$TARGET_DATE" | grep -Eq '^[0-9]{4}-[0-9]{2}-[0-9]{2}$'; then
+            echo "Fecha inválida: $TARGET_DATE"
+            exit 1
           fi
           LATEST_DATE=$(find content/nba -maxdepth 1 -type d -regextype posix-extended -regex '.*/[0-9]{4}-[0-9]{2}-[0-9]{2}' -exec test -f '{}/index.html' \; -exec test -f '{}/edition.json' \; -printf '%f\n' | sort -r | head -n 1)
           echo "should_run=true" >> "$GITHUB_OUTPUT"
@@ -77,7 +101,9 @@ jobs:
           echo "force=$FORCE" >> "$GITHUB_OUTPUT"
           echo "target_date=$TARGET_DATE" >> "$GITHUB_OUTPUT"
           echo "latest_date=$LATEST_DATE" >> "$GITHUB_OUTPUT"
-          echo "Ejecutando La previa para fecha ET $TARGET_DATE (mode=$MODE, force=$FORCE, web_ref=$LATEST_DATE)"
+          echo "yt_enabled=$YT_ENABLED" >> "$GITHUB_OUTPUT"
+          echo "yt_privacy=$YT_PRIVACY" >> "$GITHUB_OUTPUT"
+          echo "Ejecutando La previa para fecha ET $TARGET_DATE (mode=$MODE, force=$FORCE, web_ref=$LATEST_DATE, yt_enabled=$YT_ENABLED, yt_privacy=$YT_PRIVACY)"
 
       - name: Configurar Python
         if: steps.gate.outputs.should_run == 'true'
@@ -86,21 +112,36 @@ jobs:
           python-version: "3.12"
           cache: "pip"
 
-      - name: Instalar fuentes y dependencias Python
+      - name: Instalar fuentes, ffmpeg y dependencias Python
         if: steps.gate.outputs.should_run == 'true'
         run: |
           sudo apt-get update -qq
-          sudo apt-get install -y -qq fonts-liberation fonts-dejavu-core
+          sudo apt-get install -y -qq ffmpeg fonts-liberation fonts-dejavu-core
           pip install -q -r requirements.txt
 
       - name: Generar La previa
         id: previa_meta
         if: steps.gate.outputs.should_run == 'true'
         run: |
-          python -m sports.nba.previa --date "${{ steps.gate.outputs.target_date }}"
-          HAS_GAMES=$(python -c "import json; d=json.load(open('content/nba/_previews/${{ steps.gate.outputs.target_date }}/qa_report.json')); print('true' if d.get('has_games') is True else 'false')")
+          T="${{ steps.gate.outputs.target_date }}"
+          if [ "${{ steps.gate.outputs.mode }}" = "youtube-test" ] && [ -f "content/nba/_previews/$T/qa_report.json" ] && [ -f "content/nba/_previews/$T/previa.json" ] && [ -f "content/nba/_previews/$T/previa.txt" ]; then
+            echo "youtube-test: usando archivos de previa existentes de $T."
+          else
+            python -m sports.nba.previa --date "$T"
+          fi
+          HAS_GAMES=$(python -c "import json; d=json.load(open('content/nba/_previews/$T/qa_report.json')); print('true' if d.get('has_games') is True else 'false')")
           echo "has_games=$HAS_GAMES" >> "$GITHUB_OUTPUT"
           echo "has_games=$HAS_GAMES"
+
+      - name: Generar vídeo propio 9:16 de La previa
+        if: steps.gate.outputs.should_run == 'true' && steps.previa_meta.outputs.has_games == 'true'
+        run: |
+          T="${{ steps.gate.outputs.target_date }}"
+          if [ "${{ steps.gate.outputs.mode }}" = "youtube-test" ] && [ -f "content/nba/_previews/$T/previa_9x16.mp4" ]; then
+            echo "youtube-test: usando previa_9x16.mp4 existente de $T."
+          else
+            python -m core.renderer.slot_reel_mp4 --slot previa --date "$T"
+          fi
 
       - name: Configurar Node.js (para wrangler)
         if: steps.gate.outputs.should_run == 'true' && steps.gate.outputs.mode == 'live' && steps.previa_meta.outputs.has_games == 'true'
@@ -116,6 +157,13 @@ jobs:
             --slot previa \
             --date "${{ steps.gate.outputs.target_date }}" \
             --dry-run
+          if [ "${{ steps.previa_meta.outputs.has_games }}" = "true" ]; then
+            python -m core.publisher.youtube \
+              --slot previa \
+              --date "${{ steps.gate.outputs.target_date }}" \
+              --privacy "${{ steps.gate.outputs.yt_privacy }}" \
+              --dry-run
+          fi
 
       - name: Desplegar web en Cloudflare primero (mode=live)
         if: steps.gate.outputs.should_run == 'true' && steps.gate.outputs.mode == 'live' && steps.previa_meta.outputs.has_games == 'true'
@@ -146,7 +194,7 @@ jobs:
           echo "La previa web no devolvió 200 a tiempo; se omite Telegram para evitar enlaces rotos."
           exit 1
 
-      - name: Enviar La previa a Telegram (mode=live)
+      - name: Enviar tarjeta de La previa a Telegram (mode=live)
         if: steps.gate.outputs.should_run == 'true' && steps.gate.outputs.mode == 'live' && steps.previa_meta.outputs.has_games == 'true'
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
@@ -160,23 +208,66 @@ jobs:
             --slot previa \
             --date "${{ steps.gate.outputs.target_date }}" $EXTRA
 
+      - name: Subir vídeo propio de La previa a YouTube Shorts
+        id: youtube_upload
+        if: steps.gate.outputs.should_run == 'true' && steps.previa_meta.outputs.has_games == 'true' && (steps.gate.outputs.mode == 'live' || steps.gate.outputs.mode == 'youtube-test') && steps.gate.outputs.yt_enabled == 'true'
+        continue-on-error: true
+        env:
+          YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+          YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+          YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
+        run: |
+          test -n "$YT_CLIENT_ID" || { echo "Falta secret YT_CLIENT_ID"; exit 1; }
+          test -n "$YT_CLIENT_SECRET" || { echo "Falta secret YT_CLIENT_SECRET"; exit 1; }
+          test -n "$YT_REFRESH_TOKEN" || { echo "Falta secret YT_REFRESH_TOKEN"; exit 1; }
+          EXTRA=""
+          if [ "${{ steps.gate.outputs.mode }}" = "youtube-test" ] && [ "${{ steps.gate.outputs.force }}" = "true" ]; then
+            EXTRA="--force"
+          fi
+          python -m core.publisher.youtube \
+            --slot previa \
+            --date "${{ steps.gate.outputs.target_date }}" \
+            --privacy "${{ steps.gate.outputs.yt_privacy }}" \
+            $EXTRA
+
+      - name: Aviso de fallo de YouTube por Telegram
+        if: steps.gate.outputs.should_run == 'true' && steps.youtube_upload.outcome == 'failure'
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: |
+          python -m core.publisher.notify_failure \
+            --workflow "previa-nba/youtube" \
+            --date "${{ steps.gate.outputs.target_date }}" \
+            --mode "${{ steps.gate.outputs.mode }}" \
+            --reason "Fallo subiendo el Short de La previa a YouTube (revisar refresh_token, cuota o secretos YT_*)."
+
       - name: Guardar La previa y estado en el repositorio
-        if: steps.gate.outputs.should_run == 'true' && steps.gate.outputs.mode == 'live'
+        if: steps.gate.outputs.should_run == 'true' && (steps.gate.outputs.mode == 'live' || steps.gate.outputs.mode == 'youtube-test')
         run: |
           git config user.name "el-acta-bot"
           git config user.email "el-acta-bot@users.noreply.github.com"
-          test -d "content/nba/_previews/${{ steps.gate.outputs.target_date }}" && git add -A "content/nba/_previews/${{ steps.gate.outputs.target_date }}" || true
+          if [ "${{ steps.gate.outputs.mode }}" = "live" ]; then
+            test -d "content/nba/_previews/${{ steps.gate.outputs.target_date }}" && git add -A "content/nba/_previews/${{ steps.gate.outputs.target_date }}" || true
+            COMMIT_MSG="nba: la previa ${{ steps.gate.outputs.target_date }}"
+          else
+            COMMIT_MSG="nba: estado youtube previa ${{ steps.gate.outputs.target_date }}"
+          fi
           test -f state/published.json && git add state/published.json || true
           if git diff --cached --quiet; then
             echo "Sin cambios nuevos que guardar."
           else
-            git commit -m "nba: la previa ${{ steps.gate.outputs.target_date }}"
+            git commit -m "$COMMIT_MSG"
             git pull --rebase origin main
             git push
           fi
 
+      - name: Marcar fallo si youtube-test no completó la subida
+        if: steps.gate.outputs.should_run == 'true' && steps.gate.outputs.mode == 'youtube-test' && steps.youtube_upload.outcome == 'failure'
+        run: exit 1
+
       - name: Aviso de fallo por Telegram
-        if: failure() && steps.gate.outputs.should_run == 'true'
+        if: failure() && steps.gate.outputs.should_run == 'true' && !(steps.gate.outputs.mode == 'youtube-test' && steps.youtube_upload.outcome == 'failure')
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
@@ -185,4 +276,4 @@ jobs:
             --workflow "previa-nba" \
             --date "${{ steps.gate.outputs.target_date }}" \
             --mode "${{ steps.gate.outputs.mode }}" \
-            --reason "Fallo en La previa, despliegue web o envío a Telegram."
+            --reason "Fallo en La previa, vídeo 9:16, despliegue web o envío a Telegram."

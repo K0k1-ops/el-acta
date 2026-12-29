@@ -20,6 +20,7 @@ TOKEN_URL = "https://oauth2.googleapis.com/token"
 UPLOAD_URL = "https://www.googleapis.com/upload/youtube/v3/videos"
 MADRID_TZ = ZoneInfo("Europe/Madrid")
 
+VALID_SLOTS = ("daily", "lupa", "previa")
 VALID_PRIVACY = ("private", "unlisted", "public")
 MAX_TITLE_LEN = 100
 MAX_DESC_BYTES = 4900
@@ -27,8 +28,12 @@ HASHTAGS = "#NBA #Baloncesto #ElActa #Shorts"
 
 
 def _clean_single_line(text: str) -> str:
-    text = text.replace("<", "").replace(">", "")
+    text = str(text or "").replace("<", "").replace(">", "")
     return re.sub(r"\s+", " ", text).strip()
+
+
+def _clean_tag(tag: str) -> str:
+    return _clean_single_line(tag).replace(",", "")[:60].strip()
 
 
 def _truncate_utf8(text: str, max_bytes: int) -> str:
@@ -38,13 +43,16 @@ def _truncate_utf8(text: str, max_bytes: int) -> str:
     return encoded[:max_bytes].decode("utf-8", errors="ignore").rstrip()
 
 
-def _build_title(core_title: str) -> str:
+def _format_date_es(iso_date: str) -> str:
+    parts = (iso_date or "").split("-")
+    if len(parts) == 3:
+        return f"{parts[2]}/{parts[1]}/{parts[0]}"
+    return iso_date
+
+
+def _build_title(core_title: str, suffixes: tuple[str, ...]) -> str:
     core_title = _clean_single_line(core_title)
-    for suffix in (
-        " | La lupa · El Acta #Shorts",
-        " | El Acta #Shorts",
-        " #Shorts",
-    ):
+    for suffix in suffixes:
         if len(core_title) + len(suffix) <= MAX_TITLE_LEN:
             return core_title + suffix
 
@@ -56,17 +64,139 @@ def _build_title(core_title: str) -> str:
     return cut.rstrip(" ,;:·-") + suffix
 
 
+def _finalize_description(body: str, web_url: str | None) -> str:
+    clean_body = str(body or "").replace("<", "").replace(">", "").strip()
+    parts = [clean_body]
+    if web_url:
+        parts.append(web_url.replace("<", "").replace(">", "").strip())
+    parts.append(HASHTAGS)
+    full = "\n\n".join(p for p in parts if p)
+    if len(full.encode("utf-8")) <= MAX_DESC_BYTES:
+        return full
+
+    tail_parts = [p for p in (web_url, HASHTAGS) if p]
+    tail = "\n\n" + "\n\n".join(tail_parts)
+    budget = MAX_DESC_BYTES - len(tail.encode("utf-8"))
+    return _truncate_utf8(clean_body, budget) + tail
+
+
+def _make_metadata(
+    title: str, description: str, tags: list[str], privacy: str
+) -> dict[str, Any]:
+    clean_tags: list[str] = []
+    seen: set[str] = set()
+    for raw in tags:
+        t = _clean_tag(raw)
+        if t and t.lower() not in seen:
+            seen.add(t.lower())
+            clean_tags.append(t)
+
+    return {
+        "snippet": {
+            "title": title,
+            "description": description,
+            "tags": clean_tags,
+            "categoryId": "17",
+            "defaultLanguage": "es",
+        },
+        "status": {
+            "privacyStatus": privacy,
+            "selfDeclaredMadeForKids": False,
+        },
+    }
+
+
+def _site_base() -> str:
+    return os.environ.get("PUBLIC_SITE_URL", "").strip().rstrip("/")
+
+
+def build_metadata_from_daily(
+    edition_path: Path, target_date: str, privacy: str
+) -> dict[str, Any]:
+    edition = json.loads(edition_path.read_text(encoding="utf-8"))
+    slate_date = str(edition.get("slate_date") or target_date)
+    date_es = _format_date_es(slate_date)
+    games = [g for g in (edition.get("games") or []) if isinstance(g, dict)]
+    mvp = edition.get("mvp") if isinstance(edition.get("mvp"), dict) else {}
+    anomalies = [str(a).strip() for a in (edition.get("anomalies") or []) if str(a).strip()]
+
+    mvp_short = _clean_single_line(mvp.get("short_name") or mvp.get("name") or "")
+    mvp_full = _clean_single_line(mvp.get("name") or "")
+    mvp_pts = mvp.get("pts")
+
+    if mvp_short and mvp_pts is not None:
+        core_title = f"Resumen NBA {date_es}: MVP {mvp_short} ({mvp_pts} PTS)"
+    else:
+        core_title = f"Resumen NBA {date_es}: {len(games)} partidos"
+
+    title = _build_title(
+        core_title,
+        (" | El Acta #Shorts", " #Shorts"),
+    )
+
+    lines = [
+        "EL ACTA · RESUMEN DIARIO NBA",
+        f"Jornada {date_es} · {len(games)} partidos",
+    ]
+
+    if mvp_full or mvp_short:
+        who = mvp_full or mvp_short
+        team = _clean_single_line(mvp.get("team") or "")
+        opp = _clean_single_line(mvp.get("opp") or "")
+        score_line = _clean_single_line(mvp.get("score_line") or "")
+        match_info = f"{team} vs {opp}" if (team and opp) else team
+        if score_line:
+            match_info = f"{match_info}, {score_line}".strip(", ")
+        stats = []
+        for field, label in (("pts", "PTS"), ("reb", "REB"), ("ast", "AST")):
+            if mvp.get(field) is not None:
+                stats.append(f"{mvp[field]} {label}")
+        if mvp.get("fg"):
+            stats.append(f"{mvp['fg']} TC")
+        if mvp.get("tp"):
+            stats.append(f"{mvp['tp']} 3P")
+        head = f"MVP: {who}" + (f" ({match_info})" if match_info else "")
+        if stats:
+            head += " · " + " · ".join(stats)
+        lines.extend(["", head])
+
+    if games:
+        lines.extend(["", "Marcadores finales:"])
+        for g in games:
+            lines.append(
+                f"- {g.get('away', '')} {g.get('away_score', '')}-{g.get('home_score', '')} {g.get('home', '')}"
+            )
+
+    if anomalies:
+        lines.extend(["", "Destacados:"])
+        for item in anomalies[:3]:
+            lines.append(f"- {item}")
+
+    base = _site_base()
+    web_url = f"Edición completa: {base}/nba/{slate_date}/index.html" if base else None
+    description = _finalize_description("\n".join(lines), web_url)
+
+    tags = ["NBA", "Baloncesto", "El Acta", "Resumen NBA", "Shorts"]
+    if mvp_full and len(mvp_full) <= 40:
+        tags.insert(2, mvp_full)
+
+    return _make_metadata(title, description, tags, privacy)
+
+
 def build_metadata_from_lupa(
-    lupa_path: Path, target_date: str, privacy: str
+    lupa_path: Path, lupa_json_path: Path, target_date: str, privacy: str
 ) -> dict[str, Any]:
     raw = lupa_path.read_text(encoding="utf-8").strip()
     if not raw:
         raise ValueError(f"El archivo de texto está vacío: {lupa_path}")
 
     lines = [ln.strip() for ln in raw.splitlines() if ln.strip()]
+    lupa_data: dict[str, Any] = {}
+    if lupa_json_path.exists():
+        lupa_data = json.loads(lupa_json_path.read_text(encoding="utf-8"))
 
-    player = ""
-    if len(lines) >= 2 and "·" in lines[1]:
+    player = _clean_single_line(lupa_data.get("title") or "")
+    if not player and len(lines) >= 2 and "·" in lines[1]:
         player = _clean_single_line(lines[1].split("·")[-1])
 
     central = ""
@@ -84,32 +214,65 @@ def build_metadata_from_lupa(
     else:
         core_title = f"La lupa NBA · {target_date}"
 
-    title = _build_title(core_title)
+    title = _build_title(
+        core_title,
+        (" | La lupa · El Acta #Shorts", " | El Acta #Shorts", " #Shorts"),
+    )
 
-    clean_body = raw.replace("<", "").replace(">", "").strip()
-    description = f"{clean_body}\n\n{HASHTAGS}"
-    if len(description.encode("utf-8")) > MAX_DESC_BYTES:
-        tail = f"\n\n{HASHTAGS}"
-        budget = MAX_DESC_BYTES - len(tail.encode("utf-8"))
-        description = _truncate_utf8(clean_body, budget) + tail
+    base = _site_base()
+    web_url = f"La lupa completa: {base}/nba/{target_date}/lupa/index.html" if base else None
+    description = _finalize_description(raw, web_url)
 
     tags = ["NBA", "Baloncesto", "El Acta", "La lupa", "Shorts"]
     if player and len(player) <= 40:
         tags.insert(2, player)
 
-    return {
-        "snippet": {
-            "title": title,
-            "description": description,
-            "tags": tags,
-            "categoryId": "17",
-            "defaultLanguage": "es",
-        },
-        "status": {
-            "privacyStatus": privacy,
-            "selfDeclaredMadeForKids": False,
-        },
-    }
+    return _make_metadata(title, description, tags, privacy)
+
+
+def build_metadata_from_previa(
+    previa_path: Path, previa_json_path: Path, target_date: str, privacy: str
+) -> dict[str, Any]:
+    raw = previa_path.read_text(encoding="utf-8").strip()
+    if not raw:
+        raise ValueError(f"El archivo de texto está vacío: {previa_path}")
+
+    data: dict[str, Any] = {}
+    if previa_json_path.exists():
+        data = json.loads(previa_json_path.read_text(encoding="utf-8"))
+
+    display_date = _clean_single_line(data.get("display_date_es") or _format_date_es(target_date))
+    games_count = data.get("games_count")
+    if games_count is None:
+        games_count = len(data.get("games") or [])
+    featured = data.get("featured") if isinstance(data.get("featured"), dict) else {}
+    away = _clean_single_line(featured.get("away") or "")
+    home = _clean_single_line(featured.get("home") or "")
+    tipoff = _clean_single_line(featured.get("tipoff_cet") or "")
+
+    cnt_txt = f"{games_count} partido" if games_count == 1 else f"{games_count} partidos"
+    if away and home:
+        duel = f"{away} @ {home}" + (f" · {tipoff}" if tipoff else "")
+        core_title = f"Previa NBA {display_date} ({cnt_txt}): {duel}"
+    else:
+        core_title = f"Previa NBA {display_date} ({cnt_txt})"
+
+    title = _build_title(
+        core_title,
+        (" | El Acta #Shorts", " #Shorts"),
+    )
+
+    base = _site_base()
+    web_url = f"La previa completa: {base}/nba/previa/{target_date}/index.html" if base else None
+    description = _finalize_description(raw, web_url)
+
+    tags = ["NBA", "Baloncesto", "El Acta", "La previa", "Shorts"]
+    for key in ("away_name", "home_name"):
+        val = _clean_single_line(featured.get(key) or "")
+        if val and len(val) <= 30:
+            tags.append(val)
+
+    return _make_metadata(title, description, tags, privacy)
 
 
 def load_state() -> dict[str, Any]:
@@ -243,10 +406,15 @@ def upload_video(
 def parse_args() -> argparse.Namespace:
     default_privacy = os.environ.get("YT_PRIVACY", "private").strip().lower() or "private"
     parser = argparse.ArgumentParser(
-        description="Publica el reel 9:16 de El Acta en YouTube Shorts."
+        description="Publica los vídeos 9:16 de El Acta (daily, lupa o previa) en YouTube Shorts."
     )
     parser.add_argument("--date", required=True, help="Fecha NBA YYYY-MM-DD")
-    parser.add_argument("--slot", default="lupa", help="Slot editorial (def: lupa)")
+    parser.add_argument(
+        "--slot",
+        choices=VALID_SLOTS,
+        default="daily",
+        help="Slot editorial: daily (07:45), lupa (13:00) o previa (19:00)",
+    )
     parser.add_argument(
         "--privacy",
         choices=VALID_PRIVACY,
@@ -254,7 +422,7 @@ def parse_args() -> argparse.Namespace:
         help="Privacidad del vídeo (def: YT_PRIVACY o private)",
     )
     parser.add_argument("--video-path", type=Path, help="Ruta alternativa al MP4")
-    parser.add_argument("--text-path", type=Path, help="Ruta alternativa a lupa.txt")
+    parser.add_argument("--text-path", type=Path, help="Ruta alternativa a lupa.txt o previa.txt")
     parser.add_argument(
         "--force", action="store_true", help="Subir aunque ya figure en state/published.json"
     )
@@ -273,14 +441,39 @@ def main() -> int:
         return 2
 
     day_dir = CONTENT_DIR / "nba" / args.date
-    video_path = args.video_path or (day_dir / "social" / "reel_9x16.mp4")
-    text_path = args.text_path or (day_dir / "lupa" / "lupa.txt")
+    previa_dir = CONTENT_DIR / "nba" / "_previews" / args.date
+
+    if args.slot == "daily":
+        video_path = args.video_path or (day_dir / "social" / "reel_9x16.mp4")
+        edition_path = day_dir / "edition.json"
+        if not edition_path.exists():
+            print(f"ERROR: no existe {edition_path}", file=sys.stderr)
+            return 1
+        meta_builder = lambda: build_metadata_from_daily(edition_path, args.date, args.privacy)
+    elif args.slot == "lupa":
+        video_path = args.video_path or (day_dir / "lupa" / "lupa_9x16.mp4")
+        text_path = args.text_path or (day_dir / "lupa" / "lupa.txt")
+        lupa_json_path = day_dir / "lupa" / "lupa.json"
+        if not text_path.exists():
+            print(f"ERROR: no existe el texto {text_path}", file=sys.stderr)
+            return 1
+        meta_builder = lambda: build_metadata_from_lupa(text_path, lupa_json_path, args.date, args.privacy)
+    else:
+        previa_json_path = previa_dir / "previa.json"
+        if previa_json_path.exists():
+            pdata = json.loads(previa_json_path.read_text(encoding="utf-8"))
+            if int(pdata.get("games_count", len(pdata.get("games") or []))) == 0:
+                print(f"SKIP: YouTube (previa/{args.date}) sin partidos programados.")
+                return 0
+        video_path = args.video_path or (previa_dir / "previa_9x16.mp4")
+        text_path = args.text_path or (previa_dir / "previa.txt")
+        if not text_path.exists():
+            print(f"ERROR: no existe el texto {text_path}", file=sys.stderr)
+            return 1
+        meta_builder = lambda: build_metadata_from_previa(text_path, previa_json_path, args.date, args.privacy)
 
     if not video_path.exists():
         print(f"ERROR: no existe el vídeo {video_path}", file=sys.stderr)
-        return 1
-    if not text_path.exists():
-        print(f"ERROR: no existe el texto {text_path}", file=sys.stderr)
         return 1
 
     state = load_state()
@@ -292,7 +485,7 @@ def main() -> int:
         )
         return 0
 
-    metadata = build_metadata_from_lupa(text_path, args.date, args.privacy)
+    metadata = meta_builder()
     size_mb = video_path.stat().st_size / (1024 * 1024)
 
     env_status = {
@@ -303,6 +496,7 @@ def main() -> int:
     if args.dry_run:
         print(f"DRY-RUN OK · {args.date}/{args.slot}")
         print(f"Vídeo: {video_path} ({size_mb:.2f} MB)")
+        print(f"Título ({len(metadata['snippet']['title'])}/100 chars): {metadata['snippet']['title']}")
         print(f"Ya subido en state: {'sí' if existing else 'no'}")
         print(f"Secrets presentes en entorno: {env_status}")
         print("Metadatos:")
@@ -346,7 +540,7 @@ def main() -> int:
         }
     )
     save_state(state)
-    print(f"OK YouTube Short subido ({args.privacy}): {url}")
+    print(f"OK YouTube Short subido ({args.slot}, {args.privacy}): {url}")
     return 0
 
 

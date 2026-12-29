@@ -12,7 +12,7 @@ on:
         required: false
         type: string
       mode:
-        description: "Modo de ejecución"
+        description: "probe = prueba en seco | live = web+Telegram+YT | youtube-test = solo Short privado"
         required: false
         default: "probe"
         type: choice
@@ -125,11 +125,20 @@ jobs:
         with:
           node-version: "22"
 
-      - name: Generar La lupa y vídeo 9:16
+      - name: Generar La lupa y vídeo propio 9:16
         if: steps.gate.outputs.should_run == 'true'
         run: |
-          python -m sports.nba.lupa --date "${{ steps.gate.outputs.target_date }}"
-          python -m core.renderer.reel_mp4 --date "${{ steps.gate.outputs.target_date }}"
+          T="${{ steps.gate.outputs.target_date }}"
+          if [ "${{ steps.gate.outputs.mode }}" = "youtube-test" ] && [ -f "content/nba/$T/lupa/lupa.json" ] && [ -f "content/nba/$T/lupa/lupa.txt" ]; then
+            echo "youtube-test: usando lupa.json/lupa.txt existentes de $T."
+          else
+            python -m sports.nba.lupa --date "$T"
+          fi
+          if [ "${{ steps.gate.outputs.mode }}" = "youtube-test" ] && [ -f "content/nba/$T/lupa/lupa_9x16.mp4" ]; then
+            echo "youtube-test: usando lupa_9x16.mp4 existente de $T."
+          else
+            python -m core.renderer.slot_reel_mp4 --slot lupa --date "$T"
+          fi
 
       - name: Prueba en seco (mode=probe)
         if: steps.gate.outputs.should_run == 'true' && steps.gate.outputs.mode == 'probe'
@@ -138,9 +147,9 @@ jobs:
           python -m core.publisher.publish_slot \
             --slot lupa \
             --date "${{ steps.gate.outputs.target_date }}" \
-            --video \
             --dry-run
           python -m core.publisher.youtube \
+            --slot lupa \
             --date "${{ steps.gate.outputs.target_date }}" \
             --privacy "${{ steps.gate.outputs.yt_privacy }}" \
             --dry-run
@@ -174,7 +183,7 @@ jobs:
           echo "La lupa web no devolvió 200 a tiempo; se omite Telegram para evitar enlaces rotos."
           exit 1
 
-      - name: Enviar La lupa + vídeo 9:16 a Telegram (mode=live)
+      - name: Enviar tarjeta de La lupa a Telegram (mode=live)
         if: steps.gate.outputs.should_run == 'true' && steps.gate.outputs.mode == 'live'
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
@@ -186,10 +195,9 @@ jobs:
           fi
           python -m core.publisher.publish_slot \
             --slot lupa \
-            --date "${{ steps.gate.outputs.target_date }}" \
-            --video $EXTRA
+            --date "${{ steps.gate.outputs.target_date }}" $EXTRA
 
-      - name: Subir vídeo 9:16 a YouTube Shorts
+      - name: Subir vídeo propio de La lupa a YouTube Shorts
         id: youtube_upload
         if: steps.gate.outputs.should_run == 'true' && (steps.gate.outputs.mode == 'live' || steps.gate.outputs.mode == 'youtube-test') && steps.gate.outputs.yt_enabled == 'true'
         continue-on-error: true
@@ -206,6 +214,7 @@ jobs:
             EXTRA="--force"
           fi
           python -m core.publisher.youtube \
+            --slot lupa \
             --date "${{ steps.gate.outputs.target_date }}" \
             --privacy "${{ steps.gate.outputs.yt_privacy }}" \
             $EXTRA
@@ -220,7 +229,7 @@ jobs:
             --workflow "lupa-nba/youtube" \
             --date "${{ steps.gate.outputs.target_date }}" \
             --mode "${{ steps.gate.outputs.mode }}" \
-            --reason "Fallo subiendo el Short a YouTube (revisar refresh_token, cuota o secretos YT_*)."
+            --reason "Fallo subiendo el Short de La lupa a YouTube (revisar refresh_token, cuota o secretos YT_*)."
 
       - name: Guardar La lupa y estado en el repositorio
         if: steps.gate.outputs.should_run == 'true' && (steps.gate.outputs.mode == 'live' || steps.gate.outputs.mode == 'youtube-test')
@@ -231,7 +240,7 @@ jobs:
             git add -A "content/nba/${{ steps.gate.outputs.target_date }}/lupa"
             COMMIT_MSG="nba: la lupa ${{ steps.gate.outputs.target_date }}"
           else
-            COMMIT_MSG="nba: estado youtube ${{ steps.gate.outputs.target_date }}"
+            COMMIT_MSG="nba: estado youtube lupa ${{ steps.gate.outputs.target_date }}"
           fi
           test -f state/published.json && git add state/published.json || true
           if git diff --cached --quiet; then
@@ -247,7 +256,7 @@ jobs:
         run: exit 1
 
       - name: Aviso de fallo por Telegram
-        if: failure() && steps.gate.outputs.should_run == 'true' && steps.youtube_upload.outcome != 'failure'
+        if: failure() && steps.gate.outputs.should_run == 'true' && !(steps.gate.outputs.mode == 'youtube-test' && steps.youtube_upload.outcome == 'failure')
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}

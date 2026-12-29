@@ -96,10 +96,10 @@ def _send_video(token: str, chat_id: str, video_path: Path, caption: str) -> Non
 
 def main() -> int:
     load_env()
-    parser = argparse.ArgumentParser(description="Publicar La lupa (+ vídeo 9:16) o La previa en Telegram.")
+    parser = argparse.ArgumentParser(description="Publicar La lupa o La previa en Telegram (tarjeta + botones web).")
     parser.add_argument("--slot", choices=["lupa", "previa"], required=True)
     parser.add_argument("--date", required=True, help="Fecha YYYY-MM-DD")
-    parser.add_argument("--video", action="store_true", help="Adjuntar reel_9x16.mp4 (solo slot lupa)")
+    parser.add_argument("--video", action="store_true", help="Opcional: adjuntar el vídeo 9:16 propio del slot")
     parser.add_argument("--dry-run", action="store_true")
     parser.add_argument("--force", action="store_true")
     args = parser.parse_args()
@@ -112,12 +112,12 @@ def main() -> int:
         slot_dir = CONTENT_DIR / "nba" / args.date / "lupa"
         card_path = slot_dir / "lupa_card.png"
         text_path = slot_dir / "lupa.txt"
-        video_path = CONTENT_DIR / "nba" / args.date / "social" / "reel_9x16.mp4"
+        video_path = slot_dir / "lupa_9x16.mp4"
     else:
         slot_dir = CONTENT_DIR / "nba" / "_previews" / args.date
         card_path = slot_dir / "previa_card.png"
         text_path = slot_dir / "previa.txt"
-        video_path = None
+        video_path = slot_dir / "previa_9x16.mp4"
 
     qa_path = slot_dir / "qa_report.json"
     if not qa_path.exists():
@@ -136,8 +136,8 @@ def main() -> int:
 
     caption = text_path.read_text(encoding="utf-8").strip()
     keyboard = _build_keyboard(args.slot, args.date, public_url)
-    use_video = bool(args.slot == "lupa" and args.video and video_path and video_path.exists())
-    if args.slot == "lupa" and args.video and not use_video:
+    use_video = bool(args.video and video_path.exists())
+    if args.video and not use_video:
         raise FileNotFoundError(f"Se pidió --video pero falta {video_path}")
 
     already = is_slot_sent(args.slot, args.date, chat_id) if chat_id else False
@@ -148,7 +148,7 @@ def main() -> int:
     print(f"=== El Acta · Slot '{args.slot}' · Fecha {args.date} ===")
     print(f"  Tarjeta: {card_path.name} ({card_path.stat().st_size // 1024} KB)")
     print(f"  Texto: {len(caption)} chars | Botones: {len(keyboard['inline_keyboard']) if keyboard else 0} fila(s)")
-    if use_video and video_path:
+    if use_video:
         print(f"  Vídeo 9:16: {video_path.name} ({video_path.stat().st_size / (1024 * 1024):.2f} MB)")
 
     if args.dry_run:
@@ -160,10 +160,11 @@ def main() -> int:
 
     _send_photo(token, chat_id, card_path, caption, keyboard)
     sent_mode = "card+buttons" if keyboard else "card"
-    if use_video and video_path:
+    if use_video:
         d_parts = args.date.split("-")
         d_es = f"{d_parts[2]}/{d_parts[1]}/{d_parts[0]}" if len(d_parts) == 3 else args.date
-        _send_video(token, chat_id, video_path, f"El Acta · NBA · Resumen 9:16 · Jornada {d_es}")
+        label = "La lupa" if args.slot == "lupa" else "La previa"
+        _send_video(token, chat_id, video_path, f"El Acta · NBA · {label} 9:16 · {d_es}")
         sent_mode += "+video"
 
     mark_slot_sent(args.slot, args.date, chat_id, sent_mode)
