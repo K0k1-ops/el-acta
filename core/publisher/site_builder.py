@@ -247,6 +247,9 @@ def _copy_lupa(src: Path, dst: Path, date_str: str, noindex: bool) -> dict | Non
     lupa_dst.mkdir(parents=True, exist_ok=True)
     for fp in (j_path, t_path, c_path):
         shutil.copy2(fp, lupa_dst / fp.name)
+    v_path = lupa_src / "lupa_9x16.mp4"
+    if v_path.exists():
+        shutil.copy2(v_path, lupa_dst / v_path.name)
     has_social = (src / "social" / "index.html").exists()
     (lupa_dst / "index.html").write_text(
         _render_lupa_page(date_str, angle, text, has_social=has_social, noindex=noindex),
@@ -687,6 +690,9 @@ def build_site(nba_root: Path | None = None, out_dir: Path | None = None, noinde
             dst_p.mkdir(parents=True, exist_ok=True)
             for fname in ("previa.json", "previa.txt", "previa_card.png"):
                 shutil.copy2(p_src / fname, dst_p / fname)
+            pv_path = p_src / "previa_9x16.mp4"
+            if pv_path.exists():
+                shutil.copy2(pv_path, dst_p / pv_path.name)
             p_text = (p_src / "previa.txt").read_text(encoding="utf-8").strip()
             (dst_p / "index.html").write_text(
                 _render_previa_page(p_date, p_data, p_text, noindex=noindex),
@@ -731,6 +737,15 @@ def build_site(nba_root: Path | None = None, out_dir: Path | None = None, noinde
   Cache-Control: public, max-age=300, must-revalidate
 
 /nba/*/assets/*
+  Cache-Control: public, max-age=86400
+
+/nba/*/social/*.mp4
+  Cache-Control: public, max-age=86400
+
+/nba/*/lupa/*.mp4
+  Cache-Control: public, max-age=86400
+
+/nba/previa/*/*.mp4
   Cache-Control: public, max-age=86400
 """
     (dist / "_headers").write_text(headers, encoding="utf-8")
