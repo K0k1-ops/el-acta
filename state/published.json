@@ -50,6 +50,17 @@
         "file": "content/nba/2026-12-28/social/reel_9x16.mp4",
         "uploaded_at": "2026-12-29T17:01:53.446385+01:00"
       }
+    ],
+    "2026-12-29": [
+      {
+        "slot": "previa",
+        "video_id": "isgwwPa8qME",
+        "url": "https://youtube.com/shorts/isgwwPa8qME",
+        "privacy": "private",
+        "title": "Previa NBA 30/12 (9 partidos): SAS @ MEM · 02:00 CET | El Acta #Shorts",
+        "file": "content/nba/_previews/2026-12-29/previa_9x16.mp4",
+        "uploaded_at": "2026-12-29T17:02:07.625453+01:00"
+      }
     ]
   }
 }
