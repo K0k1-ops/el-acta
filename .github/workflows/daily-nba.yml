@@ -292,6 +292,41 @@ jobs:
             --mode "${{ steps.gate.outputs.mode }}" \
             --reason "Fallo subiendo el resumen diario a TikTok (revisar TIKTOK_REFRESH_TOKEN, estado de la app o secretos TIKTOK_*)."
 
+      - name: Enviar vídeo 9:16 de TikTok a Telegram privado
+        id: tiktok_telegram
+        if: steps.gate.outputs.should_run == 'true' && steps.gate.outputs.mode == 'live'
+        continue-on-error: true
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_TIKTOK_CHAT_ID: ${{ secrets.TELEGRAM_TIKTOK_CHAT_ID }}
+          TIKTOK_CLIENT_KEY: ${{ secrets.TIKTOK_CLIENT_KEY }}
+          TIKTOK_CLIENT_SECRET: ${{ secrets.TIKTOK_CLIENT_SECRET }}
+          TIKTOK_REFRESH_TOKEN: ${{ secrets.TIKTOK_REFRESH_TOKEN }}
+        run: |
+          if [ -z "$TELEGRAM_TIKTOK_CHAT_ID" ]; then
+            echo "SKIP: TELEGRAM_TIKTOK_CHAT_ID sin configurar."
+            exit 0
+          fi
+          if [ -n "$TIKTOK_CLIENT_KEY" ] && [ -n "$TIKTOK_CLIENT_SECRET" ] && [ -n "$TIKTOK_REFRESH_TOKEN" ]; then
+            echo "SKIP: TikTok API activo; no se duplica envío manual a Telegram."
+            exit 0
+          fi
+          python -m core.publisher.tiktok_telegram \
+            --slot daily \
+            --date "${{ steps.gate.outputs.target_date }}"
+
+      - name: Aviso de fallo enviando TikTok a Telegram privado
+        if: steps.gate.outputs.should_run == 'true' && steps.tiktok_telegram.outcome == 'failure'
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: |
+          python -m core.publisher.notify_failure \
+            --workflow "daily-nba/tiktok-telegram" \
+            --date "${{ steps.gate.outputs.target_date }}" \
+            --mode "${{ steps.gate.outputs.mode }}" \
+            --reason "Fallo enviando el resumen diario a Telegram privado para TikTok manual (revisar TELEGRAM_TIKTOK_CHAT_ID o peso >50 MB)."
+
       - name: Guardar edición y estado en el repositorio
         if: steps.gate.outputs.should_run == 'true' && (steps.gate.outputs.mode == 'live' || steps.gate.outputs.mode == 'youtube-test')
         run: |
