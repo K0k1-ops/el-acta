@@ -327,6 +327,48 @@ jobs:
             --mode "${{ steps.gate.outputs.mode }}" \
             --reason "Fallo enviando el resumen diario a Telegram privado para TikTok manual (revisar TELEGRAM_TIKTOK_CHAT_ID o peso >50 MB)."
 
+      - name: Subir vídeo 9:16 a Instagram Reels
+        id: instagram_upload
+        if: steps.gate.outputs.should_run == 'true' && steps.gate.outputs.mode == 'live'
+        continue-on-error: true
+        env:
+          IG_ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}
+          IG_USER_ID: ${{ secrets.IG_USER_ID }}
+          IG_GRAPH_BASE: ${{ vars.IG_GRAPH_BASE }}
+          IG_API_VERSION: ${{ vars.IG_API_VERSION }}
+        run: |
+          if [ -z "$IG_ACCESS_TOKEN" ] && [ -z "$IG_USER_ID" ]; then
+            echo "SKIP: Instagram aún sin configurar (faltan secrets IG_*)."
+            exit 0
+          fi
+          if [ -z "$IG_ACCESS_TOKEN" ]; then
+            echo "ERROR: Falta IG_ACCESS_TOKEN (IG_USER_ID ya está definido)."
+            exit 1
+          fi
+          if [ -z "$IG_GRAPH_BASE" ]; then
+            case "$IG_ACCESS_TOKEN" in
+              EAA*) export IG_GRAPH_BASE="https://graph.facebook.com" ;;
+              IG*)  export IG_GRAPH_BASE="https://graph.instagram.com" ;;
+              *)    export IG_GRAPH_BASE="https://graph.facebook.com" ;;
+            esac
+          fi
+          echo "Instagram API base: $IG_GRAPH_BASE${IG_API_VERSION:+/$IG_API_VERSION}"
+          python -m core.publisher.instagram \
+            --slot daily \
+            --date "${{ steps.gate.outputs.target_date }}"
+
+      - name: Aviso de fallo de Instagram por Telegram
+        if: steps.gate.outputs.should_run == 'true' && steps.instagram_upload.outcome == 'failure'
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: |
+          python -m core.publisher.notify_failure \
+            --workflow "daily-nba/instagram" \
+            --date "${{ steps.gate.outputs.target_date }}" \
+            --mode "${{ steps.gate.outputs.mode }}" \
+            --reason "Fallo subiendo el resumen diario a Instagram Reels (revisar IG_ACCESS_TOKEN, IG_GRAPH_BASE o URL pública del MP4)."
+
       - name: Guardar edición y estado en el repositorio
         if: steps.gate.outputs.should_run == 'true' && (steps.gate.outputs.mode == 'live' || steps.gate.outputs.mode == 'youtube-test')
         run: |
