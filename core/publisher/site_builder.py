@@ -351,6 +351,82 @@ def _copy_historico(src: Path, dst: Path, date_str: str, noindex: bool) -> dict 
 
 
 
+
+OFICIAL_DIR_RE = re.compile(r"^\d{4}-\d{2}-\d{2}(?:-\d{2})?$")
+
+
+def _list_nba_oficial(nba_root: Path | None = None) -> list[tuple[str, Path, dict]]:
+    base = (nba_root or (CONTENT_DIR / "nba")) / "_oficial"
+    if not base.is_dir():
+        return []
+    found: list[tuple[str, Path, dict]] = []
+    for entry in base.iterdir():
+        if entry.is_symlink() or not entry.is_dir():
+            continue
+        if not OFICIAL_DIR_RE.fullmatch(entry.name):
+            continue
+        ok, _ = _qa_ok(entry / "qa_report.json")
+        j_path = entry / "oficial.json"
+        if ok and j_path.is_file():
+            try:
+                data = json.loads(j_path.read_text(encoding="utf-8"))
+                if data.get("triggered") is True and (data.get("events") or []):
+                    found.append((entry.name, entry, data))
+            except Exception:
+                continue
+    found.sort(key=lambda x: x[0], reverse=True)
+    return found
+
+
+def _render_oficial_page(
+    bundle_id: str, data: dict, slide_names: list[str], noindex: bool
+) -> str:
+    robots_meta = '<meta name="robots" content="noindex, nofollow" />' if noindex else ""
+    dlabel = str(data.get("display_date_es") or bundle_id[:10])
+    slides_html = "".join(
+        f'<div class="figure"><img src="./carousel/{_esc(name)}" alt="Oficial NBA {_esc(dlabel)} · lámina {i}" loading="eager" /></div>'
+        for i, name in enumerate(slide_names, 1)
+    )
+    rows_html = "".join(
+        f"<tr><td><strong>{_esc(ev.get('badge_es', 'OFICIAL'))}</strong></td>"
+        f"<td>{_esc(', '.join(ev.get('teams_involved') or [ev.get('team', '')]))}</td>"
+        f"<td>{_esc(ev.get('summary_es', ''))}<div style='color:#6B655D;font-size:12px;margin-top:4px;'>{_esc(ev.get('raw_description', ''))}</div></td>"
+        f"<td class='mono' style='font-size:11px;'>{_esc(str(ev.get('raw_sha256', ''))[:10])}</td></tr>"
+        for ev in (data.get("events") or [])
+    )
+    return f"""<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  {robots_meta}
+  <title>Traspasos / Oficial · {_esc(dlabel)} · {_esc(BRAND_NAME)}</title>
+  <style>{_render_slot_css()}</style>
+</head>
+<body>
+  <main class="wrap">
+    <nav class="nav">
+      <a href="../../../index.html">← Portada y archivo</a> ·
+      <a href="../../ultima/index.html">Última edición</a>
+    </nav>
+    <article class="card">
+      <div class="kicker">TRASPASOS / OFICIAL · {_esc(data.get("source_name", "ESPN NBA Transactions"))}</div>
+      <h1>{_esc(data.get("headline", "Movimientos oficiales"))}</h1>
+      <p class="sub">{_esc(dlabel)} · Sin rumores ni movimientos de G League</p>
+      <div class="copy"><p>{_esc(data.get("note", ""))}</p></div>
+      {slides_html}
+      <h3>Registro verificado</h3>
+      <table>
+        <thead><tr><th>Tipo</th><th>Equipo(s)</th><th>Movimiento</th><th>SHA</th></tr></thead>
+        <tbody>{rows_html}</tbody>
+      </table>
+    </article>
+    <footer>{_esc(BRAND_NAME)} · Fuente: {_esc(data.get("source_name", "ESPN NBA Transactions"))}. Solo operaciones confirmadas.</footer>
+  </main>
+</body>
+</html>"""
+
+
 def _list_nba_mapa(nba_root: Path | None = None) -> list[tuple[str, Path, dict]]:
     base = (nba_root or (CONTENT_DIR / "nba")) / "_mapa"
     if not base.is_dir():
@@ -1062,6 +1138,29 @@ def build_site(nba_root: Path | None = None, out_dir: Path | None = None, noinde
                 encoding="utf-8",
             )
         shutil.copytree(mapa_root / mapa_found[0][0], mapa_root / "ultima", dirs_exist_ok=True)
+
+    # Traspasos / Oficial bajo /nba/oficial/{bundle_id}/ y /nba/oficial/ultima/
+    oficial_found = _list_nba_oficial(nba_root)
+    if oficial_found:
+        of_root = nba_dist / "oficial"
+        of_root.mkdir(parents=True, exist_ok=True)
+        for o_id, o_src, o_data in oficial_found:
+            dst_o = of_root / o_id
+            dst_o.mkdir(parents=True, exist_ok=True)
+            for fname in ("oficial.json", "oficial.txt", "qa_report.json"):
+                fp = o_src / fname
+                if fp.is_file():
+                    shutil.copy2(fp, dst_o / fname)
+            oc_dir = o_src / "carousel"
+            slide_names: list[str] = []
+            if oc_dir.is_dir():
+                shutil.copytree(oc_dir, dst_o / "carousel", dirs_exist_ok=True)
+                slide_names = sorted(p.name for p in oc_dir.glob("slide_*.jpg"))
+            (dst_o / "index.html").write_text(
+                _render_oficial_page(o_id, o_data, slide_names, noindex=noindex),
+                encoding="utf-8",
+            )
+        shutil.copytree(of_root / oficial_found[0][0], of_root / "ultima", dirs_exist_ok=True)
 
     latest_lupa = next((em["lupa"] for em in editions_meta if em.get("lupa")), None)
     latest_previa = previews_meta[0] if previews_meta else None

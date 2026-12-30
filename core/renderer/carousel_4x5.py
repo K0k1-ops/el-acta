@@ -1452,9 +1452,211 @@ def build_mapa_carousel(target_date: str) -> list[Path]:
     return paths
 
 
+
+
+
+OFICIAL_COLORS = {
+    "trade": ("#B33A22", "#F4EAE3"),
+    "sign": ("#2F5D4B", "#EAEFE9"),
+    "extend": ("#2F5D4B", "#EAEFE9"),
+    "waive": ("#8C5218", "#F5EFE6"),
+    "claim": ("#2F5D4B", "#EAEFE9"),
+    "coach": ("#5B4B3E", "#F0ECE5"),
+    "compound": ("#B33A22", "#F4EAE3"),
+    "other": ("#6B655D", "#EFEAE0"),
+}
+
+
+def _load_rgba_fit(img_path: str, max_w: int, max_h: int) -> Image.Image | None:
+    if not img_path:
+        return None
+    fp = Path(img_path)
+    if not fp.is_file():
+        return None
+    try:
+        with Image.open(fp) as im:
+            rgba = im.convert("RGBA")
+        # Recorte automático del espacio transparente sobrante
+        bbox = rgba.getbbox()
+        if bbox:
+            rgba = rgba.crop(bbox)
+        pw, ph = rgba.size
+        if pw <= 0 or ph <= 0:
+            return None
+        scale = min(max_w / pw, max_h / ph)
+        nw, nh = max(1, int(pw * scale)), max(1, int(ph * scale))
+        return rgba.resize((nw, nh), RESAMPLE_LANCZOS)
+    except Exception:
+        return None
+
+
+def _short_side_summary(items: list[str]) -> str:
+    if not items:
+        return "Sin detalle adicional"
+    if len(items) == 1:
+        return items[0]
+    if len(items) == 2:
+        return f"{items[0]} y {items[1]}"
+    return f"{items[0]} + {len(items) - 1} más"
+
+
+def build_oficial_carousel(bundle_id: str) -> list[Path]:
+    """Genera 1 única lámina 4:5 editorial por traspaso/movimiento (foto del mejor jugador)."""
+    slot_dir = CONTENT_DIR / "nba" / "_oficial" / bundle_id
+    json_path = slot_dir / "oficial.json"
+    if not json_path.is_file():
+        raise FileNotFoundError(f"No existe {json_path}")
+
+    data = json.loads(json_path.read_text(encoding="utf-8"))
+    events = data.get("events") or []
+    if not events:
+        raise ValueError(f"Sin eventos en {json_path}")
+    ev = events[0]
+    hero = data.get("hero_player") or {}
+
+    date_label = str(data.get("display_date_es") or bundle_id[:10])
+    out_dir = slot_dir / "carousel"
+    out_dir.mkdir(parents=True, exist_ok=True)
+    _clean_carousel_dir(out_dir)
+
+    col, tint = OFICIAL_COLORS.get(str(ev.get("kind") or "other"), ("#6B655D", "#EFEAE0"))
+    inner_w = W - 2 * MARGIN
+
+    # Lienzo limpio sin contador "1 / 1"
+    img = Image.new("RGB", (W, H), PAPER)
+    draw = ImageDraw.Draw(img)
+    draw.rectangle((0, 0, W, 10), fill=col)
+
+    draw.text((MARGIN, 54), "EL ACTA", font=_font(30, bold=True, serif=True), fill=INK)
+    sep_x = MARGIN + _text_w(draw, "EL ACTA", _font(30, bold=True, serif=True)) + 16
+    draw.text((sep_x, 60), "·  OFICIAL NBA", font=_font(22, bold=True), fill=col)
+    df = _font(24, bold=False)
+    dw = _text_w(draw, date_label, df)
+    draw.text((W - MARGIN - dw, 58), date_label, font=df, fill=MUTED)
+    draw.line((MARGIN, 114, W - MARGIN, 114), fill=LINE, width=2)
+
+    # Tarjeta principal
+    c0, c1, r0, r1 = MARGIN, W - MARGIN, 152, 1216
+    _draw_shadow_card(draw, (c0, r0, c1, r1), radius=28, fill=CARD_BG)
+    draw.rounded_rectangle((c0, r0, c1, r0 + 12), radius=4, fill=col)
+
+    badge_txt = f"{ev.get('badge_es', 'OFICIAL')} OFICIAL"
+    _draw_pill(draw, c0 + 48, r0 + 42, badge_txt, bg=tint, fg=col, size=24, pad_x=22, pad_y=9)
+
+    is_trade = ev.get("kind") == "trade" and bool(ev.get("other_team"))
+    headshot_img = _load_rgba_fit(str(hero.get("headshot_file") or ""), max_w=720, max_h=485)
+
+    # Encabezado de equipos
+    y = r0 + 114
+    if is_trade:
+        matchup = f"{ev.get('team', '')}  ⇄  {ev.get('other_team', '')}"
+        mf = _font(76, bold=True, serif=True)
+        mw = _text_w(draw, matchup, mf)
+        draw.text((c0 + (inner_w - mw) // 2, y), matchup, font=mf, fill=INK)
+        y += 88
+        sub_t = f"{ev.get('team_name', '')}  ·  {ev.get('other_team_name', '')}"
+        sf = _font(24)
+        sub_t = _fit_line(draw, sub_t, sf, inner_w - 96)
+        sw = _text_w(draw, sub_t, sf)
+        draw.text((c0 + (inner_w - sw) // 2, y), sub_t, font=sf, fill=MUTED)
+        y += 48
+    else:
+        t_head = str(ev.get("team_name") or ev.get("team") or "")
+        tf = _font(58, bold=True, serif=True)
+        t_head = _fit_line(draw, t_head, tf, inner_w - 96)
+        tw = _text_w(draw, t_head, tf)
+        draw.text((c0 + (inner_w - tw) // 2, y + 6), t_head, font=tf, fill=INK)
+        y += 96
+
+    if headshot_img is not None:
+        # Escenario visual del retrato oficial
+        sx0, sy0, sx1, sy1 = c0 + 48, y + 12, c1 - 48, y + 518
+        draw.rounded_rectangle((sx0, sy0, sx1, sy1), radius=24, fill=tint, outline=LINE, width=2)
+        # Halo circular editorial suave detrás del jugador
+        cx, cy = (sx0 + sx1) // 2, sy1 - 210
+        rad = 210
+        draw.ellipse((cx - rad, cy - rad, cx + rad, cy + rad), fill=CARD_BG)
+        draw.ellipse((cx - rad - 16, cy - rad - 16, cx + rad + 16, cy + rad + 16), outline=col, width=2)
+
+        hw, hh = headshot_img.size
+        px = (sx0 + sx1 - hw) // 2
+        py = sy1 - hh
+        img.paste(headshot_img, (px, py), headshot_img)
+
+        # Etiqueta de dirección del jugador en esquina superior izquierda del marco
+        role_lbl = str(hero.get("role_label") or "").strip()
+        if role_lbl:
+            _draw_pill(draw, sx0 + 24, sy0 + 24, role_lbl, bg=CARD_BG, fg=col, size=22, pad_x=18, pad_y=8)
+
+        # Nombre + medias reales verificadas (solo si existen)
+        ny = sy1 + 24
+        p_name = _fit_line(draw, str(hero.get("name") or ""), _font(54, bold=True, serif=True), inner_w - 96)
+        nw = _text_w(draw, p_name, _font(54, bold=True, serif=True))
+        draw.text((c0 + (inner_w - nw) // 2, ny), p_name, font=_font(54, bold=True, serif=True), fill=INK)
+        ny += 66
+
+        stat_lbl = str((hero.get("stats") or {}).get("label_es") or "").strip()
+        if stat_lbl:
+            sf_stat = _font(25, bold=True)
+            stw = _text_w(draw, stat_lbl, sf_stat)
+            draw.text((c0 + (inner_w - stw) // 2, ny), stat_lbl, font=sf_stat, fill=col)
+            ny += 42
+        else:
+            detail_es = next((str(a.get("detail_es") or "") for a in (ev.get("actions") or []) if a.get("detail_es")), "")
+            if detail_es:
+                df_d = _font(25, bold=True)
+                dtw = _text_w(draw, detail_es, df_d)
+                draw.text((c0 + (inner_w - dtw) // 2, ny), detail_es, font=df_d, fill=col)
+                ny += 42
+
+        draw.line((c0 + 64, ny + 8, c1 - 64, ny + 8), fill=LINE, width=2)
+        ny += 28
+
+        # Línea ultra-compacta de contexto; el resto completo va en la descripción
+        if is_trade:
+            act0 = next((a for a in (ev.get("actions") or []) if a.get("kind") == "trade"), {})
+            left_s = _short_side_summary(act0.get("in_assets") or [])
+            right_s = _short_side_summary(act0.get("out_assets") or [])
+            teaser = f"{act0.get('team', '')}: {left_s}   ·   {act0.get('other_team', '')}: {right_s}"
+        else:
+            teaser = str(ev.get("summary_es") or "")
+
+        for ln in _wrap_lines(draw, teaser, _font(26, bold=False), inner_w - 112, 2):
+            lw = _text_w(draw, ln, _font(26, bold=False))
+            draw.text((c0 + (inner_w - lw) // 2, ny), ln, font=_font(26, bold=False), fill=INK)
+            ny += 34
+    else:
+        # Tarjeta tipográfica limpia para banquillo o si no hay retrato disponible
+        draw.rounded_rectangle((c0 + 48, y + 36, c1 - 48, y + 540), radius=24, fill=tint, outline=LINE, width=2)
+        hl_lines = _wrap_lines(draw, str(data.get("headline") or ""), _font(54, bold=True, serif=True), inner_w - 160, 3)
+        ty = y + 120
+        for ln in hl_lines:
+            lw = _text_w(draw, ln, _font(54, bold=True, serif=True))
+            draw.text((c0 + (inner_w - lw) // 2, ty), ln, font=_font(54, bold=True, serif=True), fill=INK)
+            ty += 68
+        draw.line((c0 + 180, ty + 20, c1 - 180, ty + 20), fill=col, width=3)
+        ty += 52
+        for ln in _wrap_lines(draw, str(ev.get("summary_es") or ""), _font(32), inner_w - 160, 4):
+            lw = _text_w(draw, ln, _font(32))
+            draw.text((c0 + (inner_w - lw) // 2, ty), ln, font=_font(32), fill=INK)
+            ty += 44
+
+    # Pie editorial limpio
+    draw.line((c0 + 48, r1 - 92, c1 - 48, r1 - 92), fill=LINE, width=1)
+    foot_top = "Detalles completos del movimiento en la descripción."
+    draw.text((c0 + 48, r1 - 74), foot_top, font=_font(23, bold=True), fill=col)
+    src_line = f"Fuente: {ev.get('source_name', 'ESPN NBA Transactions')} · Sin rumores"
+    draw.text((c0 + 48, r1 - 42), _fit_line(draw, src_line, _font(20), inner_w - 96), font=_font(20), fill=MUTED)
+
+    p1 = out_dir / "slide_01.jpg"
+    _save_jpeg(img, p1)
+    _write_manifest(out_dir, "oficial", bundle_id, [p1])
+    return [p1]
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description="Genera carruseles 4:5 (JPEG) para daily, lupa y previa.")
-    parser.add_argument("--slot", required=True, choices=("daily", "lupa", "previa", "historico", "balance", "mapa"))
+    parser.add_argument("--slot", required=True, choices=("daily", "lupa", "previa", "historico", "balance", "mapa", "oficial"))
     parser.add_argument("--date", required=True, help="Fecha YYYY-MM-DD")
     args = parser.parse_args()
 
@@ -1468,6 +1670,8 @@ def main() -> int:
         paths = build_balance_carousel(args.date)
     elif args.slot == "mapa":
         paths = build_mapa_carousel(args.date)
+    elif args.slot == "oficial":
+        paths = build_oficial_carousel(args.date)
     else:
         paths = build_previa_carousel(args.date)
 

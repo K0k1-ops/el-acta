@@ -19,7 +19,7 @@ CONTENT_DIR = ROOT_DIR / "content"
 STATE_PATH = ROOT_DIR / "state" / "published.json"
 MADRID_TZ = ZoneInfo("Europe/Madrid")
 
-VALID_SLOTS = ("daily", "lupa", "previa", "historico", "balance", "mapa")
+VALID_SLOTS = ("daily", "lupa", "previa", "historico", "balance", "mapa", "oficial")
 VALID_MODES = ("carousel", "reels")
 MAX_CAPTION_LEN = 2200
 MAX_CAROUSEL_ITEMS = 10
@@ -65,6 +65,8 @@ def _default_video_relpath(slot: str, target_date: str) -> str:
         return f"/nba/balance/{target_date}/balance_9x16.mp4"
     if slot == "mapa":
         return f"/nba/mapa/{target_date}/mapa_9x16.mp4"
+    if slot == "oficial":
+        return f"/nba/oficial/{target_date}/oficial_9x16.mp4"
     return f"/nba/previa/{target_date}/previa_9x16.mp4"
 
 
@@ -93,6 +95,11 @@ def _default_carousel_dir_and_rel(slot: str, target_date: str) -> tuple[Path, st
         return (
             CONTENT_DIR / "nba" / "_mapa" / target_date / "carousel",
             f"/nba/mapa/{target_date}/carousel",
+        )
+    if slot == "oficial":
+        return (
+            CONTENT_DIR / "nba" / "_oficial" / target_date / "carousel",
+            f"/nba/oficial/{target_date}/carousel",
         )
     return (
         CONTENT_DIR / "nba" / "_previews" / target_date / "carousel",
@@ -272,6 +279,54 @@ def build_caption_from_mapa(mapa_path: Path, target_date: str) -> str:
     base = _site_base()
     web_url = f"Mapa completo (30 equipos): {base}/nba/mapa/{target_date}/index.html" if base else None
     return _finalize_caption("\n".join(lines), web_url)
+
+
+
+def build_caption_from_oficial(oficial_path: Path, target_date: str) -> str:
+    data = json.loads(oficial_path.read_text(encoding="utf-8"))
+    dlabel = _clean_single_line(data.get("display_date_es") or target_date[:10])
+    evs = data.get("events") or []
+    ev = evs[0] if evs else {}
+    badge = _clean_single_line(ev.get("badge_es") or "OFICIAL")
+    headline = _clean_single_line(data.get("headline") or "")
+    lines = [f"EL ACTA · {badge} OFICIAL", f"{headline} ({dlabel})" if headline else dlabel, ""]
+
+    if ev.get("kind") == "trade" and ev.get("other_team"):
+        act = next((a for a in (ev.get("actions") or []) if a.get("kind") == "trade"), {})
+        t_in = _clean_single_line(act.get("team") or ev.get("team") or "")
+        t_out = _clean_single_line(act.get("other_team") or ev.get("other_team") or "")
+        in_items = [_clean_single_line(x) for x in (act.get("in_assets") or []) if _clean_single_line(x)]
+        out_items = [_clean_single_line(x) for x in (act.get("out_assets") or []) if _clean_single_line(x)]
+        if in_items:
+            lines.append(f"→ A {t_in}: {', '.join(in_items)}.")
+        if out_items:
+            lines.append(f"→ A {t_out}: {', '.join(out_items)}.")
+    else:
+        summ = _clean_single_line(ev.get("summary_es") or "")
+        if summ:
+            lines.append(summ)
+
+    hero = data.get("hero_player") or {}
+    hstats = hero.get("stats") or {}
+    stat_lbl = _clean_single_line(hstats.get("label_es") or "")
+    scope = str(hstats.get("scope") or "")
+    season_tag = _clean_single_line(hstats.get("season_tag") or "")
+    if hero.get("name") and stat_lbl:
+        hname = _clean_single_line(hero["name"])
+        has_nums = all(hstats.get(k) is not None for k in ("pts", "reb", "ast", "gp")) and bool(hstats.get("gp"))
+        if scope == "career" and has_nums:
+            lines.extend(["", f"En portada: {hname} ({hstats['pts']:.1f} PTS · {hstats['reb']:.1f} REB · {hstats['ast']:.1f} AST en {hstats['gp']} PJ de carrera NBA)."])
+        elif scope == "season" and season_tag and has_nums:
+            lines.extend(["", f"En portada: {hname} ({hstats['pts']:.1f} PTS · {hstats['reb']:.1f} REB · {hstats['ast']:.1f} AST en {hstats['gp']} PJ · temp. {season_tag})."])
+        else:
+            lines.extend(["", f"En portada: {hname} ({stat_lbl})."])
+
+    src_name = _clean_single_line(data.get("source_name") or "ESPN NBA Transactions")
+    lines.extend(["", f"Fuente: {src_name}. Movimiento confirmado, sin rumores ni cifras no oficiales."])
+    base = _site_base()
+    web_url = f"Registro verificado: {base}/nba/oficial/{target_date}/index.html" if base else None
+    return _finalize_caption("\n".join(lines), web_url)
+
 
 
 def load_state() -> dict[str, Any]:
@@ -621,7 +676,10 @@ def parse_args() -> argparse.Namespace:
 def main() -> int:
     args = parse_args()
     try:
-        datetime.strptime(args.date, "%Y-%m-%d")
+        if args.slot == "oficial" and re.fullmatch(r"\d{4}-\d{2}-\d{2}(?:-\d{2})?", args.date):
+            datetime.strptime(args.date[:10], "%Y-%m-%d")
+        else:
+            datetime.strptime(args.date, "%Y-%m-%d")
     except ValueError:
         print(f"ERROR: fecha inválida '{args.date}' (esperado YYYY-MM-DD).", file=sys.stderr)
         return 2
@@ -670,6 +728,14 @@ def main() -> int:
             print(f"ERROR: no existe {mapa_json}", file=sys.stderr)
             return 1
         caption = build_caption_from_mapa(mapa_json, args.date)
+    elif args.slot == "oficial":
+        of_dir = CONTENT_DIR / "nba" / "_oficial" / args.date
+        local_video = of_dir / "oficial_9x16.mp4"
+        of_json = of_dir / "oficial.json"
+        if not of_json.exists():
+            print(f"ERROR: no existe {of_json}", file=sys.stderr)
+            return 1
+        caption = build_caption_from_oficial(of_json, args.date)
     else:
         previa_json = previa_dir / "previa.json"
         if previa_json.exists():
