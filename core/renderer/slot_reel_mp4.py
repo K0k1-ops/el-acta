@@ -925,9 +925,16 @@ def _bal_signed(val) -> str:
     return "0"
 
 
-def _bal_paste_portrait(canvas: Image.Image, draw: ImageDraw.ImageDraw, person_id: int, box: tuple[int, int, int, int]) -> bool:
-    from core.renderer.carousel_4x5 import _load_portrait_safe
-    portrait = _load_portrait_safe(person_id)
+def _bal_paste_portrait(
+    canvas: Image.Image,
+    draw: ImageDraw.ImageDraw,
+    person_id: int,
+    box: tuple[int, int, int, int],
+    team: str = "",
+    name: str = "",
+) -> bool:
+    from core.renderer.carousel_4x5 import _is_cutout_rgba, _load_portrait_safe
+    portrait = _load_portrait_safe(person_id, team=team, name=name)
     if portrait is None:
         return False
     x0, y0, x1, y1 = box
@@ -935,19 +942,26 @@ def _bal_paste_portrait(canvas: Image.Image, draw: ImageDraw.ImageDraw, person_i
     pw, ph = portrait.size
     if pw <= 0 or ph <= 0:
         return False
-    scale = max(tw / pw, th / ph)
-    nw, nh = max(tw, int(pw * scale)), max(th, int(ph * scale))
     resample = getattr(Image, "Resampling", Image).LANCZOS
-    resized = portrait.resize((nw, nh), resample)
-    ox = (nw - tw) // 2
-    oy = min(max(0, int((nh - th) * 0.15)), max(0, nh - th))
-    crop = resized.crop((ox, oy, ox + tw, oy + th)).convert("RGB")
+    if _is_cutout_rgba(portrait):
+        card = Image.new("RGBA", (tw, th), (239, 233, 220, 255))
+        scale = min((tw * 0.94) / pw, (th * 0.94) / ph)
+        nw, nh = max(1, int(pw * scale)), max(1, int(ph * scale))
+        resized = portrait.resize((nw, nh), resample)
+        card.paste(resized, ((tw - nw) // 2, th - nh), resized)
+        crop = card.convert("RGB")
+    else:
+        scale = max(tw / pw, th / ph)
+        nw, nh = max(tw, int(pw * scale)), max(th, int(ph * scale))
+        resized = portrait.resize((nw, nh), resample)
+        ox = (nw - tw) // 2
+        oy = min(max(0, int((nh - th) * 0.15)), max(0, nh - th))
+        crop = resized.crop((ox, oy, ox + tw, oy + th)).convert("RGB")
     mask = Image.new("L", (tw, th), 0)
     ImageDraw.Draw(mask).rounded_rectangle((0, 0, tw, th), radius=26, fill=255)
     canvas.paste(crop, (x0, y0), mask)
     draw.rounded_rectangle((x0, y0, x1, y1), radius=26, outline=LINE, width=2)
     return True
-
 
 def build_balance_reel_mp4(
     week_end: str,
@@ -1030,7 +1044,14 @@ def build_balance_reel_mp4(
         draw.rectangle((mx, 250, mx + iw, 262), fill=ACCENT)
         _draw_pill(draw, CANVAS_W / 2, 304, "MEJOR LÍNEA DE LA SEMANA", fonts["pill"], fill=HIGHLIGHT_BG, outline=ACCENT, text_fill=ACCENT)
 
-        has_pic = _bal_paste_portrait(canvas, draw, int(hero.get("person_id") or 0), (int(CANVAS_W / 2 - 165), 386, int(CANVAS_W / 2 + 165), 760))
+        has_pic = _bal_paste_portrait(
+            canvas,
+            draw,
+            int(hero.get("person_id") or 0),
+            (int(CANVAS_W / 2 - 165), 386, int(CANVAS_W / 2 + 165), 760),
+            team=str(hero.get("team") or ""),
+            name=str(hero.get("name") or ""),
+        )
         ny = 795 if has_pic else 470
         _draw_centered_text(draw, CANVAS_W / 2, ny, _fit_text(draw, str(hero.get("name") or "—"), _bal_font(60, bold=True, serif=True), iw - 80), _bal_font(60, bold=True, serif=True), INK)
         _draw_centered_text(draw, CANVAS_W / 2, ny + 78, f"{hero.get('team', '')} vs {hero.get('opp', '')}  ·  {hero.get('slate_date', '')}", fonts["hero_sub"], MUTED)

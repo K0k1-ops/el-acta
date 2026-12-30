@@ -138,13 +138,42 @@ def _load_credits() -> dict:
         return {}
 
 
-def _find_image_path(person_id: int, credits: dict) -> Path | None:
-    if not person_id or PHOTO_MODE == "dorsal":
+def _is_cutout_rgba(img: Image.Image) -> bool:
+    if img.mode != "RGBA":
+        return False
+    w, h = img.size
+    if w < 10 or h < 10:
+        return False
+    alpha = img.getchannel("A")
+    pts = [(0, 0), (w - 1, 0), (0, h - 1), (w - 1, h - 1), (w // 2, 0)]
+    return sum(1 for px, py in pts if alpha.getpixel((px, py)) < 200) >= 2
+
+
+def _trim_cutout(img: Image.Image) -> Image.Image:
+    if img.mode != "RGBA":
+        return img
+    bbox = img.getchannel("A").getbbox()
+    if bbox and (bbox[2] - bbox[0]) >= 40 and (bbox[3] - bbox[1]) >= 40:
+        return img.crop(bbox)
+    return img
+
+
+def _find_image_path(person_id: int, credits: dict, team: str = "", name: str = "") -> Path | None:
+    if PHOTO_MODE == "dorsal" or (not person_id and not name):
         return None
-    if PHOTO_MODE == "nba_headshot":
+    try:
+        from sports.nba.player_library import resolve_player_photo
+        hit = resolve_player_photo(name=name, team=team, nba_person_id=person_id, allow_network=False)
+        lp = Path(hit["path"]) if hit.get("path") else None
+        if lp and lp.is_file() and lp.stat().st_size > 2000:
+            return lp
+    except Exception:
+        pass
+    if person_id:
         p = NBA_HEADSHOTS_DIR / f"{person_id}.png"
-        return p if p.exists() and p.stat().st_size > 2000 else None
-    info = credits.get(str(person_id))
+        if p.exists() and p.stat().st_size > 2000:
+            return p
+    info = credits.get(str(person_id)) if person_id else None
     if isinstance(info, dict) and info.get("file"):
         p = NBA_MEDIA_DIR / "players" / info["file"]
         return p if p.exists() else None
@@ -214,24 +243,30 @@ def _draw_triangle(draw: ImageDraw.ImageDraw, cx: int, cy: int, size: int, up: b
     draw.polygon(pts, fill=fill)
 
 
-def _make_avatar(person_id: int, jersey: str, size: int, border_color: str, border_w: int, credits: dict) -> Image.Image:
+def _make_avatar(person_id: int, jersey: str, size: int, border_color: str, border_w: int, credits: dict, team: str = "", name: str = "") -> Image.Image:
     ss = 2
     S = size * ss
     out = Image.new("RGBA", (S, S), (0, 0, 0, 0))
     bg = Image.new("RGBA", (S, S), (232, 224, 207, 255))
-    img_path = _find_image_path(person_id, credits)
+    img_path = _find_image_path(person_id, credits, team=team, name=name)
 
     if img_path:
         try:
-            src = Image.open(img_path).convert("RGBA")
-            # Los headshots NBA llevan mucho aire encima; cubrir centrando hacia arriba-centro
-            sw, sh = src.size
-            scale = max(S / sw, S / sh) * 1.12
-            nw, nh = int(sw * scale), int(sh * scale)
-            resized = src.resize((nw, nh), Image.Resampling.LANCZOS)
-            ox = (S - nw) // 2
-            oy = int((S - nh) * 0.16) if PHOTO_MODE == "wikimedia" else (S - nh)
-            bg.paste(resized, (ox, oy), resized)
+            with Image.open(img_path) as raw_im:
+                src = raw_im.convert("RGBA")
+            if _is_cutout_rgba(src):
+                src = _trim_cutout(src)
+                sw, sh = src.size
+                scale = min(S / max(1, sw), S / max(1, sh)) * 1.06
+                nw, nh = max(1, int(sw * scale)), max(1, int(sh * scale))
+                resized = src.resize((nw, nh), Image.Resampling.LANCZOS)
+                bg.paste(resized, ((S - nw) // 2, S - nh), resized)
+            else:
+                sw, sh = src.size
+                scale = max(S / max(1, sw), S / max(1, sh)) * 1.08
+                nw, nh = max(1, int(sw * scale)), max(1, int(sh * scale))
+                resized = src.resize((nw, nh), Image.Resampling.LANCZOS)
+                bg.paste(resized, ((S - nw) // 2, int((S - nh) * 0.16)), resized)
         except Exception:
             img_path = None
 
@@ -255,7 +290,7 @@ def _make_avatar(person_id: int, jersey: str, size: int, border_color: str, bord
     return out.resize((size, size), Image.Resampling.LANCZOS)
 
 
-def _paste_portrait_frame(canvas: Image.Image, box: tuple[int, int, int, int], person_id: int, team: str, jersey: str, credits: dict) -> None:
+def _paste_portrait_frame(canvas: Image.Image, box: tuple[int, int, int, int], person_id: int, team: str, jersey: str, credits: dict, name: str = "") -> None:
     x0, y0, x1, y1 = box
     fw, fh = x1 - x0, y1 - y0
     frame = Image.new("RGB", (fw, fh), _hex("surface"))
@@ -268,15 +303,17 @@ def _paste_portrait_frame(canvas: Image.Image, box: tuple[int, int, int, int], p
         b = int(220 - t * 19)
         fd.line((0, row, fw, row), fill=(r, g, b))
 
-    img_path = _find_image_path(person_id, credits)
+    img_path = _find_image_path(person_id, credits, team=team, name=name)
     if img_path:
         try:
-            src = Image.open(img_path).convert("RGBA")
-            if PHOTO_MODE == "nba_headshot":
-                scale = min(fw / src.width, fh / src.height) * 1.12
-                nw, nh = int(src.width * scale), int(src.height * scale)
+            with Image.open(img_path) as raw_im:
+                src = raw_im.convert("RGBA")
+            if _is_cutout_rgba(src):
+                src = _trim_cutout(src)
+                scale = min((fw * 0.96) / max(1, src.width), (fh * 0.94) / max(1, src.height))
+                nw, nh = max(1, int(src.width * scale)), max(1, int(src.height * scale))
                 resized = src.resize((nw, nh), Image.Resampling.LANCZOS)
-                frame.paste(resized, ((fw - nw) // 2, fh - nh), resized)
+                frame.paste(resized, ((fw - nw) // 2, fh - nh - 8), resized)
             else:
                 fitted = ImageOps.fit(src, (fw, fh), method=Image.Resampling.LANCZOS, centering=(0.5, 0.2))
                 frame.paste(fitted, (0, 0), fitted)
@@ -314,8 +351,6 @@ def _base_slide(edition: dict, slide_idx: int, total_slides: int, is_cover: bool
     f_foot = _get_font("sans", 20)
     f_pg = _get_font("mono_bold", 21)
     foot_left = "Datos oficiales NBA · Lectura fría"
-    if PHOTO_MODE == "wikimedia":
-        foot_left = "Fotos: Wikimedia Commons (CC/PD) · Datos NBA"
     draw.text((MARGIN, 1278), foot_left, font=f_foot, fill=_hex("muted"))
     pg_txt = f"{slide_idx:02d} / {total_slides:02d}"
     pw = draw.textlength(pg_txt, font=f_pg)
@@ -348,7 +383,7 @@ def _render_cover(edition: dict, credits: dict, idx: int, total: int) -> Image.I
 
     if mvp:
         # Retrato grande + resumen MVP
-        _paste_portrait_frame(img, (MARGIN + 42, 570, MARGIN + 432, 960), mvp["person_id"], mvp["team"], str(mvp.get("jersey") or ""), credits)
+        _paste_portrait_frame(img, (MARGIN + 42, 570, MARGIN + 432, 960), mvp["person_id"], mvp["team"], str(mvp.get("jersey") or ""), credits, name=str(mvp.get("name") or ""))
         rx = MARGIN + 470
         rw = W - MARGIN - 42 - rx
         draw.text((rx, 596), "MVP GANADOR", font=_get_font("sans_bold", 22), fill=_hex("accent"))
@@ -409,7 +444,7 @@ def _render_mvp(edition: dict, credits: dict, idx: int, total: int) -> Image.Ima
 
     # Tarjeta principal
     draw.rectangle((MARGIN, 184, W - MARGIN, 1002), fill=_hex("card"), outline=_hex("rule"), width=2)
-    _paste_portrait_frame(img, (MARGIN + 34, 218, MARGIN + 374, 568), mvp["person_id"], mvp["team"], str(mvp.get("jersey") or ""), credits)
+    _paste_portrait_frame(img, (MARGIN + 34, 218, MARGIN + 374, 568), mvp["person_id"], mvp["team"], str(mvp.get("jersey") or ""), credits, name=str(mvp.get("name") or ""))
 
     tx = MARGIN + 412
     tw = W - MARGIN - 34 - tx
@@ -463,7 +498,7 @@ def _render_mvp(edition: dict, credits: dict, idx: int, total: int) -> Image.Ima
     if ru:
         ry0, ry1 = 1038, 1200
         draw.rectangle((MARGIN, ry0, W - MARGIN, ry1), fill=_hex("surface"), outline=_hex("rule"), width=2)
-        av = _make_avatar(ru["person_id"], str(ru.get("jersey") or ""), 98, _hex("ink"), 2, credits)
+        av = _make_avatar(ru["person_id"], str(ru.get("jersey") or ""), 98, _hex("ink"), 2, credits, team=str(ru.get("team") or ""), name=str(ru.get("name") or ""))
         img.paste(av, (MARGIN + 28, ry0 + 32), av)
         rx = MARGIN + 150
         draw.text((rx, ry0 + 28), "SE QUEDÓ CERCA (GANADOR)", font=_get_font("sans_bold", 19), fill=_hex("accent"))
@@ -556,7 +591,7 @@ def _render_court(edition: dict, credits: dict, idx: int, total: int) -> Image.I
             draw.rectangle((x1 - 62, y0 - 12, x1 - 8, y0 + 14), fill=_hex("accent"))
             _draw_centered(draw, x1 - 35, y0 - 9, "MVP", _get_font("sans_bold", 15), _hex("paper"))
 
-        av = _make_avatar(p["person_id"], str(p.get("jersey") or ""), 84, top_bar, 3, credits)
+        av = _make_avatar(p["person_id"], str(p.get("jersey") or ""), 84, top_bar, 3, credits, team=str(p.get("team") or ""), name=str(p.get("name") or ""))
         img.paste(av, (px - 42, y0 + 15), av)
 
         flex = "*" if p.get("slot_flex") else ""
@@ -604,7 +639,7 @@ def _render_signals(edition: dict, credits: dict, idx: int, total: int) -> Image
         else:
             draw.text((x0 + 24, y0 + 132), sub_hero, font=_get_font("sans_bold", 18), fill=_hex("muted"))
 
-        av = _make_avatar(int(s.get("person_id") or 0), str(s.get("jersey") or ""), 98, _hex("rule"), 2, credits)
+        av = _make_avatar(int(s.get("person_id") or 0), str(s.get("jersey") or ""), 98, _hex("rule"), 2, credits, team=str(s.get("team") or ""), name=str(s.get("title") or ""))
         img.paste(av, (x1 - 122, y0 + 28), av)
 
         name_y = y0 + 166
@@ -673,7 +708,7 @@ def _render_games_chunk(edition: dict, games_chunk: list[dict], chunk_i: int, ch
             rp = h_top[r_i] if r_i < len(h_top) else None
 
             if lp:
-                av = _make_avatar(lp["person_id"], str(lp.get("jersey") or ""), av_size, _hex("rule"), 1, credits)
+                av = _make_avatar(lp["person_id"], str(lp.get("jersey") or ""), av_size, _hex("rule"), 1, credits, team=str(lp.get("team") or ""), name=str(lp.get("name") or ""))
                 img.paste(av, (x0 + 20, ry_mid - av_size // 2), av)
                 lx = x0 + 34 + av_size
                 l_max = W // 2 - 28 - lx
@@ -687,7 +722,7 @@ def _render_games_chunk(edition: dict, games_chunk: list[dict], chunk_i: int, ch
                 draw.text((lx + mw, ry_mid + 20), l_pm, font=_get_font("mono_bold", 15), fill=l_pm_col)
 
             if rp:
-                av = _make_avatar(rp["person_id"], str(rp.get("jersey") or ""), av_size, _hex("rule"), 1, credits)
+                av = _make_avatar(rp["person_id"], str(rp.get("jersey") or ""), av_size, _hex("rule"), 1, credits, team=str(rp.get("team") or ""), name=str(rp.get("name") or ""))
                 img.paste(av, (x1 - 20 - av_size, ry_mid - av_size // 2), av)
                 rx_end = x1 - 34 - av_size
                 r_max = rx_end - (W // 2 + 28)

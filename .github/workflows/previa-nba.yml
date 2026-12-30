@@ -284,6 +284,21 @@ jobs:
             --mode "${{ steps.gate.outputs.mode }}" \
             --reason "Fallo subiendo La previa a TikTok (revisar TIKTOK_REFRESH_TOKEN, estado de la app o secretos TIKTOK_*)."
 
+      - name: Generar y enviar Historias IG 9:16 a Telegram privado
+        id: stories_previa
+        if: steps.gate.outputs.should_run == 'true' && steps.gate.outputs.mode == 'live' && steps.previa_meta.outputs.has_games == 'true'
+        continue-on-error: true
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_TIKTOK_CHAT_ID: ${{ secrets.TELEGRAM_TIKTOK_CHAT_ID }}
+        run: |
+          if [ -z "$TELEGRAM_BOT_TOKEN" ] || [ -z "$TELEGRAM_TIKTOK_CHAT_ID" ]; then
+            echo "SKIP: faltan TELEGRAM_BOT_TOKEN o TELEGRAM_TIKTOK_CHAT_ID."
+            exit 0
+          fi
+          python -m core.renderer.stories_9x16 --slot previa --date "${{ steps.gate.outputs.target_date }}"
+          python -m core.publisher.stories_telegram --slot previa --date "${{ steps.gate.outputs.target_date }}"
+
       - name: Enviar carrusel 4:5 de TikTok a Telegram privado
         id: tiktok_telegram
         if: steps.gate.outputs.should_run == 'true' && steps.gate.outputs.mode == 'live' && steps.previa_meta.outputs.has_games == 'true'
@@ -373,6 +388,7 @@ jobs:
             COMMIT_MSG="nba: estado youtube previa ${{ steps.gate.outputs.target_date }}"
           fi
           test -f state/published.json && git add state/published.json || true
+          test -d sports/nba/media/locked && git add sports/nba/media/locked || true
           if git diff --cached --quiet; then
             echo "Sin cambios nuevos que guardar."
           else

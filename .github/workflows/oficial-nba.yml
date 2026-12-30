@@ -165,6 +165,23 @@ jobs:
             test "$OK" = "yes" || (echo "ERROR: $B no devolvió HTTP 200" && exit 1)
           done
 
+      - name: Generar y enviar Historias IG 9:16 a Telegram privado
+        id: stories_oficial
+        if: steps.check.outputs.triggered == 'true' && steps.gate.outputs.mode == 'live'
+        continue-on-error: true
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_TIKTOK_CHAT_ID: ${{ secrets.TELEGRAM_TIKTOK_CHAT_ID }}
+        run: |
+          if [ -z "$TELEGRAM_BOT_TOKEN" ] || [ -z "$TELEGRAM_TIKTOK_CHAT_ID" ]; then
+            echo "SKIP: faltan TELEGRAM_BOT_TOKEN o TELEGRAM_TIKTOK_CHAT_ID."
+            exit 0
+          fi
+          for B in ${{ steps.check.outputs.bundle_ids }}; do
+            python -m core.renderer.stories_9x16 --slot oficial --date "$B"
+            python -m core.publisher.stories_telegram --slot oficial --date "$B"
+          done
+
       - name: Enviar cada movimiento a Telegram privado (TikTok)
         id: tiktok_telegram_oficial
         if: steps.check.outputs.triggered == 'true' && steps.gate.outputs.mode == 'live'
@@ -232,6 +249,7 @@ jobs:
           done
           test -f state/oficial_seen.json && git add state/oficial_seen.json || true
           test -f state/published.json && git add state/published.json || true
+          test -d sports/nba/media/locked && git add sports/nba/media/locked || true
           if git diff --cached --quiet; then
             echo "Sin cambios nuevos que guardar."
           else

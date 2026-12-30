@@ -76,17 +76,23 @@ def main() -> int:
             featured.append(awards["runner_up"])
         featured.extend(awards["quinteto"])
         for g in games_summary:
-            featured.extend(g.get("away_top2", []))
-            featured.extend(g.get("home_top2", []))
+            for p_it in g.get("away_top2", []):
+                featured.append({**p_it, "team": p_it.get("team") or g.get("away", "")} if isinstance(p_it, dict) else p_it)
+            for p_it in g.get("home_top2", []):
+                featured.append({**p_it, "team": p_it.get("team") or g.get("home", "")} if isinstance(p_it, dict) else p_it)
         for s in signals:
             if s.get("type") == "player_stat":
-                featured.append({"person_id": s.get("person_id"), "name": s.get("title")})
+                featured.append({
+                    "person_id": s.get("person_id"),
+                    "name": s.get("title"),
+                    "team": s.get("team", ""),
+                })
         try:
-            if PHOTO_MODE == "nba_headshot":
-                fstats = ensure_nba_headshots(featured)
+            if PHOTO_MODE == "dorsal":
+                fstats = {"skipped": len(featured)}
             else:
-                fstats = ensure_photos_for_players(featured)
-            print(f"  Resumen imágenes: {fstats}")
+                fstats = ensure_nba_headshots(featured)
+            print(f"  Resumen imágenes (biblioteca fija): {fstats}")
         except Exception as exc:
             print(f"  [AVISO] Fallo descargando imágenes ({exc}); continúo con dorsal.")
 

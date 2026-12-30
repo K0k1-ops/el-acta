@@ -85,22 +85,54 @@ def _load_credits() -> dict:
         return {}
 
 
-def _resolve_photo(person_id: int, credits: dict, out_dir: Path) -> tuple[str | None, str, str]:
-    if not person_id or PHOTO_MODE == "dorsal":
+def _copy_trimmed_asset(src: Path, dst: Path) -> None:
+    if dst.exists() and dst.stat().st_mtime >= src.stat().st_mtime:
+        return
+    try:
+        from PIL import Image
+        with Image.open(src) as raw_im:
+            if raw_im.mode in ("RGBA", "LA", "P"):
+                rgba = raw_im.convert("RGBA")
+                w, h = rgba.size
+                alpha = rgba.getchannel("A")
+                pts = [(0, 0), (w - 1, 0), (0, h - 1), (w - 1, h - 1), (w // 2, 0)]
+                if sum(1 for px, py in pts if alpha.getpixel((px, py)) < 200) >= 2:
+                    bbox = alpha.getbbox()
+                    if bbox and (bbox[2] - bbox[0]) >= 40 and (bbox[3] - bbox[1]) >= 40:
+                        rgba.crop(bbox).save(dst, format="PNG")
+                        return
+    except Exception:
+        pass
+    shutil.copy2(src, dst)
+
+
+def _resolve_photo(person_id: int, credits: dict, out_dir: Path, team: str = "", name: str = "") -> tuple[str | None, str, str]:
+    if PHOTO_MODE == "dorsal" or (not person_id and not name):
         return None, "", ""
 
     assets_dir = out_dir / "assets"
-    if PHOTO_MODE == "nba_headshot":
+    try:
+        from sports.nba.player_library import resolve_player_photo
+        hit = resolve_player_photo(name=name, team=team, nba_person_id=person_id, allow_network=False)
+        lp = Path(hit["path"]) if hit.get("path") else None
+        if lp and lp.is_file() and lp.stat().st_size > 2000:
+            assets_dir.mkdir(parents=True, exist_ok=True)
+            dst_name = f"locked_{lp.parent.name.lower()}_{lp.name}"
+            dst = assets_dir / dst_name
+            _copy_trimmed_asset(lp, dst)
+            return f"./assets/{dst.name}", "", ""
+    except Exception:
+        pass
+
+    if person_id:
         src = NBA_HEADSHOTS_DIR / f"{person_id}.png"
         if src.exists() and src.stat().st_size > 2000:
             assets_dir.mkdir(parents=True, exist_ok=True)
-            dst = assets_dir / src.name
-            if not dst.exists() or dst.stat().st_mtime < src.stat().st_mtime:
-                shutil.copy2(src, dst)
-            return f"./assets/{src.name}", "", ""
-        return None, "", ""
+            dst = assets_dir / f"hs_{src.name}"
+            _copy_trimmed_asset(src, dst)
+            return f"./assets/{dst.name}", "", ""
 
-    info = credits.get(str(person_id))
+    info = credits.get(str(person_id)) if person_id else None
     if not isinstance(info, dict):
         return None, "", ""
     fname = info.get("file", "")
@@ -115,9 +147,10 @@ def _resolve_photo(person_id: int, credits: dict, out_dir: Path) -> tuple[str | 
 
 
 def _avatar_html(person_id: int, name: str, team: str, jersey: str, credits: dict, out_dir: Path, cls: str) -> str:
-    url, _, _ = _resolve_photo(person_id, credits, out_dir)
+    url, _, _ = _resolve_photo(person_id, credits, out_dir, team=team, name=name)
     if url:
-        return f'<div class="{cls} has-photo"><img src="{_esc(url)}" alt="{_esc(name)}" /></div>'
+        extra_cls = " is-cutout" if ("/locked_" in url or "/hs_" in url) else ""
+        return f'<div class="{cls} has-photo{extra_cls}"><img src="{_esc(url)}" alt="{_esc(name)}" /></div>'
     dorsal = jersey or "·"
     return f'<div class="{cls} is-dorsal" aria-hidden="true"><span>#{_esc(dorsal)}</span></div>'
 
@@ -473,7 +506,7 @@ def render_nba_edition(edition: dict, out_dir: Path) -> Path:
     if PHOTO_MODE == "nba_headshot":
         photo_note = "Retratos uniformes obtenidos de los perfiles oficiales de la NBA (uso interno de prototipo)."
     elif PHOTO_MODE == "wikimedia":
-        photo_note = "Fotografías de Wikimedia Commons bajo licencias libres con atribución."
+        photo_note = "Retratos fijos por jugador y equipo (con respaldo Wikimedia Commons CC/PD si falta recorte)."
     else:
         photo_note = "Tarjetas tipográficas de dorsal."
 
@@ -1126,6 +1159,8 @@ def render_nba_edition(edition: dict, out_dir: Path) -> Path:
       .cal-grid.cols-3, .cal-grid.cols-2 {{ grid-template-columns: repeat(2, minmax(0, 1fr)); }}
       .m-avatar {{ display: none; }}
     }}
+    .has-photo.is-cutout {{ background: var(--surface); }}
+    .has-photo.is-cutout img {{ width: 100%; height: 100%; object-fit: contain; object-position: center bottom; padding: 4px 4px 0 4px; }}
   </style>
 </head>
 <body>

@@ -692,7 +692,46 @@ def build_previa_carousel(preview_date: str) -> list[Path]:
     return out_paths
 
 
-def _load_portrait_safe(person_id: int) -> Image.Image | None:
+def _is_cutout_rgba(img: Image.Image) -> bool:
+    if img.mode != "RGBA":
+        return False
+    w, h = img.size
+    if w < 10 or h < 10:
+        return False
+    alpha = img.getchannel("A")
+    pts = [(0, 0), (w - 1, 0), (0, h - 1), (w - 1, h - 1), (w // 2, 0)]
+    return sum(1 for px, py in pts if alpha.getpixel((px, py)) < 200) >= 2
+
+
+def _trim_cutout(img: Image.Image) -> Image.Image:
+    if not _is_cutout_rgba(img):
+        return img
+    bbox = img.getchannel("A").getbbox()
+    if bbox and (bbox[2] - bbox[0]) >= 40 and (bbox[3] - bbox[1]) >= 40:
+        return img.crop(bbox)
+    return img
+
+
+def _load_portrait_safe(person_id: int, team: str = "", name: str = "") -> Image.Image | None:
+    if not person_id and not name:
+        return None
+    try:
+        from sports.nba.player_library import resolve_player_photo
+        hit = resolve_player_photo(name=name, team=team, nba_person_id=person_id, allow_network=False)
+        lp = hit.get("path")
+        if lp and Path(lp).is_file():
+            with Image.open(lp) as im:
+                return _trim_cutout(im.convert("RGBA"))
+    except Exception:
+        pass
+    if person_id:
+        hs = Path("sports/nba/media/headshots") / f"{person_id}.png"
+        if hs.is_file():
+            try:
+                with Image.open(hs) as im:
+                    return _trim_cutout(im.convert("RGBA"))
+            except Exception:
+                pass
     if not person_id:
         return None
     credits_path = Path("sports/nba/media/credits.json")
@@ -742,17 +781,28 @@ def build_historico_carousel(slate_date: str) -> list[Path]:
     if subtitle:
         draw1.text((MARGIN, 294), _fit_line(draw1, subtitle, _font(28, bold=False), content_w), font=_font(28, bold=False), fill=MUTED)
 
-    portrait = _load_portrait_safe(int(data.get("person_id") or 0))
+    portrait = _load_portrait_safe(
+        int(data.get("person_id") or 0),
+        team=str(data.get("team") or ""),
+        name=str(data.get("player") or data.get("name") or ""),
+    )
     hero_x = MARGIN
     if portrait is not None:
         box = (MARGIN, 368, MARGIN + 300, 748)
         _draw_shadow_card(draw1, box, radius=20, fill=CARD_BG)
-        ratio = max(292 / max(1, portrait.width), 372 / max(1, portrait.height))
-        nw = max(1, int(round(portrait.width * ratio)))
-        nh = max(1, int(round(portrait.height * ratio)))
-        resized = portrait.resize((nw, nh), RESAMPLE_LANCZOS)
-        crop = resized.crop((max(0, (nw - 292) // 2), 0, min(nw, (nw - 292) // 2 + 292), min(nh, 372)))
-        img1.paste(crop, (MARGIN + 4, 372), crop)
+        if _is_cutout_rgba(portrait):
+            ratio = min(280 / max(1, portrait.width), 356 / max(1, portrait.height))
+            nw = max(1, int(round(portrait.width * ratio)))
+            nh = max(1, int(round(portrait.height * ratio)))
+            resized = portrait.resize((nw, nh), RESAMPLE_LANCZOS)
+            img1.paste(resized, (MARGIN + 4 + (292 - nw) // 2, 744 - nh), resized)
+        else:
+            ratio = max(292 / max(1, portrait.width), 372 / max(1, portrait.height))
+            nw = max(1, int(round(portrait.width * ratio)))
+            nh = max(1, int(round(portrait.height * ratio)))
+            resized = portrait.resize((nw, nh), RESAMPLE_LANCZOS)
+            crop = resized.crop((max(0, (nw - 292) // 2), 0, min(nw, (nw - 292) // 2 + 292), min(nh, 372)))
+            img1.paste(crop, (MARGIN + 4, 372), crop)
         hero_x = MARGIN + 340
 
     hero = str(data.get("hero") or "—")
@@ -825,8 +875,15 @@ def _fmt_signed_es(val: Any) -> str:
     return "0"
 
 
-def _paste_portrait_box(img: Image.Image, draw: ImageDraw.ImageDraw, person_id: int, box: tuple[int, int, int, int]) -> bool:
-    portrait = _load_portrait_safe(person_id)
+def _paste_portrait_box(
+    img: Image.Image,
+    draw: ImageDraw.ImageDraw,
+    person_id: int,
+    box: tuple[int, int, int, int],
+    team: str = "",
+    name: str = "",
+) -> bool:
+    portrait = _load_portrait_safe(person_id, team=team, name=name)
     if portrait is None:
         return False
     x0, y0, x1, y1 = box
@@ -834,19 +891,25 @@ def _paste_portrait_box(img: Image.Image, draw: ImageDraw.ImageDraw, person_id: 
     pw, ph = portrait.size
     if pw <= 0 or ph <= 0:
         return False
-    scale = max(tw / pw, th / ph)
-    nw, nh = max(tw, int(pw * scale)), max(th, int(ph * scale))
-    resized = portrait.resize((nw, nh), RESAMPLE_LANCZOS)
-    ox = (nw - tw) // 2
-    oy = min(max(0, int((nh - th) * 0.15)), max(0, nh - th))
-    crop = resized.crop((ox, oy, ox + tw, oy + th)).convert("RGB")
+    if _is_cutout_rgba(portrait):
+        card = Image.new("RGBA", (tw, th), (239, 233, 220, 255))
+        scale = min((tw * 0.94) / pw, (th * 0.94) / ph)
+        nw, nh = max(1, int(pw * scale)), max(1, int(ph * scale))
+        resized = portrait.resize((nw, nh), RESAMPLE_LANCZOS)
+        card.paste(resized, ((tw - nw) // 2, th - nh), resized)
+        crop = card.convert("RGB")
+    else:
+        scale = max(tw / pw, th / ph)
+        nw, nh = max(tw, int(pw * scale)), max(th, int(ph * scale))
+        resized = portrait.resize((nw, nh), RESAMPLE_LANCZOS)
+        ox = (nw - tw) // 2
+        oy = min(max(0, int((nh - th) * 0.15)), max(0, nh - th))
+        crop = resized.crop((ox, oy, ox + tw, oy + th)).convert("RGB")
     mask = Image.new("L", (tw, th), 0)
-    md = ImageDraw.Draw(mask)
-    md.rounded_rectangle((0, 0, tw, th), radius=24, fill=255)
+    ImageDraw.Draw(mask).rounded_rectangle((0, 0, tw, th), radius=20, fill=255)
     img.paste(crop, (x0, y0), mask)
-    draw.rounded_rectangle((x0, y0, x1, y1), radius=24, outline=LINE, width=2)
+    draw.rounded_rectangle((x0, y0, x1, y1), radius=20, outline=LINE, width=2)
     return True
-
 
 def build_balance_carousel(week_end: str) -> list[Path]:
     slot_dir = CONTENT_DIR / "nba" / "_weekly" / week_end
@@ -927,7 +990,14 @@ def build_balance_carousel(week_end: str) -> list[Path]:
     _draw_pill(draw, MARGIN + 48, 226, "MEJOR ACTUACIÓN", bg=HIGHLIGHT_BG, fg=ACCENT, size=22)
     h_name = str(hero.get("name") or "—")
     h_meta = f"{hero.get('team', '')} vs {hero.get('opp', '')}  ·  {hero.get('slate_date', '')}"
-    has_pic = _paste_portrait_box(img, draw, int(hero.get("person_id") or 0), (W - MARGIN - 318, 232, W - MARGIN - 48, 560))
+    has_pic = _paste_portrait_box(
+        img,
+        draw,
+        int(hero.get("person_id") or 0),
+        (W - MARGIN - 318, 232, W - MARGIN - 48, 560),
+        team=str(hero.get("team") or ""),
+        name=str(hero.get("name") or ""),
+    )
 
     text_max = inner_w - (370 if has_pic else 96)
     name_lines = _wrap_lines(draw, h_name, _font(54, bold=True, serif=True), text_max, 2)
@@ -1467,17 +1537,38 @@ OFICIAL_COLORS = {
 }
 
 
-def _load_rgba_fit(img_path: str, max_w: int, max_h: int) -> Image.Image | None:
-    if not img_path:
-        return None
-    fp = Path(img_path)
-    if not fp.is_file():
+def _load_rgba_fit(
+    img_path: str,
+    max_w: int,
+    max_h: int,
+    name: str = "",
+    team: str = "",
+    espn_id: Any = "",
+    nba_id: Any = "",
+) -> Image.Image | None:
+    fp: Path | None = None
+    if name or espn_id or nba_id:
+        try:
+            from sports.nba.player_library import resolve_player_photo
+            hit = resolve_player_photo(
+                name=name, team=team, espn_id=espn_id, nba_person_id=nba_id, allow_network=False
+            )
+            lp = Path(hit["path"]) if hit.get("path") else None
+            if lp and lp.is_file():
+                fp = lp
+        except Exception:
+            pass
+    if fp is None and img_path:
+        cand = Path(img_path)
+        if cand.is_file():
+            fp = cand
+    if fp is None:
         return None
     try:
         with Image.open(fp) as im:
             rgba = im.convert("RGBA")
         # Recorte automático del espacio transparente sobrante
-        bbox = rgba.getbbox()
+        bbox = rgba.getchannel("A").getbbox()
         if bbox:
             rgba = rgba.crop(bbox)
         pw, ph = rgba.size
@@ -1544,7 +1635,15 @@ def build_oficial_carousel(bundle_id: str) -> list[Path]:
     _draw_pill(draw, c0 + 48, r0 + 42, badge_txt, bg=tint, fg=col, size=24, pad_x=22, pad_y=9)
 
     is_trade = ev.get("kind") == "trade" and bool(ev.get("other_team"))
-    headshot_img = _load_rgba_fit(str(hero.get("headshot_file") or ""), max_w=720, max_h=485)
+    headshot_img = _load_rgba_fit(
+        str(hero.get("headshot_file") or ""),
+        max_w=720,
+        max_h=485,
+        name=str(hero.get("name") or ""),
+        team=str(hero.get("team_dest") or ""),
+        espn_id=hero.get("espn_id") or "",
+        nba_id=hero.get("nba_person_id") or hero.get("person_id") or "",
+    )
 
     # Encabezado de equipos
     y = r0 + 114

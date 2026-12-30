@@ -294,13 +294,24 @@ def run_parte_medico(target_date: str = "", bootstrap: bool = False, no_state: b
     cands = [p for p in active if p["status_prio"] <= 4] or active
     if cands:
         top = max(cands, key=lambda x: float(x.get("impact_score") or 0.0))
+        from sports.nba.player_library import resolve_player_photo
         s = requests.Session(); s.headers.update(HEADERS)
-        hp = _download_espn_headshot(top["espn_id"], s) if top.get("espn_id") else None
+        photo = resolve_player_photo(
+            name=top["name"],
+            team=top["team"],
+            espn_id=top.get("espn_id", ""),
+            session=s,
+        )
+        hp = photo.get("path")
         hero = {
             "name": top["name"], "team": top["team"], "espn_id": top.get("espn_id", ""),
             "status_es": top["status_es"], "reason_es": top["reason_es"],
             "delta_es": top["delta_es"], "impact_score": top.get("impact_score", 0.0),
-            "stats": top.get("stats") or {}, "headshot_file": str(hp) if hp else "",
+            "stats": top.get("stats") or {},
+            "headshot_file": str(hp) if hp else "",
+            "headshot_rel": photo.get("rel_path", ""),
+            "photo_status": photo.get("status", ""),
+            "photo_team_changed": bool(photo.get("team_changed")),
         }
 
     for g in games:

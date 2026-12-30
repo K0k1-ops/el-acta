@@ -1,4 +1,5 @@
 from __future__ import annotations
+from pathlib import Path
 
 import html
 import json
@@ -46,7 +47,20 @@ def ensure_nba_headshots(players: list[dict]) -> dict[str, int]:
         if not pid or pid in seen:
             continue
         seen.add(pid)
+        from sports.nba.player_library import resolve_player_photo
+        team_tri = str(p.get("team") or "")
+        lib_hit = resolve_player_photo(name=name, team=team_tri, nba_person_id=pid, session=session)
         out_path = NBA_HEADSHOTS_DIR / f"{pid}.png"
+        lib_path = Path(lib_hit["path"]) if lib_hit.get("path") else None
+        if lib_path and lib_path.is_file():
+            raw = lib_path.read_bytes()
+            if out_path.is_file() and out_path.read_bytes() == raw:
+                stats["cached"] += 1
+            else:
+                out_path.write_bytes(raw)
+                stats["downloaded"] += 1
+                print(f"  [RETRATO FIJO OK] {name} ({pid}/{team_tri}) -> {lib_hit['status']}")
+            continue
         if out_path.exists() and out_path.stat().st_size > 2000:
             stats["cached"] += 1
             continue

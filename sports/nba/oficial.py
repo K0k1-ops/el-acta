@@ -645,8 +645,15 @@ def resolve_hero_player(event: dict[str, Any], fetch_media: bool = True) -> dict
     for idx, c in enumerate(candidates[:8]):
         ath = _lookup_espn_nba_athlete(c["name"], session)
         if ath:
+            from sports.nba.player_library import resolve_player_photo
             score, stats = _fetch_athlete_stats_score(ath["espn_id"], session)
-            hs_path = _download_espn_headshot(ath["espn_id"], session)
+            photo = resolve_player_photo(
+                name=ath["display_name"],
+                team=c.get("team_dest", ""),
+                espn_id=ath["espn_id"],
+                session=session,
+            )
+            hs_path = photo.get("path") or _download_espn_headshot(ath["espn_id"], session)
             has_hs = 1 if hs_path else 0
             # Prioriza entradas en traspasos/altas frente a cortes en caso de empate exacto
             role_bonus = 0.1 if c["role"] in ("in", "sign", "extend", "claim") else 0.0

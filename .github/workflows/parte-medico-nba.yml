@@ -131,6 +131,21 @@ jobs:
           TELEGRAM_TIKTOK_CHAT_ID: ${{ secrets.TELEGRAM_TIKTOK_CHAT_ID }}
         run: python -m core.publisher.tiktok_telegram --slot parte --date "${{ steps.gate.outputs.date }}"
 
+      - name: Generar y enviar Historias IG 9:16 a Telegram privado
+        id: stories_parte
+        if: steps.fetch.outputs.triggered == 'true' && steps.gate.outputs.mode == 'live'
+        continue-on-error: true
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_TIKTOK_CHAT_ID: ${{ secrets.TELEGRAM_TIKTOK_CHAT_ID }}
+        run: |
+          if [ -z "$TELEGRAM_BOT_TOKEN" ] || [ -z "$TELEGRAM_TIKTOK_CHAT_ID" ]; then
+            echo "SKIP: faltan TELEGRAM_BOT_TOKEN o TELEGRAM_TIKTOK_CHAT_ID."
+            exit 0
+          fi
+          python -m core.renderer.stories_9x16 --slot parte --date "${{ steps.gate.outputs.date }}"
+          python -m core.publisher.stories_telegram --slot parte --date "${{ steps.gate.outputs.date }}"
+
       - name: Publicar carrusel en Instagram
         id: ig
         if: steps.fetch.outputs.triggered == 'true' && steps.gate.outputs.mode == 'live'
@@ -157,6 +172,7 @@ jobs:
           git config user.name "el-acta-bot"
           git config user.email "bot@el-acta.local"
           git add state/parte_medico_seen.json state/published.json content/nba/_parte/ 2>/dev/null || true
+          test -d sports/nba/media/locked && git add sports/nba/media/locked || true
           if ! git diff --cached --quiet; then
             git commit -m "nba: parte médico ${{ steps.gate.outputs.date }} (${{ steps.gate.outputs.mode }})"
             git pull --rebase --autostash origin main
