@@ -19,7 +19,7 @@ CONTENT_DIR = ROOT_DIR / "content"
 STATE_PATH = ROOT_DIR / "state" / "published.json"
 MADRID_TZ = ZoneInfo("Europe/Madrid")
 
-VALID_SLOTS = ("daily", "lupa", "previa", "historico")
+VALID_SLOTS = ("daily", "lupa", "previa", "historico", "balance")
 VALID_MODES = ("carousel", "reels")
 MAX_CAPTION_LEN = 2200
 MAX_CAROUSEL_ITEMS = 10
@@ -61,6 +61,8 @@ def _default_video_relpath(slot: str, target_date: str) -> str:
         return f"/nba/{target_date}/lupa/lupa_9x16.mp4"
     if slot == "historico":
         return f"/nba/{target_date}/historico/historico_9x16.mp4"
+    if slot == "balance":
+        return f"/nba/balance/{target_date}/balance_9x16.mp4"
     return f"/nba/previa/{target_date}/previa_9x16.mp4"
 
 
@@ -79,6 +81,11 @@ def _default_carousel_dir_and_rel(slot: str, target_date: str) -> tuple[Path, st
         return (
             CONTENT_DIR / "nba" / target_date / "historico" / "carousel",
             f"/nba/{target_date}/historico/carousel",
+        )
+    if slot == "balance":
+        return (
+            CONTENT_DIR / "nba" / "_weekly" / target_date / "carousel",
+            f"/nba/balance/{target_date}/carousel",
         )
     return (
         CONTENT_DIR / "nba" / "_previews" / target_date / "carousel",
@@ -207,6 +214,34 @@ def build_caption_from_historico(historico_path: Path, target_date: str) -> str:
 
     base = _site_base()
     web_url = f"Registro completo: {base}/nba/{target_date}/historico/index.html" if base else None
+    return _finalize_caption("\n".join(lines), web_url)
+
+
+
+def build_caption_from_balance(balance_path: Path, target_date: str) -> str:
+    data = json.loads(balance_path.read_text(encoding="utf-8"))
+    rng = _clean_single_line(data.get("display_range_es") or target_date)
+    wlabel = _clean_single_line(data.get("window_label") or "")
+    headline = _clean_single_line(data.get("headline") or "")
+    note = _clean_single_line(data.get("note") or "")
+
+    lines = ["EL ACTA · BALANCE SEMANAL NBA", f"{rng} ({wlabel})" if wlabel else rng]
+    if headline:
+        lines.extend(["", headline])
+    if note:
+        lines.append(note)
+
+    top_teams = data.get("top_teams") or []
+    if top_teams:
+        lines.append("")
+        lines.append("Equipos destacados:")
+        for t in top_teams[:3]:
+            diff = int(t.get("diff", 0))
+            ds = f"+{diff}" if diff > 0 else (f"−{abs(diff)}" if diff < 0 else "0")
+            lines.append(f"· {t.get('tricode', '')}: {t.get('record', '')} ({ds})")
+
+    base = _site_base()
+    web_url = f"Balance completo: {base}/nba/balance/{target_date}/index.html" if base else None
     return _finalize_caption("\n".join(lines), web_url)
 
 
@@ -590,6 +625,14 @@ def main() -> int:
             print(f"SKIP: Instagram (historico/{args.date}) sin umbral superado.")
             return 0
         caption = build_caption_from_historico(historico_json, args.date)
+    elif args.slot == "balance":
+        weekly_dir = CONTENT_DIR / "nba" / "_weekly" / args.date
+        local_video = weekly_dir / "balance_9x16.mp4"
+        balance_json = weekly_dir / "balance.json"
+        if not balance_json.exists():
+            print(f"ERROR: no existe {balance_json}", file=sys.stderr)
+            return 1
+        caption = build_caption_from_balance(balance_json, args.date)
     else:
         previa_json = previa_dir / "previa.json"
         if previa_json.exists():

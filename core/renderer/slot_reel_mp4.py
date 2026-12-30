@@ -887,9 +887,277 @@ def build_previa_reel_mp4(
         return _encode_frames_to_mp4(frames, out_mp4, slide_seconds, fade_seconds, transition, fps)
 
 
+
+
+def _bal_font(size: int, bold: bool = False, serif: bool = False):
+    from core.renderer.carousel_4x5 import _font as _cf
+    return _cf(size, bold=bold, serif=serif)
+
+
+def _bal_wrap(draw: ImageDraw.ImageDraw, text: str, font, max_w: int, max_lines: int) -> list[str]:
+    words = (text or "").split()
+    if not words:
+        return []
+    lines: list[str] = []
+    cur = words[0]
+    for w in words[1:]:
+        cand = f"{cur} {w}"
+        if draw.textlength(cand, font=font) <= max_w:
+            cur = cand
+        else:
+            lines.append(cur)
+            cur = w
+            if len(lines) >= max_lines - 1:
+                break
+    lines.append(_fit_text(draw, cur, font, max_w))
+    return lines[:max_lines]
+
+
+def _bal_signed(val) -> str:
+    try:
+        n = float(val)
+    except Exception:
+        return "0"
+    if n > 0:
+        return f"+{int(n)}" if n.is_integer() else f"+{n:.1f}".replace(".", ",")
+    if n < 0:
+        return f"−{int(abs(n))}" if n.is_integer() else f"−{abs(n):.1f}".replace(".", ",")
+    return "0"
+
+
+def _bal_paste_portrait(canvas: Image.Image, draw: ImageDraw.ImageDraw, person_id: int, box: tuple[int, int, int, int]) -> bool:
+    from core.renderer.carousel_4x5 import _load_portrait_safe
+    portrait = _load_portrait_safe(person_id)
+    if portrait is None:
+        return False
+    x0, y0, x1, y1 = box
+    tw, th = x1 - x0, y1 - y0
+    pw, ph = portrait.size
+    if pw <= 0 or ph <= 0:
+        return False
+    scale = max(tw / pw, th / ph)
+    nw, nh = max(tw, int(pw * scale)), max(th, int(ph * scale))
+    resample = getattr(Image, "Resampling", Image).LANCZOS
+    resized = portrait.resize((nw, nh), resample)
+    ox = (nw - tw) // 2
+    oy = min(max(0, int((nh - th) * 0.15)), max(0, nh - th))
+    crop = resized.crop((ox, oy, ox + tw, oy + th)).convert("RGB")
+    mask = Image.new("L", (tw, th), 0)
+    ImageDraw.Draw(mask).rounded_rectangle((0, 0, tw, th), radius=26, fill=255)
+    canvas.paste(crop, (x0, y0), mask)
+    draw.rounded_rectangle((x0, y0, x1, y1), radius=26, outline=LINE, width=2)
+    return True
+
+
+def build_balance_reel_mp4(
+    week_end: str,
+    slide_seconds: float = 3.8,
+    fade_seconds: float = 0.4,
+    transition: str = "smoothleft",
+    fps: int = 30,
+    keep_frames: bool = False,
+) -> Path:
+    if not shutil.which("ffmpeg"):
+        raise RuntimeError("No se encontró 'ffmpeg' en PATH.")
+    if fade_seconds <= 0 or fade_seconds >= slide_seconds / 2:
+        raise ValueError("fade_seconds debe ser > 0 y menor que la mitad de slide_seconds.")
+
+    slot_dir = CONTENT_DIR / "nba" / "_weekly" / week_end
+    json_path = slot_dir / "balance.json"
+    if not json_path.is_file():
+        raise FileNotFoundError(f"No existe {json_path}")
+
+    data = json.loads(json_path.read_text(encoding="utf-8"))
+    fonts = _load_fonts()
+    date_label = str(data.get("display_range_es") or _format_date_es(week_end))
+    out_mp4 = slot_dir / "balance_9x16.mp4"
+    total = 5
+
+    with tempfile.TemporaryDirectory(prefix="el_acta_balance_") as td:
+        tmp = Path(td)
+        frames: list[Path] = []
+
+        # Frame 1: Portada
+        canvas, draw, mx, iw = _new_chrome(
+            "EL ACTA · BALANCE SEMANAL", date_label, "Balance semanal",
+            f"{data.get('window_label', '')} · {data.get('games_count', 0)} partidos analizados",
+            1, total, fonts,
+        )
+        _draw_shadow_card(draw, mx, 250, mx + iw, 1480)
+        draw.rectangle((mx, 250, mx + iw, 262), fill=ACCENT)
+        _draw_pill(draw, CANVAS_W / 2, 310, str(data.get("window_label") or "").upper(), fonts["pill"], fill=HIGHLIGHT_BG, outline=ACCENT, text_fill=ACCENT)
+        _draw_centered_text(draw, CANVAS_W / 2, 410, str(data.get("games_count", 0)), _bal_font(170, bold=True, serif=True), ACCENT)
+        _draw_centered_text(draw, CANVAS_W / 2, 598, "PARTIDOS DISPUTADOS", fonts["stat_lbl"], MUTED)
+
+        avg_str = f"{float(data.get('avg_total_pts', 0.0)):.1f}".replace(".", ",")
+        gap = 24
+        bw = (iw - 84 - gap) // 2
+        for i, (lbl, val) in enumerate((("MEDIA PTS TOTALES", avg_str), ("FINALES ≤ 5 PTS", str(data.get("close_games", 0))))):
+            bx0 = mx + 42 + i * (bw + gap)
+            draw.rounded_rectangle((bx0, 690, bx0 + bw, 895), radius=20, fill=SOFT_BG, outline=LINE, width=2)
+            _draw_centered_text(draw, bx0 + bw / 2, 728, val, _bal_font(76, bold=True, serif=True), INK)
+            _draw_centered_text(draw, bx0 + bw / 2, 834, lbl, fonts["small_bold"], MUTED)
+
+        cg = data.get("closest_game") or {}
+        bg = data.get("biggest_margin_game") or {}
+        yy = 945
+        if cg:
+            draw.rounded_rectangle((mx + 42, yy, mx + iw - 42, yy + 128), radius=18, fill=HIGHLIGHT_BG, outline=LINE, width=2)
+            _draw_centered_text(draw, CANVAS_W / 2, yy + 22, "PARTIDO MÁS AJUSTADO", fonts["small_bold"], ACCENT)
+            _draw_centered_text(draw, CANVAS_W / 2, yy + 60, f"{cg['away']} {cg['away_score']}–{cg['home_score']} {cg['home']} (margen {cg['margin']})", _bal_font(38, bold=True), INK)
+            yy += 154
+        if bg:
+            draw.rounded_rectangle((mx + 42, yy, mx + iw - 42, yy + 128), radius=18, fill=SOFT_BG, outline=LINE, width=2)
+            _draw_centered_text(draw, CANVAS_W / 2, yy + 22, "MAYOR DIFERENCIA", fonts["small_bold"], MUTED)
+            _draw_centered_text(draw, CANVAS_W / 2, yy + 60, f"{bg['away']} {bg['away_score']}–{bg['home_score']} {bg['home']} (+{bg['margin']} pts)", _bal_font(38, bold=True), INK)
+            yy += 166
+        note_lines = _bal_wrap(draw, str(data.get("note") or ""), fonts["body"], iw - 84, 4)
+        for ln in note_lines:
+            _draw_centered_text(draw, CANVAS_W / 2, yy, ln, _bal_font(28), MUTED)
+            yy += 42
+        f1 = tmp / "frame_01.png"
+        canvas.save(f1)
+        frames.append(f1)
+
+        # Frame 2: Pico de la semana
+        hero = data.get("hero_performance") or {}
+        canvas, draw, mx, iw = _new_chrome(
+            "EL ACTA · PICO SEMANAL", date_label, "Pico individual",
+            f"{hero.get('name', '')} · {hero.get('team', '')} vs {hero.get('opp', '')}",
+            2, total, fonts,
+        )
+        _draw_shadow_card(draw, mx, 250, mx + iw, 1480)
+        draw.rectangle((mx, 250, mx + iw, 262), fill=ACCENT)
+        _draw_pill(draw, CANVAS_W / 2, 304, "MEJOR LÍNEA DE LA SEMANA", fonts["pill"], fill=HIGHLIGHT_BG, outline=ACCENT, text_fill=ACCENT)
+
+        has_pic = _bal_paste_portrait(canvas, draw, int(hero.get("person_id") or 0), (int(CANVAS_W / 2 - 165), 386, int(CANVAS_W / 2 + 165), 760))
+        ny = 795 if has_pic else 470
+        _draw_centered_text(draw, CANVAS_W / 2, ny, _fit_text(draw, str(hero.get("name") or "—"), _bal_font(60, bold=True, serif=True), iw - 80), _bal_font(60, bold=True, serif=True), INK)
+        _draw_centered_text(draw, CANVAS_W / 2, ny + 78, f"{hero.get('team', '')} vs {hero.get('opp', '')}  ·  {hero.get('slate_date', '')}", fonts["hero_sub"], MUTED)
+
+        stat_y = ny + 168
+        sw = (iw - 84 - 36) // 3
+        for i, (lbl, val, col) in enumerate((("PTS", str(hero.get("pts", 0)), ACCENT), ("REB", str(hero.get("reb", 0)), INK), ("AST", str(hero.get("ast", 0)), INK))):
+            sx0 = mx + 42 + i * (sw + 18)
+            draw.rounded_rectangle((sx0, stat_y, sx0 + sw, stat_y + 210), radius=20, fill=SOFT_BG, outline=LINE, width=2)
+            _draw_centered_text(draw, sx0 + sw / 2, stat_y + 34, val, _bal_font(92, bold=True, serif=True), col)
+            _draw_centered_text(draw, sx0 + sw / 2, stat_y + 150, lbl, fonts["stat_lbl"], MUTED)
+
+        chip = f"TC {hero.get('fg') or '—'}   ·   3PT {hero.get('tp') or '—'}   ·   ±{_bal_signed(hero.get('plus_minus', 0))}"
+        _draw_pill(draw, CANVAS_W / 2, stat_y + 248, chip, fonts["pill"], fill=HIGHLIGHT_BG, outline=LINE, text_fill=INK, height=58)
+        hy = stat_y + 338
+        for ln in _bal_wrap(draw, str(data.get("headline") or ""), _bal_font(31, bold=True, serif=True), iw - 92, 3):
+            _draw_centered_text(draw, CANVAS_W / 2, hy, ln, _bal_font(31, bold=True, serif=True), INK)
+            hy += 44
+        f2 = tmp / "frame_02.png"
+        canvas.save(f2)
+        frames.append(f2)
+
+        # Frame 3: Top 5 actuaciones
+        canvas, draw, mx, iw = _new_chrome(
+            "EL ACTA · TOP 5 ACTUACIONES", date_label, "Top 5 actuaciones",
+            "Puntos / Rebotes / Asistencias en la ventana",
+            3, total, fonts,
+        )
+        ry = 266
+        for rank, rec in enumerate(data.get("top_single_games") or [], 1):
+            _draw_shadow_card(draw, mx, ry, mx + iw, ry + 214)
+            if rank == 1:
+                draw.rectangle((mx, ry, mx + 12, ry + 214), fill=ACCENT)
+            draw.text((mx + 38, ry + 72), f"#{rank}", font=_bal_font(48, bold=True, serif=True), fill=ACCENT if rank == 1 else MUTED)
+            draw.text((mx + 132, ry + 42), _fit_text(draw, str(rec.get("name") or ""), _bal_font(38, bold=True), 490), font=_bal_font(38, bold=True), fill=INK)
+            draw.text((mx + 132, ry + 104), f"{rec.get('team', '')} vs {rec.get('opp', '')}  ·  {rec.get('slate_date', '')}", font=fonts["row_meta"], fill=MUTED)
+            draw.text((mx + 132, ry + 144), f"TC {rec.get('fg') or '—'}  ·  ±{_bal_signed(rec.get('plus_minus', 0))}  ·  {'Victoria' if rec.get('won') else 'Derrota'}", font=fonts["small_bold"], fill=ACCENT if rec.get("won") else MUTED)
+            stat_r = f"{rec.get('pts', 0)}/{rec.get('reb', 0)}/{rec.get('ast', 0)}"
+            sr_w = draw.textlength(stat_r, font=_bal_font(46, bold=True, serif=True))
+            draw.text((mx + iw - 36 - sr_w, ry + 70), stat_r, font=_bal_font(46, bold=True, serif=True), fill=INK)
+            ry += 242
+        f3 = tmp / "frame_03.png"
+        canvas.save(f3)
+        frames.append(f3)
+
+        # Frame 4: Equipos + constancia
+        canvas, draw, mx, iw = _new_chrome(
+            "EL ACTA · EQUIPOS Y PULSO", date_label, "Equipos de la semana",
+            "Balance en la ventana y presencias en el Top 15 diario",
+            4, total, fonts,
+        )
+        draw.text((mx, 250), "MEJORES EQUIPOS (VENTANA)", font=fonts["kicker"], fill=ACCENT)
+        _draw_shadow_card(draw, mx, 294, mx + iw, 826)
+        ty = 324
+        for i, t in enumerate(data.get("top_teams") or [], 1):
+            if i > 1:
+                draw.line((mx + 34, ty - 12, mx + iw - 34, ty - 12), fill=LINE, width=2)
+            draw.text((mx + 38, ty + 14), f"{i}.  {t['tricode']} · {t['name']}", font=_bal_font(34, bold=True), fill=INK)
+            rs = f"{t['record']}  ({_bal_signed(t['diff'])})"
+            rw = draw.textlength(rs, font=_bal_font(34, bold=True))
+            draw.text((mx + iw - 38 - rw, ty + 14), rs, font=_bal_font(34, bold=True), fill=ACCENT if t["diff"] > 0 else INK)
+            ty += 98
+
+        draw.text((mx, 876), "MÁS PRESENCIAS EN EL TOP 15 DIARIO", font=fonts["kicker"], fill=INK)
+        _draw_shadow_card(draw, mx, 920, mx + iw, 1460)
+        fy = 950
+        for i, a in enumerate(data.get("top_frequent") or [], 1):
+            if i > 1:
+                draw.line((mx + 34, fy - 12, mx + iw - 34, fy - 12), fill=LINE, width=2)
+            draw.text((mx + 38, fy + 16), _fit_text(draw, f"{a['name']} ({a['team']})", _bal_font(32, bold=True), 590), font=_bal_font(32, bold=True), fill=INK)
+            badge = f"{a['top15_count']}×" + (f" · {a['mvp_count']} MVP" if a.get("mvp_count") else "")
+            bw2 = draw.textlength(badge, font=_bal_font(30, bold=True))
+            draw.text((mx + iw - 38 - bw2, fy + 16), badge, font=_bal_font(30, bold=True), fill=ACCENT if a.get("mvp_count") else MUTED)
+            fy += 98
+        f4 = tmp / "frame_04.png"
+        canvas.save(f4)
+        frames.append(f4)
+
+        # Frame 5: Clasificación Este / Oeste + movimientos
+        canvas, draw, mx, iw = _new_chrome(
+            "EL ACTA · CLASIFICACIÓN", date_label, "Clasificación NBA",
+            f"Cierre al {data.get('standings_snapshot_date', week_end)} · Balance completo en la web",
+            5, total, fonts,
+        )
+        for idx_c, (title_c, rows, y0) in enumerate((
+            ("CONFERENCIA ESTE · TOP 5", data.get("east_top5") or [], 266),
+            ("CONFERENCIA OESTE · TOP 5", data.get("west_top5") or [], 752),
+        )):
+            _draw_shadow_card(draw, mx, y0, mx + iw, y0 + 448)
+            draw.rectangle((mx, y0, mx + iw, y0 + 10), fill=ACCENT if idx_c == 0 else INK)
+            draw.text((mx + 34, y0 + 28), title_c, font=fonts["kicker"], fill=ACCENT if idx_c == 0 else INK)
+            ry2 = y0 + 82
+            for r in rows:
+                draw.line((mx + 32, ry2 - 8, mx + iw - 32, ry2 - 8), fill=LINE, width=1)
+                draw.text((mx + 36, ry2 + 8), f"{r['rank']}.  {r['tricode']}  ·  {r['name']}", font=_bal_font(30, bold=True), fill=INK)
+                rs = f"{r['w']}-{r['l']}   {r['streak']}"
+                rw = draw.textlength(rs, font=_bal_font(28, bold=True))
+                draw.text((mx + iw - 36 - rw, ry2 + 10), rs, font=_bal_font(28, bold=True), fill=MUTED)
+                ry2 += 70
+
+        _draw_shadow_card(draw, mx, 1238, mx + iw, 1480)
+        draw.text((mx + 34, 1262), "MOVIMIENTOS DE PUESTO", font=fonts["kicker"], fill=ACCENT)
+        up = data.get("movers_up") or []
+        down = data.get("movers_down") or []
+        if up or down:
+            line_up = "Suben: " + (", ".join(f"{m['tricode']} {m['from_rank']}º→{m['to_rank']}º" for m in up[:3]) or "—")
+            line_dn = "Bajan: " + (", ".join(f"{m['tricode']} {m['from_rank']}º→{m['to_rank']}º" for m in down[:3]) or "—")
+            draw.text((mx + 34, 1318), _fit_text(draw, line_up, _bal_font(32, bold=True), iw - 68), font=_bal_font(32, bold=True), fill=INK)
+            draw.text((mx + 34, 1384), _fit_text(draw, line_dn, _bal_font(32, bold=True), iw - 68), font=_bal_font(32, bold=True), fill=MUTED)
+        else:
+            draw.text((mx + 34, 1338), "Sin comparativa (se necesitan ≥ 2 jornadas en la ventana).", font=_bal_font(28), fill=MUTED)
+        f5 = tmp / "frame_05.png"
+        canvas.save(f5)
+        frames.append(f5)
+
+        if keep_frames:
+            dbg_dir = slot_dir / "_reel_frames"
+            dbg_dir.mkdir(parents=True, exist_ok=True)
+            for fp in frames:
+                shutil.copy2(fp, dbg_dir / fp.name)
+
+        return _encode_frames_to_mp4(frames, out_mp4, slide_seconds, fade_seconds, transition, fps)
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description="Generar vídeo vertical 9:16 propio para La lupa o La previa.")
-    parser.add_argument("--slot", choices=["lupa", "previa"], required=True)
+    parser.add_argument("--slot", choices=["lupa", "previa", "balance"], required=True)
     parser.add_argument("--date", required=True, help="Fecha YYYY-MM-DD (jornada en lupa, fecha previa en previa)")
     parser.add_argument("--slide-seconds", type=float, default=3.6)
     parser.add_argument("--fade-seconds", type=float, default=0.4)
@@ -901,6 +1169,15 @@ def main() -> int:
     if args.slot == "lupa":
         build_lupa_reel_mp4(
             slate_date=args.date,
+            slide_seconds=args.slide_seconds,
+            fade_seconds=args.fade_seconds,
+            transition=args.transition,
+            fps=args.fps,
+            keep_frames=args.keep_frames,
+        )
+    elif args.slot == "balance":
+        build_balance_reel_mp4(
+            week_end=args.date,
             slide_seconds=args.slide_seconds,
             fade_seconds=args.fade_seconds,
             transition=args.transition,

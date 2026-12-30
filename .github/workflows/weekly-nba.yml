@@ -1,0 +1,345 @@
+name: El Acta — Balance semanal (carrusel 4:5 + vídeo 9:16)
+
+on:
+  schedule:
+    # Lunes 10:07 hora España: 08:07 UTC en verano (CEST), 09:07 UTC en invierno (CET)
+    - cron: "7 8 * * 1"
+    - cron: "7 9 * * 1"
+  workflow_dispatch:
+    inputs:
+      date:
+        description: "Domingo de cierre YYYY-MM-DD (vacío = último domingo cerrado)"
+        required: false
+        type: string
+      mode:
+        description: "probe = prueba en seco | live = web+IG+TG privado+YT | youtube-test = solo Short privado"
+        required: false
+        default: "probe"
+        type: choice
+        options:
+          - probe
+          - live
+          - youtube-test
+      force:
+        description: "Reenviar aunque ya figure en state/published.json"
+        required: false
+        default: false
+        type: boolean
+
+permissions:
+  contents: write
+
+concurrency:
+  group: el-acta-nba-weekly
+  cancel-in-progress: false
+
+env:
+  PYTHONPATH: .
+  PYTHONUNBUFFERED: "1"
+  PUBLIC_SITE_URL: "https://el-acta.eric-mudarra.workers.dev"
+  CLOUDFLARE_PROJECT_NAME: "el-acta"
+  DEPLOY_BACKEND: "cloudflare_workers"
+  SITE_NOINDEX: "1"
+
+jobs:
+  weekly:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Descargar repositorio
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - name: Comprobar hora España (DST) y fecha de cierre
+        id: gate
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          INPUT_MODE: ${{ inputs.mode }}
+          INPUT_FORCE: ${{ inputs.force }}
+          INPUT_DATE: ${{ inputs.date }}
+          VAR_YT_ENABLED: ${{ vars.YT_ENABLED }}
+          VAR_YT_PRIVACY: ${{ vars.YT_PRIVACY }}
+        run: |
+          if [ "$EVENT_NAME" = "schedule" ]; then
+            HOUR_ES=$(TZ=Europe/Madrid date +%H)
+            if [ "$HOUR_ES" != "10" ]; then
+              echo "Hora España=$HOUR_ES (esperando 10); se omite."
+              echo "should_run=false" >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
+            MODE="live"
+            FORCE="false"
+            TARGET_DATE=""
+            YT_ENABLED="${VAR_YT_ENABLED:-true}"
+          else
+            MODE="${INPUT_MODE:-probe}"
+            FORCE="${INPUT_FORCE:-false}"
+            TARGET_DATE="$INPUT_DATE"
+            if [ "$MODE" = "youtube-test" ]; then
+              YT_ENABLED="true"
+            else
+              YT_ENABLED="${VAR_YT_ENABLED:-true}"
+            fi
+          fi
+          YT_ENABLED=$(echo "$YT_ENABLED" | tr '[:upper:]' '[:lower:]')
+          YT_PRIVACY=$(echo "${VAR_YT_PRIVACY:-private}" | tr '[:upper:]' '[:lower:]')
+          case "$YT_PRIVACY" in
+            private|unlisted|public) ;;
+            *) YT_PRIVACY="private" ;;
+          esac
+          if [ -z "$TARGET_DATE" ]; then
+            TARGET_DATE=$(python3 -c 'from datetime import datetime, timedelta; from zoneinfo import ZoneInfo; d = datetime.now(ZoneInfo("Europe/Madrid")).date(); print((d - timedelta(days=d.weekday() + 1)).isoformat())')
+          fi
+          if ! echo "$TARGET_DATE" | grep -Eq '^[0-9]{4}-[0-9]{2}-[0-9]{2}$'; then
+            echo "Fecha inválida: $TARGET_DATE"
+            exit 1
+          fi
+          LATEST_DATE=$(find content/nba -maxdepth 1 -type d -regextype posix-extended -regex '.*/[0-9]{4}-[0-9]{2}-[0-9]{2}' -exec test -f '{}/index.html' \; -exec test -f '{}/edition.json' \; -printf '%f\n' | sort -r | head -n 1)
+          echo "should_run=true" >> "$GITHUB_OUTPUT"
+          echo "mode=$MODE" >> "$GITHUB_OUTPUT"
+          echo "force=$FORCE" >> "$GITHUB_OUTPUT"
+          echo "target_date=$TARGET_DATE" >> "$GITHUB_OUTPUT"
+          echo "latest_date=$LATEST_DATE" >> "$GITHUB_OUTPUT"
+          echo "yt_enabled=$YT_ENABLED" >> "$GITHUB_OUTPUT"
+          echo "yt_privacy=$YT_PRIVACY" >> "$GITHUB_OUTPUT"
+          echo "Ejecutando Balance semanal (cierre=$TARGET_DATE, mode=$MODE, force=$FORCE, web_ref=$LATEST_DATE, yt_enabled=$YT_ENABLED, yt_privacy=$YT_PRIVACY)"
+
+      - name: Configurar Python
+        if: steps.gate.outputs.should_run == 'true'
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: "pip"
+
+      - name: Instalar fuentes, ffmpeg y dependencias Python
+        if: steps.gate.outputs.should_run == 'true'
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg fonts-liberation fonts-dejavu-core
+          pip install -q -r requirements.txt
+
+      - name: Configurar Node.js (para wrangler)
+        if: steps.gate.outputs.should_run == 'true' && steps.gate.outputs.mode == 'live'
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Generar Balance semanal (JSON + QA) y vídeo 9:16
+        if: steps.gate.outputs.should_run == 'true'
+        run: |
+          T="${{ steps.gate.outputs.target_date }}"
+          WDIR="content/nba/_weekly/$T"
+          if [ "${{ steps.gate.outputs.mode }}" = "youtube-test" ] && [ -f "$WDIR/balance.json" ] && [ -f "$WDIR/balance.txt" ]; then
+            echo "youtube-test: usando balance.json/balance.txt existentes de $T."
+          else
+            python -m sports.nba.balance_semanal --date "$T"
+          fi
+          if [ "${{ steps.gate.outputs.mode }}" = "youtube-test" ] && [ -f "$WDIR/balance_9x16.mp4" ]; then
+            echo "youtube-test: usando balance_9x16.mp4 existente de $T."
+          else
+            python -m core.renderer.slot_reel_mp4 --slot balance --date "$T"
+          fi
+
+      - name: Generar carrusel 4:5 (JPEG)
+        if: steps.gate.outputs.should_run == 'true' && steps.gate.outputs.mode != 'youtube-test'
+        run: |
+          python -m core.renderer.carousel_4x5 --slot balance --date "${{ steps.gate.outputs.target_date }}"
+
+      - name: Prueba en seco (mode=probe)
+        if: steps.gate.outputs.should_run == 'true' && steps.gate.outputs.mode == 'probe'
+        run: |
+          python -c "from core.publisher.site_builder import build_site; print(build_site())"
+          python -m core.publisher.instagram \
+            --slot balance \
+            --date "${{ steps.gate.outputs.target_date }}" \
+            --dry-run
+          python -m core.publisher.tiktok_telegram \
+            --slot balance \
+            --date "${{ steps.gate.outputs.target_date }}" \
+            --dry-run
+          python -m core.publisher.youtube \
+            --slot balance \
+            --date "${{ steps.gate.outputs.target_date }}" \
+            --privacy "${{ steps.gate.outputs.yt_privacy }}" \
+            --dry-run
+
+      - name: Desplegar web en Cloudflare primero (mode=live)
+        if: steps.gate.outputs.should_run == 'true' && steps.gate.outputs.mode == 'live'
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          test -n "$CLOUDFLARE_API_TOKEN" || (echo "Falta secret CLOUDFLARE_API_TOKEN" && exit 1)
+          test -n "$CLOUDFLARE_ACCOUNT_ID" || (echo "Falta secret CLOUDFLARE_ACCOUNT_ID" && exit 1)
+          test -n "${{ steps.gate.outputs.latest_date }}" || (echo "Sin edición base para desplegar dist/" && exit 1)
+          python -m core.publisher.publish \
+            --date "${{ steps.gate.outputs.latest_date }}" \
+            --build-site \
+            --deploy cloudflare_workers
+
+      - name: Confirmar HTTP 200 en web y carrusel antes de publicar en redes
+        if: steps.gate.outputs.should_run == 'true' && steps.gate.outputs.mode == 'live'
+        run: |
+          T="${{ steps.gate.outputs.target_date }}"
+          URL_HTML="${PUBLIC_SITE_URL}/nba/balance/${T}/index.html"
+          URL_SLIDE="${PUBLIC_SITE_URL}/nba/balance/${T}/carousel/slide_01.jpg"
+          for i in 1 2 3 4 5; do
+            CODE_HTML=$(curl -sL --max-time 15 -o /dev/null -w "%{http_code}" "$URL_HTML" || echo "000")
+            CODE_SLIDE=$(curl -sL --max-time 15 -o /dev/null -w "%{http_code}" "$URL_SLIDE" || echo "000")
+            echo "Intento $i -> HTML=$CODE_HTML SLIDE=$CODE_SLIDE"
+            if [ "$CODE_HTML" = "200" ] && [ "$CODE_SLIDE" = "200" ]; then
+              exit 0
+            fi
+            sleep 5
+          done
+          echo "La página o carrusel de Balance semanal no devolvió 200 a tiempo; se omiten redes."
+          exit 1
+
+      - name: Subir vídeo 9:16 del Balance semanal a YouTube Shorts
+        id: youtube_upload
+        if: steps.gate.outputs.should_run == 'true' && (steps.gate.outputs.mode == 'live' || steps.gate.outputs.mode == 'youtube-test') && steps.gate.outputs.yt_enabled == 'true'
+        continue-on-error: true
+        env:
+          YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+          YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+          YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
+        run: |
+          test -n "$YT_CLIENT_ID" || { echo "Falta secret YT_CLIENT_ID"; exit 1; }
+          test -n "$YT_CLIENT_SECRET" || { echo "Falta secret YT_CLIENT_SECRET"; exit 1; }
+          test -n "$YT_REFRESH_TOKEN" || { echo "Falta secret YT_REFRESH_TOKEN"; exit 1; }
+          EXTRA=""
+          if [ "${{ steps.gate.outputs.mode }}" = "youtube-test" ] && [ "${{ steps.gate.outputs.force }}" = "true" ]; then
+            EXTRA="--force"
+          fi
+          python -m core.publisher.youtube \
+            --slot balance \
+            --date "${{ steps.gate.outputs.target_date }}" \
+            --privacy "${{ steps.gate.outputs.yt_privacy }}" \
+            $EXTRA
+
+      - name: Aviso de fallo de YouTube por Telegram
+        if: steps.gate.outputs.should_run == 'true' && steps.youtube_upload.outcome == 'failure'
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: |
+          python -m core.publisher.notify_failure \
+            --workflow "weekly-nba/youtube" \
+            --date "${{ steps.gate.outputs.target_date }}" \
+            --mode "${{ steps.gate.outputs.mode }}" \
+            --reason "Fallo subiendo el Short del Balance semanal a YouTube (revisar refresh_token, cuota o secretos YT_*)."
+
+      - name: Enviar carrusel 4:5 de TikTok a Telegram privado
+        id: tiktok_telegram
+        if: steps.gate.outputs.should_run == 'true' && steps.gate.outputs.mode == 'live'
+        continue-on-error: true
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_TIKTOK_CHAT_ID: ${{ secrets.TELEGRAM_TIKTOK_CHAT_ID }}
+          TIKTOK_CLIENT_KEY: ${{ secrets.TIKTOK_CLIENT_KEY }}
+          TIKTOK_CLIENT_SECRET: ${{ secrets.TIKTOK_CLIENT_SECRET }}
+          TIKTOK_REFRESH_TOKEN: ${{ secrets.TIKTOK_REFRESH_TOKEN }}
+        run: |
+          if [ -z "$TELEGRAM_TIKTOK_CHAT_ID" ]; then
+            echo "SKIP: TELEGRAM_TIKTOK_CHAT_ID sin configurar."
+            exit 0
+          fi
+          if [ -n "$TIKTOK_CLIENT_KEY" ] && [ -n "$TIKTOK_CLIENT_SECRET" ] && [ -n "$TIKTOK_REFRESH_TOKEN" ]; then
+            echo "SKIP: TikTok API activo; no se duplica envío manual a Telegram."
+            exit 0
+          fi
+          python -m core.publisher.tiktok_telegram \
+            --slot balance \
+            --date "${{ steps.gate.outputs.target_date }}"
+
+      - name: Aviso de fallo enviando TikTok a Telegram privado
+        if: steps.gate.outputs.should_run == 'true' && steps.tiktok_telegram.outcome == 'failure'
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: |
+          python -m core.publisher.notify_failure \
+            --workflow "weekly-nba/tiktok-telegram" \
+            --date "${{ steps.gate.outputs.target_date }}" \
+            --mode "${{ steps.gate.outputs.mode }}" \
+            --reason "Fallo enviando el carrusel 4:5 del Balance semanal a Telegram privado (revisar TELEGRAM_TIKTOK_CHAT_ID)."
+
+      - name: Subir carrusel 4:5 a Instagram
+        id: instagram_upload
+        if: steps.gate.outputs.should_run == 'true' && steps.gate.outputs.mode == 'live'
+        continue-on-error: true
+        env:
+          IG_ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}
+          IG_USER_ID: ${{ secrets.IG_USER_ID }}
+          IG_GRAPH_BASE: ${{ vars.IG_GRAPH_BASE }}
+          IG_API_VERSION: ${{ vars.IG_API_VERSION }}
+        run: |
+          if [ -z "$IG_ACCESS_TOKEN" ] && [ -z "$IG_USER_ID" ]; then
+            echo "SKIP: Instagram aún sin configurar (faltan secrets IG_*)."
+            exit 0
+          fi
+          if [ -z "$IG_ACCESS_TOKEN" ]; then
+            echo "ERROR: Falta IG_ACCESS_TOKEN (IG_USER_ID ya está definido)."
+            exit 1
+          fi
+          if [ -z "$IG_GRAPH_BASE" ]; then
+            case "$IG_ACCESS_TOKEN" in
+              EAA*) export IG_GRAPH_BASE="https://graph.facebook.com" ;;
+              IG*)  export IG_GRAPH_BASE="https://graph.instagram.com" ;;
+              *)    export IG_GRAPH_BASE="https://graph.facebook.com" ;;
+            esac
+          fi
+          echo "Instagram API base: $IG_GRAPH_BASE${IG_API_VERSION:+/$IG_API_VERSION}"
+          python -m core.publisher.instagram \
+            --slot balance \
+            --date "${{ steps.gate.outputs.target_date }}"
+
+      - name: Aviso de fallo de Instagram por Telegram
+        if: steps.gate.outputs.should_run == 'true' && steps.instagram_upload.outcome == 'failure'
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: |
+          python -m core.publisher.notify_failure \
+            --workflow "weekly-nba/instagram" \
+            --date "${{ steps.gate.outputs.target_date }}" \
+            --mode "${{ steps.gate.outputs.mode }}" \
+            --reason "Fallo subiendo el carrusel 4:5 del Balance semanal a Instagram (revisar IG_ACCESS_TOKEN, IG_GRAPH_BASE o URLs públicas)."
+
+      - name: Guardar Balance semanal y estado en el repositorio
+        if: steps.gate.outputs.should_run == 'true' && (steps.gate.outputs.mode == 'live' || steps.gate.outputs.mode == 'youtube-test')
+        run: |
+          git config user.name "el-acta-bot"
+          git config user.email "el-acta-bot@users.noreply.github.com"
+          if [ "${{ steps.gate.outputs.mode }}" = "live" ]; then
+            git add -A "content/nba/_weekly/${{ steps.gate.outputs.target_date }}"
+            COMMIT_MSG="nba: balance semanal ${{ steps.gate.outputs.target_date }}"
+          else
+            COMMIT_MSG="nba: estado youtube balance ${{ steps.gate.outputs.target_date }}"
+          fi
+          test -f state/published.json && git add state/published.json || true
+          if git diff --cached --quiet; then
+            echo "Sin cambios nuevos que guardar."
+          else
+            git commit -m "$COMMIT_MSG"
+            echo "Pendientes sin commit:" && git status --short
+            git pull --rebase --autostash origin main
+            git push
+          fi
+
+      - name: Marcar fallo si youtube-test no completó la subida
+        if: steps.gate.outputs.should_run == 'true' && steps.gate.outputs.mode == 'youtube-test' && steps.youtube_upload.outcome == 'failure'
+        run: exit 1
+
+      - name: Aviso de fallo por Telegram
+        if: failure() && steps.gate.outputs.should_run == 'true' && !(steps.gate.outputs.mode == 'youtube-test' && steps.youtube_upload.outcome == 'failure')
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: |
+          python -m core.publisher.notify_failure \
+            --workflow "weekly-nba" \
+            --date "${{ steps.gate.outputs.target_date }}" \
+            --mode "${{ steps.gate.outputs.mode }}" \
+            --reason "Fallo en Balance semanal, vídeo 9:16, carrusel 4:5 o despliegue web."

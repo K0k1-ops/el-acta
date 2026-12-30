@@ -20,7 +20,7 @@ TOKEN_URL = "https://oauth2.googleapis.com/token"
 UPLOAD_URL = "https://www.googleapis.com/upload/youtube/v3/videos"
 MADRID_TZ = ZoneInfo("Europe/Madrid")
 
-VALID_SLOTS = ("daily", "lupa", "previa")
+VALID_SLOTS = ("daily", "lupa", "previa", "balance")
 VALID_PRIVACY = ("private", "unlisted", "public")
 MAX_TITLE_LEN = 100
 MAX_DESC_BYTES = 4900
@@ -275,6 +275,35 @@ def build_metadata_from_previa(
     return _make_metadata(title, description, tags, privacy)
 
 
+
+def build_metadata_from_balance(
+    balance_txt_path: Path, balance_json_path: Path, target_date: str, privacy: str
+) -> dict[str, Any]:
+    raw = balance_txt_path.read_text(encoding="utf-8").strip()
+    if not raw:
+        raise ValueError(f"El archivo de texto está vacío: {balance_txt_path}")
+
+    data: dict[str, Any] = {}
+    if balance_json_path.exists():
+        data = json.loads(balance_json_path.read_text(encoding="utf-8"))
+
+    rng = _clean_single_line(data.get("display_range_es") or _format_date_es(target_date))
+    games_count = int(data.get("games_count") or 0)
+    core_title = f"Balance NBA {rng} ({games_count} partidos)"
+    title = _build_title(core_title, (" | El Acta #Shorts", " #Shorts"))
+
+    base = _site_base()
+    web_url = f"Balance completo: {base}/nba/balance/{target_date}/index.html" if base else None
+    description = _finalize_description(raw, web_url)
+
+    tags = ["NBA", "Baloncesto", "El Acta", "Balance semanal", "Shorts"]
+    hero = data.get("hero_performance") if isinstance(data.get("hero_performance"), dict) else {}
+    hname = _clean_single_line(hero.get("name") or "")
+    if hname and len(hname) <= 30:
+        tags.append(hname)
+    return _make_metadata(title, description, tags, privacy)
+
+
 def load_state() -> dict[str, Any]:
     if not STATE_PATH.exists():
         return {}
@@ -458,6 +487,15 @@ def main() -> int:
             print(f"ERROR: no existe el texto {text_path}", file=sys.stderr)
             return 1
         meta_builder = lambda: build_metadata_from_lupa(text_path, lupa_json_path, args.date, args.privacy)
+    elif args.slot == "balance":
+        weekly_dir = CONTENT_DIR / "nba" / "_weekly" / args.date
+        video_path = args.video_path or (weekly_dir / "balance_9x16.mp4")
+        text_path = args.text_path or (weekly_dir / "balance.txt")
+        balance_json_path = weekly_dir / "balance.json"
+        if not text_path.exists():
+            print(f"ERROR: no existe el texto {text_path}", file=sys.stderr)
+            return 1
+        meta_builder = lambda: build_metadata_from_balance(text_path, balance_json_path, args.date, args.privacy)
     else:
         previa_json_path = previa_dir / "previa.json"
         if previa_json_path.exists():

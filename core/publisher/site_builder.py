@@ -349,6 +349,97 @@ def _copy_historico(src: Path, dst: Path, date_str: str, noindex: bool) -> dict 
     return {"date": date_str, "label": data.get("label", "ANOMALÍA"), "title": data.get("title", "")}
 
 
+
+def _list_nba_weekly(nba_root: Path | None = None) -> list[tuple[str, Path, dict]]:
+    base = (nba_root or (CONTENT_DIR / "nba")) / "_weekly"
+    if not base.is_dir():
+        return []
+    found: list[tuple[str, Path, dict]] = []
+    for entry in base.iterdir():
+        if entry.is_symlink() or not entry.is_dir():
+            continue
+        if not DATE_DIR_RE.fullmatch(entry.name):
+            continue
+        ok, _ = _qa_ok(entry / "qa_report.json")
+        j_path = entry / "balance.json"
+        t_path = entry / "balance.txt"
+        if ok and j_path.is_file() and t_path.is_file():
+            try:
+                data = json.loads(j_path.read_text(encoding="utf-8"))
+                found.append((entry.name, entry, data))
+            except Exception:
+                continue
+    found.sort(key=lambda x: x[0], reverse=True)
+    return found
+
+
+def _render_balance_page(
+    week_end: str, data: dict, slide_names: list[str], has_video: bool, noindex: bool
+) -> str:
+    robots_meta = '<meta name="robots" content="noindex, nofollow" />' if noindex else ""
+    rng = str(data.get("display_range_es") or week_end)
+    wlabel = str(data.get("window_label") or "")
+    slides_html = "".join(
+        f'<div class="figure"><img src="./carousel/{_esc(name)}" alt="Balance semanal {_esc(rng)} · lámina {i}" loading="eager" /></div>'
+        for i, name in enumerate(slide_names, 1)
+    )
+    video_html = (
+        '<div class="figure"><video controls playsinline preload="metadata" src="./balance_9x16.mp4" '
+        'style="width:100%;max-width:360px;border:1px solid #D8D0C2;background:#181615;"></video></div>'
+        if has_video else ""
+    )
+    team_rows = "".join(
+        f"<tr><td>{_esc(t.get('tricode', ''))} · {_esc(t.get('name', ''))}</td>"
+        f"<td class='mono'>{_esc(t.get('record', ''))}</td>"
+        f"<td class='mono'>{_esc(_pm_es(t.get('diff', 0)))}</td></tr>"
+        for t in (data.get("top_teams") or [])
+    )
+    perf_rows = "".join(
+        f"<tr><td>{_esc(p.get('name', ''))} ({_esc(p.get('team', ''))})</td>"
+        f"<td class='mono'>{_esc(p.get('pts', 0))}/{_esc(p.get('reb', 0))}/{_esc(p.get('ast', 0))}</td>"
+        f"<td class='mono'>{_esc(p.get('fg', '—'))}</td>"
+        f"<td class='mono'>{_esc(_pm_es(p.get('plus_minus', 0)))}</td></tr>"
+        for p in (data.get("top_single_games") or [])
+    )
+    return f"""<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  {robots_meta}
+  <title>Balance semanal · {_esc(rng)} · {_esc(BRAND_NAME)}</title>
+  <style>{_render_slot_css()}</style>
+</head>
+<body>
+  <main class="wrap">
+    <nav class="nav">
+      <a href="../../../index.html">← Portada y archivo</a> ·
+      <a href="../../ultima/index.html">Última edición</a>
+    </nav>
+    <article class="card">
+      <div class="kicker">BALANCE SEMANAL · {_esc(wlabel)} · {_esc(data.get("games_count", 0))} PARTIDOS</div>
+      <h1>{_esc(rng)}</h1>
+      <p class="sub">{_esc(data.get("headline", ""))}</p>
+      <div class="copy"><p>{_esc(data.get("note", ""))}</p></div>
+      {video_html}
+      {slides_html}
+      <h3>Mejores equipos de la ventana</h3>
+      <table>
+        <thead><tr><th>Equipo</th><th>Balance</th><th>Dif.</th></tr></thead>
+        <tbody>{team_rows}</tbody>
+      </table>
+      <h3>Top 5 actuaciones individuales</h3>
+      <table>
+        <thead><tr><th>Jugador</th><th>PTS/REB/AST</th><th>TC</th><th>±</th></tr></thead>
+        <tbody>{perf_rows}</tbody>
+      </table>
+    </article>
+    <footer>{_esc(BRAND_NAME)} · Datos verificados de box score oficial.</footer>
+  </main>
+</body>
+</html>"""
+
+
 def _list_nba_previews(nba_root: Path | None = None) -> list[tuple[str, Path, dict]]:
     base = (nba_root or (CONTENT_DIR / "nba")) / "_previews"
     if not base.exists():
@@ -821,6 +912,33 @@ def build_site(nba_root: Path | None = None, out_dir: Path | None = None, noinde
                 "featured": p_data.get("featured"),
             })
         shutil.copytree(previa_root / previews_found[0][0], previa_root / "ultima", dirs_exist_ok=True)
+
+    # Balance semanal bajo /nba/balance/{week_end}/ y /nba/balance/ultima/
+    weekly_found = _list_nba_weekly(nba_root)
+    if weekly_found:
+        balance_root = nba_dist / "balance"
+        balance_root.mkdir(parents=True, exist_ok=True)
+        for w_date, w_src, w_data in weekly_found:
+            dst_w = balance_root / w_date
+            dst_w.mkdir(parents=True, exist_ok=True)
+            for fname in ("balance.json", "balance.txt", "qa_report.json"):
+                fp = w_src / fname
+                if fp.is_file():
+                    shutil.copy2(fp, dst_w / fname)
+            wv_path = w_src / "balance_9x16.mp4"
+            has_video = wv_path.is_file()
+            if has_video:
+                shutil.copy2(wv_path, dst_w / wv_path.name)
+            wc_dir = w_src / "carousel"
+            slide_names: list[str] = []
+            if wc_dir.is_dir():
+                shutil.copytree(wc_dir, dst_w / "carousel", dirs_exist_ok=True)
+                slide_names = sorted(p.name for p in wc_dir.glob("slide_*.jpg"))
+            (dst_w / "index.html").write_text(
+                _render_balance_page(w_date, w_data, slide_names, has_video=has_video, noindex=noindex),
+                encoding="utf-8",
+            )
+        shutil.copytree(balance_root / weekly_found[0][0], balance_root / "ultima", dirs_exist_ok=True)
 
     latest_lupa = next((em["lupa"] for em in editions_meta if em.get("lupa")), None)
     latest_previa = previews_meta[0] if previews_meta else None

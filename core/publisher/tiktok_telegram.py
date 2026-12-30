@@ -14,6 +14,7 @@ SLOT_FILES = {
     "lupa": ("lupa_9x16.mp4", "La lupa"),
     "previa": ("previa_9x16.mp4", "La previa"),
     "historico": ("historico_9x16.mp4", "Histórico / Anomalía"),
+    "balance": ("balance_9x16.mp4", "Balance semanal"),
 }
 
 SEARCH_ROOTS = [
@@ -76,6 +77,8 @@ def find_carousel_files(slot: str, target_date: str) -> list[Path]:
         cdir = Path("content/nba") / target_date / "lupa" / "carousel"
     elif slot == "historico":
         cdir = Path("content/nba") / target_date / "historico" / "carousel"
+    elif slot == "balance":
+        cdir = Path("content/nba") / "_weekly" / target_date / "carousel"
     else:
         cdir = Path("content/nba") / "_previews" / target_date / "carousel"
 
@@ -115,6 +118,7 @@ def build_copy_text(slot: str, target_date: str, site_url: str) -> str:
     from core.publisher.instagram import (
         build_caption_from_daily,
         build_caption_from_lupa,
+        build_caption_from_balance,
         build_caption_from_historico,
         build_caption_from_previa,
     )
@@ -131,6 +135,10 @@ def build_copy_text(slot: str, target_date: str, site_url: str) -> str:
         hist_json = Path("content/nba") / target_date / "historico" / "historico.json"
         if hist_json.is_file():
             return build_caption_from_historico(hist_json, target_date).strip()
+    elif slot == "balance":
+        bal_json = Path("content/nba") / "_weekly" / target_date / "balance.json"
+        if bal_json.is_file():
+            return build_caption_from_balance(bal_json, target_date).strip()
     elif slot == "previa":
         previa_txt = _find_text_file(
             Path("content/nba") / "_previews" / target_date, "previa.txt"

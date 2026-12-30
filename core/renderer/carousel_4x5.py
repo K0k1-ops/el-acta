@@ -811,9 +811,281 @@ def build_historico_carousel(slate_date: str) -> list[Path]:
     return paths
 
 
+
+
+def _fmt_signed_es(val: Any) -> str:
+    try:
+        n = float(val)
+    except Exception:
+        return "0"
+    if n > 0:
+        return f"+{int(n)}" if n.is_integer() else f"+{n:.1f}".replace(".", ",")
+    if n < 0:
+        return f"−{int(abs(n))}" if n.is_integer() else f"−{abs(n):.1f}".replace(".", ",")
+    return "0"
+
+
+def _paste_portrait_box(img: Image.Image, draw: ImageDraw.ImageDraw, person_id: int, box: tuple[int, int, int, int]) -> bool:
+    portrait = _load_portrait_safe(person_id)
+    if portrait is None:
+        return False
+    x0, y0, x1, y1 = box
+    tw, th = x1 - x0, y1 - y0
+    pw, ph = portrait.size
+    if pw <= 0 or ph <= 0:
+        return False
+    scale = max(tw / pw, th / ph)
+    nw, nh = max(tw, int(pw * scale)), max(th, int(ph * scale))
+    resized = portrait.resize((nw, nh), RESAMPLE_LANCZOS)
+    ox = (nw - tw) // 2
+    oy = min(max(0, int((nh - th) * 0.15)), max(0, nh - th))
+    crop = resized.crop((ox, oy, ox + tw, oy + th)).convert("RGB")
+    mask = Image.new("L", (tw, th), 0)
+    md = ImageDraw.Draw(mask)
+    md.rounded_rectangle((0, 0, tw, th), radius=24, fill=255)
+    img.paste(crop, (x0, y0), mask)
+    draw.rounded_rectangle((x0, y0, x1, y1), radius=24, outline=LINE, width=2)
+    return True
+
+
+def build_balance_carousel(week_end: str) -> list[Path]:
+    slot_dir = CONTENT_DIR / "nba" / "_weekly" / week_end
+    json_path = slot_dir / "balance.json"
+    if not json_path.is_file():
+        raise FileNotFoundError(f"No existe {json_path} (ejecuta sports.nba.balance_semanal --date {week_end})")
+
+    data = json.loads(json_path.read_text(encoding="utf-8"))
+    date_label = str(data.get("display_range_es") or _format_date_es(week_end))
+    out_dir = slot_dir / "carousel"
+    out_dir.mkdir(parents=True, exist_ok=True)
+    _clean_carousel_dir(out_dir)
+
+    total = 5
+    paths: list[Path] = []
+    inner_w = W - 2 * MARGIN
+
+    # ---- Slide 1: Portada ----
+    img, draw = _new_chrome("EL ACTA · BALANCE SEMANAL", date_label, 1, total)
+    _draw_shadow_card(draw, (MARGIN, 180, W - MARGIN, 1210), radius=24, fill=CARD_BG)
+    draw.rounded_rectangle((MARGIN, 180, W - MARGIN, 192), radius=4, fill=ACCENT)
+
+    _draw_pill(draw, MARGIN + 48, 228, str(data.get("window_label") or "7/7 jornadas").upper(), bg=HIGHLIGHT_BG, fg=ACCENT, size=22)
+    draw.text((MARGIN + 48, 302), "Balance de", font=_font(76, bold=True, serif=True), fill=INK)
+    draw.text((MARGIN + 48, 386), "la semana", font=_font(76, bold=True, serif=True), fill=ACCENT)
+    draw.line((MARGIN + 48, 492, W - MARGIN - 48, 492), fill=LINE, width=2)
+
+    avg_str = f"{float(data.get('avg_total_pts', 0.0)):.1f}".replace(".", ",")
+    kpis = [
+        ("PARTIDOS", str(data.get("games_count", 0))),
+        ("MEDIA PTS", avg_str),
+        ("FINALES ≤5", str(data.get("close_games", 0))),
+    ]
+    gap = 20
+    kw = (inner_w - 96 - gap * 2) // 3
+    for i, (lbl, val) in enumerate(kpis):
+        kx0 = MARGIN + 48 + i * (kw + gap)
+        draw.rounded_rectangle((kx0, 526, kx0 + kw, 706), radius=18, fill=SOFT_BG, outline=LINE, width=2)
+        vf = _font(58, bold=True, serif=True)
+        vw = _text_w(draw, val, vf)
+        draw.text((kx0 + (kw - vw) / 2, 560), val, font=vf, fill=INK)
+        lf = _font(21, bold=True, serif=False)
+        lw = _text_w(draw, lbl, lf)
+        draw.text((kx0 + (kw - lw) / 2, 646), lbl, font=lf, fill=MUTED)
+
+    cg = data.get("closest_game") or {}
+    bg = data.get("biggest_margin_game") or {}
+    info_y = 742
+    if cg:
+        draw.rounded_rectangle((MARGIN + 48, info_y, W - MARGIN - 48, info_y + 106), radius=16, fill=HIGHLIGHT_BG, outline=LINE, width=1)
+        draw.text((MARGIN + 76, info_y + 18), "PARTIDO MÁS AJUSTADO", font=_font(20, bold=True), fill=ACCENT)
+        line_cg = f"{cg['away']} {cg['away_score']} – {cg['home_score']} {cg['home']}  ·  margen {cg['margin']} pt"
+        draw.text((MARGIN + 76, info_y + 52), _fit_line(draw, line_cg, _font(30, bold=True), inner_w - 150), font=_font(30, bold=True), fill=INK)
+        info_y += 124
+    if bg:
+        draw.rounded_rectangle((MARGIN + 48, info_y, W - MARGIN - 48, info_y + 106), radius=16, fill=SOFT_BG, outline=LINE, width=1)
+        draw.text((MARGIN + 76, info_y + 18), "MAYOR MARGEN DE LA VENTANA", font=_font(20, bold=True), fill=MUTED)
+        line_bg = f"{bg['away']} {bg['away_score']} – {bg['home_score']} {bg['home']}  ·  +{bg['margin']} pts"
+        draw.text((MARGIN + 76, info_y + 52), _fit_line(draw, line_bg, _font(30, bold=True), inner_w - 150), font=_font(30, bold=True), fill=INK)
+        info_y += 128
+
+    note_lines = _wrap_lines(draw, str(data.get("note") or ""), _font(26, bold=False), inner_w - 96, 4)
+    ny = info_y + 16
+    for ln in note_lines:
+        draw.text((MARGIN + 48, ny), ln, font=_font(26, bold=False), fill=MUTED)
+        ny += 38
+
+    p1 = out_dir / "slide_01.jpg"
+    _save_jpeg(img, p1)
+    paths.append(p1)
+
+    # ---- Slide 2: Pico de la semana ----
+    hero = data.get("hero_performance") or {}
+    img, draw = _new_chrome("EL ACTA · PICO SEMANAL", date_label, 2, total)
+    _draw_shadow_card(draw, (MARGIN, 180, W - MARGIN, 1210), radius=24, fill=CARD_BG)
+    draw.rounded_rectangle((MARGIN, 180, W - MARGIN, 192), radius=4, fill=ACCENT)
+
+    _draw_pill(draw, MARGIN + 48, 226, "MEJOR ACTUACIÓN", bg=HIGHLIGHT_BG, fg=ACCENT, size=22)
+    h_name = str(hero.get("name") or "—")
+    h_meta = f"{hero.get('team', '')} vs {hero.get('opp', '')}  ·  {hero.get('slate_date', '')}"
+    has_pic = _paste_portrait_box(img, draw, int(hero.get("person_id") or 0), (W - MARGIN - 318, 232, W - MARGIN - 48, 560))
+
+    text_max = inner_w - (370 if has_pic else 96)
+    name_lines = _wrap_lines(draw, h_name, _font(54, bold=True, serif=True), text_max, 2)
+    yy = 304
+    for ln in name_lines:
+        draw.text((MARGIN + 48, yy), ln, font=_font(54, bold=True, serif=True), fill=INK)
+        yy += 62
+    draw.text((MARGIN + 48, yy + 10), _fit_line(draw, h_meta, _font(26, bold=True), text_max), font=_font(26, bold=True), fill=MUTED)
+
+    draw.line((MARGIN + 48, 606, W - MARGIN - 48, 606), fill=LINE, width=2)
+
+    stat_boxes = [
+        ("PUNTOS", str(hero.get("pts", 0)), ACCENT),
+        ("REBOTES", str(hero.get("reb", 0)), INK),
+        ("ASIST.", str(hero.get("ast", 0)), INK),
+    ]
+    for i, (lbl, val, col) in enumerate(stat_boxes):
+        bx0 = MARGIN + 48 + i * (kw + gap)
+        draw.rounded_rectangle((bx0, 644, bx0 + kw, 858), radius=20, fill=SOFT_BG, outline=LINE, width=2)
+        vf = _font(82, bold=True, serif=True)
+        vw = _text_w(draw, val, vf)
+        draw.text((bx0 + (kw - vw) / 2, 682), val, font=vf, fill=col)
+        lf = _font(22, bold=True)
+        lw = _text_w(draw, lbl, lf)
+        draw.text((bx0 + (kw - lw) / 2, 796), lbl, font=lf, fill=MUTED)
+
+    px = MARGIN + 48
+    pills = []
+    if hero.get("fg"):
+        pills.append(f"TC {hero['fg']}")
+    if hero.get("tp"):
+        pills.append(f"3PT {hero['tp']}")
+    pills.append(f"± {_fmt_signed_es(hero.get('plus_minus', 0))}")
+    pills.append("VICTORIA" if hero.get("won") else "DERROTA")
+    for ptxt in pills:
+        bw = _draw_pill(draw, px, 898, ptxt, bg=HIGHLIGHT_BG if "VICTORIA" in ptxt else SOFT_BG, fg=ACCENT if "VICTORIA" in ptxt else INK, size=23, pad_x=20, pad_y=11)
+        px += bw + 14
+
+    hl_lines = _wrap_lines(draw, str(data.get("headline") or ""), _font(32, bold=True, serif=True), inner_w - 96, 4)
+    hy = 994
+    for ln in hl_lines:
+        draw.text((MARGIN + 48, hy), ln, font=_font(32, bold=True, serif=True), fill=INK)
+        hy += 44
+
+    p2 = out_dir / "slide_02.jpg"
+    _save_jpeg(img, p2)
+    paths.append(p2)
+
+    # ---- Slide 3: Top 5 actuaciones ----
+    img, draw = _new_chrome("EL ACTA · TOP 5 ACTUACIONES", date_label, 3, total)
+    draw.text((MARGIN, 184), "Las 5 líneas más fuertes", font=_font(48, bold=True, serif=True), fill=INK)
+    ry = 264
+    for rank, rec in enumerate(data.get("top_single_games") or [], 1):
+        _draw_shadow_card(draw, (MARGIN, ry, W - MARGIN, ry + 162), radius=18, fill=CARD_BG)
+        if rank == 1:
+            draw.rounded_rectangle((MARGIN, ry, MARGIN + 10, ry + 162), radius=4, fill=ACCENT)
+        rf = _font(42, bold=True, serif=True)
+        draw.text((MARGIN + 34, ry + 54), f"#{rank}", font=rf, fill=ACCENT if rank == 1 else MUTED)
+        nm = _fit_line(draw, str(rec.get("name") or ""), _font(33, bold=True), 440)
+        draw.text((MARGIN + 118, ry + 34), nm, font=_font(33, bold=True), fill=INK)
+        meta = f"{rec.get('team', '')} vs {rec.get('opp', '')}  ·  {rec.get('slate_date', '')}  ·  {'V' if rec.get('won') else 'D'}"
+        draw.text((MARGIN + 118, ry + 84), _fit_line(draw, meta, _font(23, bold=False), 440), font=_font(23, bold=False), fill=MUTED)
+        line_main = f"{rec.get('pts', 0)} / {rec.get('reb', 0)} / {rec.get('ast', 0)}"
+        mf = _font(36, bold=True, serif=True)
+        mw = _text_w(draw, line_main, mf)
+        draw.text((W - MARGIN - 34 - mw, ry + 34), line_main, font=mf, fill=INK)
+        sub_r = f"TC {rec.get('fg') or '—'}  ·  ±{_fmt_signed_es(rec.get('plus_minus', 0))}"
+        sf = _font(22, bold=True)
+        sw = _text_w(draw, sub_r, sf)
+        draw.text((W - MARGIN - 34 - sw, ry + 90), sub_r, font=sf, fill=ACCENT if int(rec.get("plus_minus") or 0) > 0 else MUTED)
+        ry += 188
+
+    p3 = out_dir / "slide_03.jpg"
+    _save_jpeg(img, p3)
+    paths.append(p3)
+
+    # ---- Slide 4: Equipos + constancia ----
+    img, draw = _new_chrome("EL ACTA · EQUIPOS Y PULSO", date_label, 4, total)
+    draw.text((MARGIN, 182), "Mejores equipos de la ventana", font=_font(42, bold=True, serif=True), fill=INK)
+    _draw_shadow_card(draw, (MARGIN, 252, W - MARGIN, 690), radius=20, fill=CARD_BG)
+    ty = 280
+    for i, t in enumerate(data.get("top_teams") or [], 1):
+        if i > 1:
+            draw.line((MARGIN + 36, ty - 8, W - MARGIN - 36, ty - 8), fill=LINE, width=1)
+        draw.text((MARGIN + 38, ty + 14), f"{i}.", font=_font(28, bold=True, serif=True), fill=ACCENT if i == 1 else MUTED)
+        draw.text((MARGIN + 92, ty + 12), f"{t['tricode']}  ·  {t['name']}", font=_font(30, bold=True), fill=INK)
+        rec_s = f"{t['record']}   ({_fmt_signed_es(t['diff'])})"
+        rf = _font(30, bold=True)
+        rw = _text_w(draw, rec_s, rf)
+        draw.text((W - MARGIN - 38 - rw, ty + 12), rec_s, font=rf, fill=ACCENT if t["diff"] > 0 else INK)
+        ty += 80
+
+    draw.text((MARGIN, 732), "Más presencias en el Top 15 diario", font=_font(38, bold=True, serif=True), fill=INK)
+    _draw_shadow_card(draw, (MARGIN, 798, W - MARGIN, 1212), radius=20, fill=CARD_BG)
+    fy = 824
+    for i, a in enumerate(data.get("top_frequent") or [], 1):
+        if i > 1:
+            draw.line((MARGIN + 36, fy - 8, W - MARGIN - 36, fy - 8), fill=LINE, width=1)
+        nm = _fit_line(draw, f"{a['name']} ({a['team']})", _font(28, bold=True), 560)
+        draw.text((MARGIN + 38, fy + 10), nm, font=_font(28, bold=True), fill=INK)
+        badge = f"{a['top15_count']}× Top 15" + (f" · {a['mvp_count']} MVP" if a.get("mvp_count") else "")
+        bf = _font(24, bold=True)
+        bw = _text_w(draw, badge, bf)
+        draw.text((W - MARGIN - 38 - bw, fy + 14), badge, font=bf, fill=ACCENT if a.get("mvp_count") else MUTED)
+        fy += 74
+
+    p4 = out_dir / "slide_04.jpg"
+    _save_jpeg(img, p4)
+    paths.append(p4)
+
+    # ---- Slide 5: Clasificación + movimientos ----
+    img, draw = _new_chrome("EL ACTA · CLASIFICACIÓN", date_label, 5, total)
+    draw.text((MARGIN, 182), f"Foto al cierre ({data.get('standings_snapshot_date', week_end)})", font=_font(40, bold=True, serif=True), fill=INK)
+    col_gap = 28
+    col_w = (inner_w - col_gap) // 2
+    for ci, (ctitle, rows) in enumerate((("ESTE · TOP 5", data.get("east_top5") or []), ("OESTE · TOP 5", data.get("west_top5") or []))):
+        cx0 = MARGIN + ci * (col_w + col_gap)
+        _draw_shadow_card(draw, (cx0, 256, cx0 + col_w, 790), radius=20, fill=CARD_BG)
+        draw.rounded_rectangle((cx0, 256, cx0 + col_w, 268), radius=4, fill=ACCENT if ci == 0 else INK)
+        draw.text((cx0 + 28, 290), ctitle, font=_font(24, bold=True), fill=ACCENT if ci == 0 else INK)
+        ry2 = 348
+        for r in rows:
+            draw.line((cx0 + 26, ry2 - 10, cx0 + col_w - 26, ry2 - 10), fill=LINE, width=1)
+            draw.text((cx0 + 28, ry2 + 12), f"{r['rank']}. {r['tricode']}", font=_font(30, bold=True), fill=INK)
+            rs = f"{r['w']}-{r['l']}  {r['streak']}"
+            rf = _font(26, bold=True)
+            rw = _text_w(draw, rs, rf)
+            draw.text((cx0 + col_w - 28 - rw, ry2 + 15), rs, font=rf, fill=MUTED)
+            ry2 += 86
+
+    draw.text((MARGIN, 830), "Mayores movimientos de puesto", font=_font(34, bold=True, serif=True), fill=INK)
+    _draw_shadow_card(draw, (MARGIN, 888, W - MARGIN, 1212), radius=20, fill=CARD_BG)
+    up = data.get("movers_up") or []
+    down = data.get("movers_down") or []
+    if not up and not down:
+        msg = "Se comparan puestos cuando la ventana tiene al menos 2 jornadas distintas."
+        draw.text((MARGIN + 40, 1020), _fit_line(draw, msg, _font(26), inner_w - 80), font=_font(26), fill=MUTED)
+    else:
+        for ci, (lbl, items, col) in enumerate((("SUBEN", up, ACCENT), ("BAJAN", down, INK))):
+            cx0 = MARGIN + 34 + ci * ((inner_w - 68) // 2 + 10)
+            draw.text((cx0, 916), lbl, font=_font(22, bold=True), fill=col)
+            my = 960
+            for m in items[:3]:
+                txt = f"{m['tricode']}  {m['from_rank']}º → {m['to_rank']}º  ({m['conf']})"
+                draw.text((cx0, my), _fit_line(draw, txt, _font(27, bold=True), (inner_w - 110) // 2), font=_font(27, bold=True), fill=INK)
+                my += 72
+
+    p5 = out_dir / "slide_05.jpg"
+    _save_jpeg(img, p5)
+    paths.append(p5)
+
+    _write_manifest(out_dir, "balance", week_end, paths)
+    return paths
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description="Genera carruseles 4:5 (JPEG) para daily, lupa y previa.")
-    parser.add_argument("--slot", required=True, choices=("daily", "lupa", "previa", "historico"))
+    parser.add_argument("--slot", required=True, choices=("daily", "lupa", "previa", "historico", "balance"))
     parser.add_argument("--date", required=True, help="Fecha YYYY-MM-DD")
     args = parser.parse_args()
 
@@ -823,6 +1095,8 @@ def main() -> int:
         paths = build_lupa_carousel(args.date)
     elif args.slot == "historico":
         paths = build_historico_carousel(args.date)
+    elif args.slot == "balance":
+        paths = build_balance_carousel(args.date)
     else:
         paths = build_previa_carousel(args.date)
 
