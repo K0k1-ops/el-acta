@@ -1,10 +1,6 @@
 name: El Acta — Parte médico NBA (19:00 CET/CEST)
 
 on:
-  schedule:
-    # 19:02 España: 17:02 UTC en verano (CEST), 18:02 UTC en invierno (CET)
-    - cron: "2 17 * * *"
-    - cron: "2 18 * * *"
   workflow_dispatch:
     inputs:
       mode:

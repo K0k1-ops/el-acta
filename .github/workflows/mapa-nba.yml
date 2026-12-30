@@ -1,10 +1,6 @@
 name: El Acta — El Mapa NBA (carrusel 4:5 + vídeo 9:16)
 
 on:
-  schedule:
-    # Jueves 10:07 hora España: 08:07 UTC en verano (CEST), 09:07 UTC en invierno (CET)
-    - cron: "7 8 * * 4"
-    - cron: "7 9 * * 4"
   workflow_dispatch:
     inputs:
       date:

@@ -1,11 +1,6 @@
 name: El Acta — Edición diaria NBA
 
 on:
-  schedule:
-    # 07:45 CEST en verano (UTC+2)
-    - cron: "45 5 * * *"
-    # 07:45 CET en invierno (UTC+1)
-    - cron: "45 6 * * *"
   workflow_dispatch:
     inputs:
       date:

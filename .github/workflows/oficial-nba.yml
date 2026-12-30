@@ -1,9 +1,6 @@
 name: El Acta — Traspasos / Oficial NBA (disparo por evento)
 
 on:
-  schedule:
-    # 8 chequeos ligeros/día (UTC) -> 01:17, 10:17, 13:17, 15:17, 17:17, 19:17, 21:17 y 23:17 CET (+1h CEST)
-    - cron: "17 0,9,12,14,16,18,20,22 * * *"
   workflow_dispatch:
     inputs:
       mode:
