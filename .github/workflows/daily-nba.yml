@@ -164,56 +164,6 @@ jobs:
 
       - name: Generar carrusel 4:5 (JPEG)
         if: steps.gate.outputs.should_run == 'true' && steps.gate.outputs.mode != 'youtube-test'
-
-      - name: Evaluar y generar carrusel HISTÓRICO / ANOMALÍA
-        if: steps.gate.outputs.should_run == 'true' && steps.gate.outputs.mode != 'youtube-test'
-        run: |
-          T="${{ steps.gate.outputs.target_date }}"
-          python -m sports.nba.historico --date "$T"
-          if [ -f "content/nba/$T/historico/historico.json" ] && grep -q '"triggered": true' "content/nba/$T/historico/historico.json"; then
-            python -m core.renderer.carousel_4x5 --slot historico --date "$T"
-          fi
-
-      - name: Publicar carrusel HISTÓRICO / ANOMALÍA en Instagram
-        id: instagram_historico
-        if: steps.gate.outputs.should_run == 'true' && steps.gate.outputs.mode == 'live'
-        continue-on-error: true
-        env:
-          IG_ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}
-          IG_USER_ID: ${{ secrets.IG_USER_ID }}
-          IG_GRAPH_BASE: ${{ vars.IG_GRAPH_BASE }}
-          IG_API_VERSION: ${{ vars.IG_API_VERSION }}
-          PUBLIC_SITE_URL: ${{ vars.PUBLIC_SITE_URL }}
-        run: |
-          T="${{ steps.gate.outputs.target_date }}"
-          if [ ! -f "content/nba/$T/historico/historico.json" ] || ! grep -q '"triggered": true' "content/nba/$T/historico/historico.json"; then
-            echo "SKIP: sin umbral HISTÓRICO/ANOMALÍA en $T."
-            exit 0
-          fi
-          if [ -z "$IG_ACCESS_TOKEN" ] && [ -z "$IG_USER_ID" ]; then
-            echo "SKIP: Instagram aún sin configurar (faltan secrets IG_*)."
-            exit 0
-          fi
-          python -m core.publisher.instagram --slot historico --date "$T"
-
-      - name: Enviar carrusel HISTÓRICO / ANOMALÍA a Telegram privado
-        if: steps.gate.outputs.should_run == 'true' && steps.gate.outputs.mode == 'live'
-        continue-on-error: true
-        env:
-          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
-          TELEGRAM_TIKTOK_CHAT_ID: ${{ secrets.TELEGRAM_TIKTOK_CHAT_ID }}
-          PUBLIC_SITE_URL: ${{ vars.PUBLIC_SITE_URL }}
-        run: |
-          T="${{ steps.gate.outputs.target_date }}"
-          if [ ! -f "content/nba/$T/historico/historico.json" ] || ! grep -q '"triggered": true' "content/nba/$T/historico/historico.json"; then
-            echo "SKIP: sin umbral HISTÓRICO/ANOMALÍA en $T."
-            exit 0
-          fi
-          if [ -z "$TELEGRAM_BOT_TOKEN" ] || [ -z "$TELEGRAM_TIKTOK_CHAT_ID" ]; then
-            echo "SKIP: Telegram privado sin configurar."
-            exit 0
-          fi
-          python -m core.publisher.tiktok_telegram --slot historico --date "$T"
         run: |
           python -m core.renderer.carousel_4x5 --slot daily --date "${{ steps.gate.outputs.target_date }}"
 
