@@ -350,6 +350,102 @@ def _copy_historico(src: Path, dst: Path, date_str: str, noindex: bool) -> dict 
 
 
 
+
+def _list_nba_mapa(nba_root: Path | None = None) -> list[tuple[str, Path, dict]]:
+    base = (nba_root or (CONTENT_DIR / "nba")) / "_mapa"
+    if not base.is_dir():
+        return []
+    found: list[tuple[str, Path, dict]] = []
+    for entry in base.iterdir():
+        if entry.is_symlink() or not entry.is_dir():
+            continue
+        if not DATE_DIR_RE.fullmatch(entry.name):
+            continue
+        ok, _ = _qa_ok(entry / "qa_report.json")
+        j_path = entry / "mapa.json"
+        t_path = entry / "mapa.txt"
+        if ok and j_path.is_file() and t_path.is_file():
+            try:
+                data = json.loads(j_path.read_text(encoding="utf-8"))
+                found.append((entry.name, entry, data))
+            except Exception:
+                continue
+    found.sort(key=lambda x: x[0], reverse=True)
+    return found
+
+
+def _render_mapa_page(
+    target_date: str, data: dict, slide_names: list[str], has_video: bool, noindex: bool
+) -> str:
+    robots_meta = '<meta name="robots" content="noindex, nofollow" />' if noindex else ""
+    dlabel = str(data.get("display_date_es") or target_date)
+    slides_html = "".join(
+        f'<div class="figure"><img src="./carousel/{_esc(name)}" alt="El Mapa NBA {_esc(dlabel)} · lámina {i}" loading="eager" /></div>'
+        for i, name in enumerate(slide_names, 1)
+    )
+    video_html = (
+        '<div class="figure"><video controls playsinline preload="metadata" src="./mapa_9x16.mp4" '
+        'style="width:100%;max-width:360px;border:1px solid #D8D0C2;background:#181615;"></video></div>'
+        if has_video else ""
+    )
+
+    def _f1(v, signed=False):
+        try:
+            n = float(v)
+        except Exception:
+            return "—"
+        s = f"{abs(n):.1f}".replace(".", ",")
+        if n < 0 and float(f"{abs(n):.1f}") > 0:
+            return f"−{s}"
+        if signed and n > 0 and float(f"{abs(n):.1f}") > 0:
+            return f"+{s}"
+        return s
+
+    team_rows = "".join(
+        f"<tr><td>{_esc(t.get('tricode', ''))} · {_esc(t.get('name', ''))}</td>"
+        f"<td>{_esc(t.get('quadrant_label', ''))}</td>"
+        f"<td class='mono'>{_esc(t.get('record', ''))}</td>"
+        f"<td class='mono'>{_esc(_f1(t.get('pf_pg', 0)))}</td>"
+        f"<td class='mono'>{_esc(_f1(t.get('pa_pg', 0)))}</td>"
+        f"<td class='mono'>{_esc(_f1(t.get('diff', 0), signed=True))}</td>"
+        f"<td class='mono'>{_esc(_f1(t.get('exp_w', 0)))}</td>"
+        f"<td class='mono'>{_esc(t.get('l10', ''))} · {_esc(t.get('streak_es', ''))}</td></tr>"
+        for t in (data.get("teams") or [])
+    )
+    return f"""<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  {robots_meta}
+  <title>El Mapa NBA · {_esc(dlabel)} · {_esc(BRAND_NAME)}</title>
+  <style>{_render_slot_css()}</style>
+</head>
+<body>
+  <main class="wrap">
+    <nav class="nav">
+      <a href="../../../index.html">← Portada y archivo</a> ·
+      <a href="../../ultima/index.html">Última edición</a>
+    </nav>
+    <article class="card">
+      <div class="kicker">EL MAPA NBA · 30 EQUIPOS · MEDIA {_esc(_f1(data.get("avg_ppg", 115)))} PTS/PJ</div>
+      <h1>{_esc(dlabel)}</h1>
+      <p class="sub">{_esc(data.get("headline", ""))}</p>
+      <div class="copy"><p>{_esc(data.get("note", ""))}</p></div>
+      {video_html}
+      {slides_html}
+      <h3>Tabla completa (30 equipos, ordenados por diferencial)</h3>
+      <table>
+        <thead><tr><th>Equipo</th><th>Cuadrante</th><th>V-D</th><th>ATQ</th><th>DEF</th><th>Dif.</th><th>V esp.</th><th>L10 / Racha</th></tr></thead>
+        <tbody>{team_rows}</tbody>
+      </table>
+    </article>
+    <footer>{_esc(BRAND_NAME)} · Datos oficiales de clasificación NBA.</footer>
+  </main>
+</body>
+</html>"""
+
+
 def _list_nba_weekly(nba_root: Path | None = None) -> list[tuple[str, Path, dict]]:
     base = (nba_root or (CONTENT_DIR / "nba")) / "_weekly"
     if not base.is_dir():
@@ -939,6 +1035,33 @@ def build_site(nba_root: Path | None = None, out_dir: Path | None = None, noinde
                 encoding="utf-8",
             )
         shutil.copytree(balance_root / weekly_found[0][0], balance_root / "ultima", dirs_exist_ok=True)
+
+    # El Mapa NBA bajo /nba/mapa/{fecha}/ y /nba/mapa/ultima/
+    mapa_found = _list_nba_mapa(nba_root)
+    if mapa_found:
+        mapa_root = nba_dist / "mapa"
+        mapa_root.mkdir(parents=True, exist_ok=True)
+        for m_date, m_src, m_data in mapa_found:
+            dst_m = mapa_root / m_date
+            dst_m.mkdir(parents=True, exist_ok=True)
+            for fname in ("mapa.json", "mapa.txt", "qa_report.json"):
+                fp = m_src / fname
+                if fp.is_file():
+                    shutil.copy2(fp, dst_m / fname)
+            mv_path = m_src / "mapa_9x16.mp4"
+            has_video = mv_path.is_file()
+            if has_video:
+                shutil.copy2(mv_path, dst_m / mv_path.name)
+            mc_dir = m_src / "carousel"
+            slide_names: list[str] = []
+            if mc_dir.is_dir():
+                shutil.copytree(mc_dir, dst_m / "carousel", dirs_exist_ok=True)
+                slide_names = sorted(p.name for p in mc_dir.glob("slide_*.jpg"))
+            (dst_m / "index.html").write_text(
+                _render_mapa_page(m_date, m_data, slide_names, has_video=has_video, noindex=noindex),
+                encoding="utf-8",
+            )
+        shutil.copytree(mapa_root / mapa_found[0][0], mapa_root / "ultima", dirs_exist_ok=True)
 
     latest_lupa = next((em["lupa"] for em in editions_meta if em.get("lupa")), None)
     latest_previa = previews_meta[0] if previews_meta else None

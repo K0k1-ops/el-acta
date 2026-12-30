@@ -20,7 +20,7 @@ TOKEN_URL = "https://oauth2.googleapis.com/token"
 UPLOAD_URL = "https://www.googleapis.com/upload/youtube/v3/videos"
 MADRID_TZ = ZoneInfo("Europe/Madrid")
 
-VALID_SLOTS = ("daily", "lupa", "previa", "balance")
+VALID_SLOTS = ("daily", "lupa", "previa", "balance", "mapa")
 VALID_PRIVACY = ("private", "unlisted", "public")
 MAX_TITLE_LEN = 100
 MAX_DESC_BYTES = 4900
@@ -304,6 +304,30 @@ def build_metadata_from_balance(
     return _make_metadata(title, description, tags, privacy)
 
 
+
+def build_metadata_from_mapa(
+    mapa_txt_path: Path, mapa_json_path: Path, target_date: str, privacy: str
+) -> dict[str, Any]:
+    raw = mapa_txt_path.read_text(encoding="utf-8").strip()
+    if not raw:
+        raise ValueError(f"El archivo de texto está vacío: {mapa_txt_path}")
+
+    data: dict[str, Any] = {}
+    if mapa_json_path.exists():
+        data = json.loads(mapa_json_path.read_text(encoding="utf-8"))
+
+    dlabel = _clean_single_line(data.get("display_date_es") or _format_date_es(target_date))
+    core_title = f"El Mapa NBA {dlabel}: ataque vs defensa"
+    title = _build_title(core_title, (" | El Acta #Shorts", " #Shorts"))
+
+    base = _site_base()
+    web_url = f"Mapa completo (30 equipos): {base}/nba/mapa/{target_date}/index.html" if base else None
+    description = _finalize_description(raw, web_url)
+
+    tags = ["NBA", "Baloncesto", "El Acta", "El Mapa NBA", "Clasificación NBA", "Shorts"]
+    return _make_metadata(title, description, tags, privacy)
+
+
 def load_state() -> dict[str, Any]:
     if not STATE_PATH.exists():
         return {}
@@ -496,6 +520,15 @@ def main() -> int:
             print(f"ERROR: no existe el texto {text_path}", file=sys.stderr)
             return 1
         meta_builder = lambda: build_metadata_from_balance(text_path, balance_json_path, args.date, args.privacy)
+    elif args.slot == "mapa":
+        mapa_dir = CONTENT_DIR / "nba" / "_mapa" / args.date
+        video_path = args.video_path or (mapa_dir / "mapa_9x16.mp4")
+        text_path = args.text_path or (mapa_dir / "mapa.txt")
+        mapa_json_path = mapa_dir / "mapa.json"
+        if not text_path.exists():
+            print(f"ERROR: no existe el texto {text_path}", file=sys.stderr)
+            return 1
+        meta_builder = lambda: build_metadata_from_mapa(text_path, mapa_json_path, args.date, args.privacy)
     else:
         previa_json_path = previa_dir / "previa.json"
         if previa_json_path.exists():

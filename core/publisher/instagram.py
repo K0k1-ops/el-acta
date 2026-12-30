@@ -19,7 +19,7 @@ CONTENT_DIR = ROOT_DIR / "content"
 STATE_PATH = ROOT_DIR / "state" / "published.json"
 MADRID_TZ = ZoneInfo("Europe/Madrid")
 
-VALID_SLOTS = ("daily", "lupa", "previa", "historico", "balance")
+VALID_SLOTS = ("daily", "lupa", "previa", "historico", "balance", "mapa")
 VALID_MODES = ("carousel", "reels")
 MAX_CAPTION_LEN = 2200
 MAX_CAROUSEL_ITEMS = 10
@@ -63,6 +63,8 @@ def _default_video_relpath(slot: str, target_date: str) -> str:
         return f"/nba/{target_date}/historico/historico_9x16.mp4"
     if slot == "balance":
         return f"/nba/balance/{target_date}/balance_9x16.mp4"
+    if slot == "mapa":
+        return f"/nba/mapa/{target_date}/mapa_9x16.mp4"
     return f"/nba/previa/{target_date}/previa_9x16.mp4"
 
 
@@ -86,6 +88,11 @@ def _default_carousel_dir_and_rel(slot: str, target_date: str) -> tuple[Path, st
         return (
             CONTENT_DIR / "nba" / "_weekly" / target_date / "carousel",
             f"/nba/balance/{target_date}/carousel",
+        )
+    if slot == "mapa":
+        return (
+            CONTENT_DIR / "nba" / "_mapa" / target_date / "carousel",
+            f"/nba/mapa/{target_date}/carousel",
         )
     return (
         CONTENT_DIR / "nba" / "_previews" / target_date / "carousel",
@@ -242,6 +249,28 @@ def build_caption_from_balance(balance_path: Path, target_date: str) -> str:
 
     base = _site_base()
     web_url = f"Balance completo: {base}/nba/balance/{target_date}/index.html" if base else None
+    return _finalize_caption("\n".join(lines), web_url)
+
+
+
+def build_caption_from_mapa(mapa_path: Path, target_date: str) -> str:
+    data = json.loads(mapa_path.read_text(encoding="utf-8"))
+    dlabel = _clean_single_line(data.get("display_date_es") or target_date)
+    headline = _clean_single_line(data.get("headline") or "")
+    note = _clean_single_line(data.get("note") or "")
+    lines = ["EL ACTA · EL MAPA NBA", f"Foto de los 30 equipos · {dlabel}"]
+    if headline:
+        lines.extend(["", headline])
+    if note:
+        lines.append(note)
+    top_off = data.get("top_offense") or []
+    top_def = data.get("top_defense") or []
+    if top_off and top_def:
+        lines.append("")
+        lines.append(f"Ataque líder: {top_off[0].get('tricode', '')} ({str(top_off[0].get('pf_pg', '')).replace('.', ',')} pts/PJ)")
+        lines.append(f"Defensa líder: {top_def[0].get('tricode', '')} ({str(top_def[0].get('pa_pg', '')).replace('.', ',')} encajados/PJ)")
+    base = _site_base()
+    web_url = f"Mapa completo (30 equipos): {base}/nba/mapa/{target_date}/index.html" if base else None
     return _finalize_caption("\n".join(lines), web_url)
 
 
@@ -633,6 +662,14 @@ def main() -> int:
             print(f"ERROR: no existe {balance_json}", file=sys.stderr)
             return 1
         caption = build_caption_from_balance(balance_json, args.date)
+    elif args.slot == "mapa":
+        mapa_dir = CONTENT_DIR / "nba" / "_mapa" / args.date
+        local_video = mapa_dir / "mapa_9x16.mp4"
+        mapa_json = mapa_dir / "mapa.json"
+        if not mapa_json.exists():
+            print(f"ERROR: no existe {mapa_json}", file=sys.stderr)
+            return 1
+        caption = build_caption_from_mapa(mapa_json, args.date)
     else:
         previa_json = previa_dir / "previa.json"
         if previa_json.exists():

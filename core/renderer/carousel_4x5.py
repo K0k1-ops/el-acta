@@ -1083,9 +1083,378 @@ def build_balance_carousel(week_end: str) -> list[Path]:
     return paths
 
 
+
+
+MAPA_QUAD_COLORS = {
+    "elite": "#B33A22",     # acento El Acta
+    "polvora": "#B46B24",   # ocre tostado
+    "cerrojo": "#2F5D4B",   # verde pino editorial
+    "obras": "#6B655D",     # pizarra cálida
+}
+
+MAPA_QUAD_TINTS = {
+    "elite": "#F4EAE3",
+    "polvora": "#F5EFE6",
+    "cerrojo": "#EAEFE9",
+    "obras": "#EFEAE0",
+}
+
+
+def _fmt_es_num(val: Any, decimals: int = 1, signed: bool = False) -> str:
+    try:
+        n = float(val)
+    except Exception:
+        return "0"
+    s = f"{abs(n):.{decimals}f}".replace(".", ",")
+    if n < 0 and float(f"{abs(n):.{decimals}f}") > 0:
+        return f"−{s}"
+    if signed and n > 0 and float(f"{abs(n):.{decimals}f}") > 0:
+        return f"+{s}"
+    return s
+
+
+def draw_mapa_scatter(
+    draw: ImageDraw.ImageDraw,
+    data: dict[str, Any],
+    box: tuple[int, int, int, int],
+) -> None:
+    """Dibuja el gráfico de dispersión Ataque (PF/PJ) vs Defensa (PC/PJ invertido) en Pillow puro."""
+    x0, y0, x1, y1 = box
+    teams = data.get("teams") or []
+    avg_ppg = float(data.get("avg_ppg") or 115.0)
+    if not teams:
+        return
+
+    pad_l, pad_r, pad_t, pad_b = 76, 32, 52, 74
+    px0, py0 = x0 + pad_l, y0 + pad_t
+    px1, py1 = x1 - pad_r, y1 - pad_b
+    pw, ph = px1 - px0, py1 - py0
+
+    pf_vals = [float(t["pf_pg"]) for t in teams]
+    pa_vals = [float(t["pa_pg"]) for t in teams]
+    x_min = min(pf_vals + [avg_ppg - 3.0]) - 1.4
+    x_max = max(pf_vals + [avg_ppg + 3.0]) + 1.4
+    y_min = min(pa_vals + [avg_ppg - 3.0]) - 1.4  # arriba (mejor defensa)
+    y_max = max(pa_vals + [avg_ppg + 3.0]) + 1.4  # abajo (peor defensa)
+
+    def sx(pf: float) -> float:
+        return px0 + (pf - x_min) / max(0.1, x_max - x_min) * pw
+
+    def sy(pa: float) -> float:
+        return py0 + (pa - y_min) / max(0.1, y_max - y_min) * ph
+
+    ax_x = sx(avg_ppg)
+    ax_y = sy(avg_ppg)
+
+    # Cuadrantes con tinte editorial sutil
+    draw.rectangle((px0, py0, ax_x, ax_y), fill=MAPA_QUAD_TINTS["cerrojo"])
+    draw.rectangle((ax_x, py0, px1, ax_y), fill=MAPA_QUAD_TINTS["elite"])
+    draw.rectangle((px0, ax_y, ax_x, py1), fill=MAPA_QUAD_TINTS["obras"])
+    draw.rectangle((ax_x, ax_y, px1, py1), fill=MAPA_QUAD_TINTS["polvora"])
+
+    # Líneas de rejilla sutiles + marcas de eje
+    tick_font = _font(18, bold=False, serif=False)
+    for xv in range(int(x_min) + 1, int(x_max) + 1, 3):
+        tx = sx(float(xv))
+        if px0 + 18 <= tx <= px1 - 18:
+            draw.line((tx, py0, tx, py1), fill="#DED7C8", width=1)
+            lbl = str(xv)
+            lw = _text_w(draw, lbl, tick_font)
+            draw.text((tx - lw / 2, py1 + 8), lbl, font=tick_font, fill=MUTED)
+    for yv in range(int(y_min) + 1, int(y_max) + 1, 3):
+        ty = sy(float(yv))
+        if py0 + 16 <= ty <= py1 - 16:
+            draw.line((px0, ty, px1, ty), fill="#DED7C8", width=1)
+            lbl = str(yv)
+            lw = _text_w(draw, lbl, tick_font)
+            draw.text((px0 - lw - 10, ty - 10), lbl, font=tick_font, fill=MUTED)
+
+    # Ejes de media de la liga (línea discontinua)
+    dash = 10
+    cur_y = py0
+    while cur_y < py1:
+        draw.line((ax_x, cur_y, ax_x, min(py1, cur_y + dash)), fill="#8C8376", width=2)
+        cur_y += dash * 1.8
+    cur_x = px0
+    while cur_x < px1:
+        draw.line((cur_x, ax_y, min(px1, cur_x + dash), ax_y), fill="#8C8376", width=2)
+        cur_x += dash * 1.8
+
+    draw.rectangle((px0, py0, px1, py1), outline=LINE, width=2)
+
+    # Títulos discretos en esquinas de cada cuadrante
+    qf = _font(19, bold=True, serif=False)
+    draw.text((px0 + 14, py0 + 10), "CERROJO", font=qf, fill="#2F5D4B")
+    ew = _text_w(draw, "ÉLITE", qf)
+    draw.text((px1 - ew - 14, py0 + 10), "ÉLITE", font=qf, fill="#B33A22")
+    draw.text((px0 + 14, py1 - 30), "EN OBRAS", font=qf, fill="#6B655D")
+    pw_lbl = _text_w(draw, "PÓLVORA", qf)
+    draw.text((px1 - pw_lbl - 14, py1 - 30), "PÓLVORA", font=qf, fill="#9C5A1B")
+
+    # Etiquetas de ejes
+    af = _font(20, bold=True, serif=False)
+    x_title = f"ATAQUE · PTS ANOTADOS / PJ   (media {_fmt_es_num(avg_ppg, 1)})  →"
+    xw = _text_w(draw, x_title, af)
+    draw.text((px0 + (pw - xw) / 2, py1 + 38), x_title, font=af, fill=INK)
+    draw.text((px0, y0 + 12), "↑ MEJOR DEFENSA (menos PTS encajados / PJ)", font=af, fill=INK)
+
+    # Posiciones reales de los 30 puntos + cajas iniciales de etiqueta
+    lf = _font(19, bold=True, serif=False)
+    nodes = []
+    for t in teams:
+        dx = sx(float(t["pf_pg"]))
+        dy = sy(float(t["pa_pg"]))
+        tri = str(t["tricode"])
+        tw = _text_w(draw, tri, lf) + 6
+        th = 22
+        nodes.append({
+            "tri": tri,
+            "dx": dx,
+            "dy": dy,
+            "lx": dx,
+            "ly": dy - 18,
+            "w": tw,
+            "h": th,
+            "col": MAPA_QUAD_COLORS.get(t["quadrant"], MUTED),
+        })
+
+    # Resolvedor iterativo determinista (solo mueve etiquetas, nunca los puntos)
+    for _ in range(70):
+        for i in range(len(nodes)):
+            ni = nodes[i]
+            # Atracción suave hacia su punto
+            ni["lx"] += (ni["dx"] - ni["lx"]) * 0.04
+            ni["ly"] += ((ni["dy"] - 18) - ni["ly"]) * 0.04
+            # Repulsión entre cajas de etiquetas
+            for j in range(i + 1, len(nodes)):
+                nj = nodes[j]
+                ox = (ni["w"] + nj["w"]) / 2 + 4 - abs(ni["lx"] - nj["lx"])
+                oy = (ni["h"] + nj["h"]) / 2 + 3 - abs(ni["ly"] - nj["ly"])
+                if ox > 0 and oy > 0:
+                    if ox < oy:
+                        shift = (ox / 2) * (1 if ni["lx"] >= nj["lx"] else -1)
+                        ni["lx"] += shift
+                        nj["lx"] -= shift
+                    else:
+                        shift = (oy / 2) * (1 if ni["ly"] >= nj["ly"] else -1)
+                        ni["ly"] += shift
+                        nj["ly"] -= shift
+            # Empuje leve fuera de otros puntos
+            for j, nj in enumerate(nodes):
+                vx = ni["lx"] - nj["dx"]
+                vy = ni["ly"] - nj["dy"]
+                if abs(vx) < ni["w"] / 2 + 8 and abs(vy) < ni["h"] / 2 + 8:
+                    ni["ly"] += -2.2 if vy <= 0 else 2.2
+            # Clamp dentro del área útil evitando títulos de esquina
+            hw, hh = ni["w"] / 2, ni["h"] / 2
+            ni["lx"] = min(max(ni["lx"], px0 + hw + 6), px1 - hw - 6)
+            ni["ly"] = min(max(ni["ly"], py0 + hh + 34), py1 - hh - 34)
+
+    # Líneas guía cuando la etiqueta se ha desplazado
+    for n in nodes:
+        dist = ((n["lx"] - n["dx"]) ** 2 + (n["ly"] - n["dy"]) ** 2) ** 0.5
+        if dist > 20:
+            draw.line((n["dx"], n["dy"], n["lx"], n["ly"]), fill="#B5AC9D", width=1)
+
+    # Puntos exactos
+    r = 8
+    for n in nodes:
+        draw.ellipse((n["dx"] - r - 2, n["dy"] - r - 2, n["dx"] + r + 2, n["dy"] + r + 2), fill=CARD_BG)
+        draw.ellipse((n["dx"] - r, n["dy"] - r, n["dx"] + r, n["dy"] + r), fill=n["col"])
+
+    # Etiquetas con halo fino crema para lectura nítida
+    for n in nodes:
+        tx = n["lx"] - _text_w(draw, n["tri"], lf) / 2
+        ty = n["ly"] - 10
+        draw.text((tx, ty), n["tri"], font=lf, fill=INK, stroke_width=3, stroke_fill=CARD_BG)
+
+
+def build_mapa_carousel(target_date: str) -> list[Path]:
+    slot_dir = CONTENT_DIR / "nba" / "_mapa" / target_date
+    json_path = slot_dir / "mapa.json"
+    if not json_path.is_file():
+        raise FileNotFoundError(f"No existe {json_path} (ejecuta sports.nba.mapa_nba --date {target_date})")
+
+    data = json.loads(json_path.read_text(encoding="utf-8"))
+    date_label = str(data.get("display_date_es") or _format_date_es(target_date))
+    out_dir = slot_dir / "carousel"
+    out_dir.mkdir(parents=True, exist_ok=True)
+    _clean_carousel_dir(out_dir)
+
+    total = 5
+    paths: list[Path] = []
+    inner_w = W - 2 * MARGIN
+
+    # ---- Slide 1: Portada ----
+    img, draw = _new_chrome("EL ACTA · EL MAPA NBA", date_label, 1, total)
+    _draw_shadow_card(draw, (MARGIN, 180, W - MARGIN, 1210), radius=24, fill=CARD_BG)
+    draw.rounded_rectangle((MARGIN, 180, W - MARGIN, 192), radius=4, fill=ACCENT)
+
+    _draw_pill(draw, MARGIN + 48, 226, f"30 EQUIPOS · {data.get('min_gp', 0)}–{data.get('max_gp', 0)} PJ", bg=HIGHLIGHT_BG, fg=ACCENT, size=22)
+    draw.text((MARGIN + 48, 294), "El Mapa", font=_font(78, bold=True, serif=True), fill=INK)
+    draw.text((MARGIN + 48, 378), "de la NBA", font=_font(78, bold=True, serif=True), fill=ACCENT)
+    draw.line((MARGIN + 48, 488, W - MARGIN - 48, 488), fill=LINE, width=2)
+
+    qcounts = data.get("quadrant_counts") or {}
+    qex = data.get("quadrant_examples") or {}
+    quads = [
+        ("cerrojo", "CERROJO", "Atacan menos · defienden mejor"),
+        ("elite", "ÉLITE", "Atacan más · defienden mejor"),
+        ("obras", "EN OBRAS", "Por debajo de la media en ambos"),
+        ("polvora", "PÓLVORA", "Atacan más · encajan más"),
+    ]
+    qw = (inner_w - 96 - 24) // 2
+    for idx_q, (qk, qtitle, qdesc) in enumerate(quads):
+        col = idx_q % 2
+        row = idx_q // 2
+        qx0 = MARGIN + 48 + col * (qw + 24)
+        qy0 = 516 + row * 184
+        draw.rounded_rectangle((qx0, qy0, qx0 + qw, qy0 + 164), radius=18, fill=MAPA_QUAD_TINTS[qk], outline=LINE, width=2)
+        draw.rounded_rectangle((qx0, qy0, qx0 + 10, qy0 + 164), radius=4, fill=MAPA_QUAD_COLORS[qk])
+        draw.text((qx0 + 28, qy0 + 18), qtitle, font=_font(22, bold=True), fill=MAPA_QUAD_COLORS[qk])
+        cnt_s = str(qcounts.get(qk, 0))
+        cf = _font(56, bold=True, serif=True)
+        cw = _text_w(draw, cnt_s, cf)
+        draw.text((qx0 + qw - 26 - cw, qy0 + 12), cnt_s, font=cf, fill=INK)
+        draw.text((qx0 + 28, qy0 + 78), _fit_line(draw, qdesc, _font(21), qw - 44), font=_font(21), fill=MUTED)
+        ex_txt = " · ".join(qex.get(qk) or [])
+        draw.text((qx0 + 28, qy0 + 116), _fit_line(draw, ex_txt, _font(23, bold=True), qw - 44), font=_font(23, bold=True), fill=INK)
+
+    draw.rounded_rectangle((MARGIN + 48, 898, W - MARGIN - 48, 976), radius=16, fill=SOFT_BG, outline=LINE, width=1)
+    media_txt = f"MEDIA LIGA: {_fmt_es_num(data.get('avg_ppg', 115.0), 1)} PTS ANOTADOS Y ENCAJADOS / PJ"
+    mf = _font(23, bold=True)
+    mw = _text_w(draw, media_txt, mf)
+    draw.text((MARGIN + (inner_w - mw) / 2, 924), media_txt, font=mf, fill=INK)
+
+    ny = 1010
+    for ln in _wrap_lines(draw, str(data.get("note") or ""), _font(25), inner_w - 96, 4):
+        draw.text((MARGIN + 48, ny), ln, font=_font(25), fill=MUTED)
+        ny += 38
+
+    p1 = out_dir / "slide_01.jpg"
+    _save_jpeg(img, p1)
+    paths.append(p1)
+
+    # ---- Slide 2: Scatter plot de los 30 equipos ----
+    img, draw = _new_chrome("EL ACTA · ATAQUE VS. DEFENSA", date_label, 2, total)
+    draw.text((MARGIN, 178), "Los 30 equipos frente a la media", font=_font(44, bold=True, serif=True), fill=INK)
+    _draw_shadow_card(draw, (MARGIN, 250, W - MARGIN, 1146), radius=24, fill=CARD_BG)
+    draw_mapa_scatter(draw, data, (MARGIN + 10, 266, W - MARGIN - 10, 1130))
+
+    draw.text((MARGIN, 1168), "Cada punto marca la cifra exacta del equipo; algunas etiquetas se separan con línea guía para evitar solapes.", font=_font(20), fill=MUTED)
+    p2 = out_dir / "slide_02.jpg"
+    _save_jpeg(img, p2)
+    paths.append(p2)
+
+    # ---- Slide 3: Victorias reales vs esperadas por margen ----
+    img, draw = _new_chrome("EL ACTA · MARGEN REAL VS. ESPERADO", date_label, 3, total)
+    draw.text((MARGIN, 180), "¿Qué equipos rinden distinto a su margen?", font=_font(40, bold=True, serif=True), fill=INK)
+    draw.text((MARGIN, 236), "Comparativa entre victorias reales y victorias esperadas por puntos a favor y en contra.", font=_font(23), fill=MUTED)
+
+    for ci, (label, items, col, bg_tint) in enumerate((
+        ("POR ENCIMA DE SU MARGEN", data.get("overperformers") or [], "#2F5D4B", "#EAEFE9"),
+        ("POR DEBAJO DE SU MARGEN", data.get("underperformers") or [], ACCENT, "#F4EAE3"),
+    )):
+        y_top = 294 + ci * 468
+        _draw_shadow_card(draw, (MARGIN, y_top, W - MARGIN, y_top + 432), radius=20, fill=CARD_BG)
+        draw.rounded_rectangle((MARGIN, y_top, W - MARGIN, y_top + 10), radius=4, fill=col)
+        draw.text((MARGIN + 34, y_top + 28), label, font=_font(23, bold=True), fill=col)
+        hdr_f = _font(20, bold=True)
+        draw.text((W - MARGIN - 390, y_top + 32), "REAL", font=hdr_f, fill=MUTED)
+        draw.text((W - MARGIN - 270, y_top + 32), "ESP.", font=hdr_f, fill=MUTED)
+        draw.text((W - MARGIN - 140, y_top + 32), "DIF. V", font=hdr_f, fill=MUTED)
+
+        ry = y_top + 76
+        for t in items[:4]:
+            draw.line((MARGIN + 32, ry, W - MARGIN - 32, ry), fill=LINE, width=1)
+            draw.text((MARGIN + 36, ry + 22), f"{t['tricode']}  ·  {t['name']}", font=_font(30, bold=True), fill=INK)
+            draw.text((MARGIN + 36, ry + 58), f"{t['conf']} · dif. {_fmt_es_num(t['diff'], 1, signed=True)} pts/PJ", font=_font(20), fill=MUTED)
+            draw.text((W - MARGIN - 396, ry + 26), str(t["record"]), font=_font(29, bold=True), fill=INK)
+            draw.text((W - MARGIN - 274, ry + 26), _fmt_es_num(t["exp_w"], 1), font=_font(29, bold=False), fill=MUTED)
+            pill_txt = _fmt_es_num(t["luck"], 1, signed=True)
+            _draw_pill(draw, W - MARGIN - 156, ry + 20, pill_txt, bg=bg_tint, fg=col, size=24, pad_x=18, pad_y=8)
+            ry += 86
+
+    p3 = out_dir / "slide_03.jpg"
+    _save_jpeg(img, p3)
+    paths.append(p3)
+
+    # ---- Slide 4: Termómetro L10 y rachas ----
+    img, draw = _new_chrome("EL ACTA · TERMÓMETRO NBA", date_label, 4, total)
+    draw.text((MARGIN, 180), "Últimos 10 partidos y racha actual", font=_font(44, bold=True, serif=True), fill=INK)
+
+    for ci, (label, items, col, bg_tint) in enumerate((
+        ("MÁS CALIENTES", data.get("hot_teams") or [], "#2F5D4B", "#EAEFE9"),
+        ("MÁS FRÍOS", data.get("cold_teams") or [], ACCENT, "#F4EAE3"),
+    )):
+        y_top = 264 + ci * 488
+        _draw_shadow_card(draw, (MARGIN, y_top, W - MARGIN, y_top + 454), radius=20, fill=CARD_BG)
+        draw.rounded_rectangle((MARGIN, y_top, W - MARGIN, y_top + 10), radius=4, fill=col)
+        draw.text((MARGIN + 34, y_top + 26), label, font=_font(23, bold=True), fill=col)
+        draw.text((W - MARGIN - 310, y_top + 30), "ÚLT. 10", font=_font(20, bold=True), fill=MUTED)
+        draw.text((W - MARGIN - 140, y_top + 30), "RACHA", font=_font(20, bold=True), fill=MUTED)
+        ry = y_top + 72
+        for idx_t, t in enumerate(items[:5], 1):
+            draw.line((MARGIN + 32, ry, W - MARGIN - 32, ry), fill=LINE, width=1)
+            draw.text((MARGIN + 34, ry + 20), f"{idx_t}.", font=_font(26, bold=True, serif=True), fill=col if idx_t == 1 else MUTED)
+            draw.text((MARGIN + 84, ry + 18), f"{t['tricode']}  ·  {t['name']} ({t['record']})", font=_font(28, bold=True), fill=INK)
+            draw.text((W - MARGIN - 304, ry + 20), str(t["l10"]), font=_font(28, bold=True), fill=INK)
+            _draw_pill(draw, W - MARGIN - 144, ry + 12, str(t["streak_es"]), bg=bg_tint, fg=col, size=22, pad_x=18, pad_y=8)
+            ry += 74
+
+    p4 = out_dir / "slide_04.jpg"
+    _save_jpeg(img, p4)
+    paths.append(p4)
+
+    # ---- Slide 5: Este vs Oeste + top 3 ataques/defensas ----
+    img, draw = _new_chrome("EL ACTA · ESTE VS. OESTE", date_label, 5, total)
+    draw.text((MARGIN, 180), "El pulso entre conferencias", font=_font(44, bold=True, serif=True), fill=INK)
+
+    confs = data.get("conferences") or {}
+    col_gap = 28
+    cw = (inner_w - col_gap) // 2
+    for ci, (cname, accent_c) in enumerate((("Este", ACCENT), ("Oeste", "#2F5D4B"))):
+        cd = confs.get(cname) or {}
+        cx0 = MARGIN + ci * (cw + col_gap)
+        _draw_shadow_card(draw, (cx0, 260, cx0 + cw, 670), radius=20, fill=CARD_BG)
+        draw.rounded_rectangle((cx0, 260, cx0 + cw, 272), radius=4, fill=accent_c)
+        draw.text((cx0 + 32, 294), cname.upper(), font=_font(28, bold=True), fill=accent_c)
+        draw.text((cx0 + 32, 344), _fmt_es_num(cd.get("diff_pg", 0), 1, signed=True), font=_font(72, bold=True, serif=True), fill=INK)
+        draw.text((cx0 + 32, 434), "diferencial medio (pts/PJ)", font=_font(21), fill=MUTED)
+        draw.line((cx0 + 32, 478, cx0 + cw - 32, 478), fill=LINE, width=1)
+        draw.text((cx0 + 32, 498), f"Ataque: {_fmt_es_num(cd.get('pf_pg', 0), 1)}   ·   Def.: {_fmt_es_num(cd.get('pa_pg', 0), 1)}", font=_font(23, bold=True), fill=INK)
+        cq = cd.get("quadrants") or {}
+        draw.text((cx0 + 32, 548), f"Élite: {cq.get('elite', 0)}  ·  Pólvora: {cq.get('polvora', 0)}", font=_font(22), fill=MUTED)
+        draw.text((cx0 + 32, 588), f"Cerrojo: {cq.get('cerrojo', 0)}  ·  En obras: {cq.get('obras', 0)}", font=_font(22), fill=MUTED)
+
+    for ci, (hdr, items, metric_key, accent_c) in enumerate((
+        ("TOP 3 ATAQUES (PTS / PJ)", data.get("top_offense") or [], "pf_pg", ACCENT),
+        ("TOP 3 DEFENSAS (ENCAJADOS / PJ)", data.get("top_defense") or [], "pa_pg", "#2F5D4B"),
+    )):
+        y_top = 716 + ci * 260
+        _draw_shadow_card(draw, (MARGIN, y_top, W - MARGIN, y_top + 230), radius=20, fill=CARD_BG)
+        draw.text((MARGIN + 34, y_top + 22), hdr, font=_font(22, bold=True), fill=accent_c)
+        ry = y_top + 66
+        for rk, t in enumerate(items[:3], 1):
+            draw.line((MARGIN + 32, ry - 4, W - MARGIN - 32, ry - 4), fill=LINE, width=1)
+            draw.text((MARGIN + 36, ry + 8), f"{rk}.  {t['tricode']} · {t['name']}", font=_font(29, bold=True), fill=INK)
+            val_s = _fmt_es_num(t.get(metric_key, 0), 1)
+            vf = _font(32, bold=True, serif=True)
+            vw = _text_w(draw, val_s, vf)
+            draw.text((W - MARGIN - 36 - vw, ry + 6), val_s, font=vf, fill=accent_c)
+            ry += 52
+
+    p5 = out_dir / "slide_05.jpg"
+    _save_jpeg(img, p5)
+    paths.append(p5)
+
+    _write_manifest(out_dir, "mapa", target_date, paths)
+    return paths
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description="Genera carruseles 4:5 (JPEG) para daily, lupa y previa.")
-    parser.add_argument("--slot", required=True, choices=("daily", "lupa", "previa", "historico", "balance"))
+    parser.add_argument("--slot", required=True, choices=("daily", "lupa", "previa", "historico", "balance", "mapa"))
     parser.add_argument("--date", required=True, help="Fecha YYYY-MM-DD")
     args = parser.parse_args()
 
@@ -1097,6 +1466,8 @@ def main() -> int:
         paths = build_historico_carousel(args.date)
     elif args.slot == "balance":
         paths = build_balance_carousel(args.date)
+    elif args.slot == "mapa":
+        paths = build_mapa_carousel(args.date)
     else:
         paths = build_previa_carousel(args.date)
 

@@ -1155,9 +1155,212 @@ def build_balance_reel_mp4(
         return _encode_frames_to_mp4(frames, out_mp4, slide_seconds, fade_seconds, transition, fps)
 
 
+
+
+def _mapa_fmt_es(val, decimals: int = 1, signed: bool = False) -> str:
+    try:
+        n = float(val)
+    except Exception:
+        return "0"
+    s = f"{abs(n):.{decimals}f}".replace(".", ",")
+    if n < 0 and float(f"{abs(n):.{decimals}f}") > 0:
+        return f"−{s}"
+    if signed and n > 0 and float(f"{abs(n):.{decimals}f}") > 0:
+        return f"+{s}"
+    return s
+
+
+def build_mapa_reel_mp4(
+    target_date: str,
+    slide_seconds: float = 3.8,
+    fade_seconds: float = 0.4,
+    transition: str = "smoothleft",
+    fps: int = 30,
+    keep_frames: bool = False,
+) -> Path:
+    from core.renderer.carousel_4x5 import MAPA_QUAD_COLORS, MAPA_QUAD_TINTS, draw_mapa_scatter
+
+    if not shutil.which("ffmpeg"):
+        raise RuntimeError("No se encontró 'ffmpeg' en PATH.")
+    if fade_seconds <= 0 or fade_seconds >= slide_seconds / 2:
+        raise ValueError("fade_seconds debe ser > 0 y menor que la mitad de slide_seconds.")
+
+    slot_dir = CONTENT_DIR / "nba" / "_mapa" / target_date
+    json_path = slot_dir / "mapa.json"
+    if not json_path.is_file():
+        raise FileNotFoundError(f"No existe {json_path}")
+
+    data = json.loads(json_path.read_text(encoding="utf-8"))
+    fonts = _load_fonts()
+    date_label = str(data.get("display_date_es") or _format_date_es(target_date))
+    out_mp4 = slot_dir / "mapa_9x16.mp4"
+    total = 5
+
+    with tempfile.TemporaryDirectory(prefix="el_acta_mapa_") as td:
+        tmp = Path(td)
+        frames: list[Path] = []
+
+        # Frame 1: Portada
+        canvas, draw, mx, iw = _new_chrome(
+            "EL ACTA · EL MAPA NBA", date_label, "El Mapa NBA",
+            f"30 equipos · media {_mapa_fmt_es(data.get('avg_ppg', 115), 1)} pts/PJ",
+            1, total, fonts,
+        )
+        _draw_shadow_card(draw, mx, 250, mx + iw, 1480)
+        draw.rectangle((mx, 250, mx + iw, 262), fill=ACCENT)
+        _draw_pill(draw, CANVAS_W / 2, 306, f"30 EQUIPOS · {data.get('min_gp', 0)}–{data.get('max_gp', 0)} PJ", fonts["pill"], fill=HIGHLIGHT_BG, outline=ACCENT, text_fill=ACCENT)
+
+        qc = data.get("quadrant_counts") or {}
+        qex = data.get("quadrant_examples") or {}
+        quads = [
+            ("cerrojo", "CERROJO", "Menos ataque · más defensa"),
+            ("elite", "ÉLITE", "Más ataque · más defensa"),
+            ("obras", "EN OBRAS", "Bajo la media en ambos"),
+            ("polvora", "PÓLVORA", "Más ataque · peor defensa"),
+        ]
+        gap = 24
+        qw = (iw - 76 - gap) // 2
+        for iq, (qk, qt, qd) in enumerate(quads):
+            col, row = iq % 2, iq // 2
+            qx0 = mx + 38 + col * (qw + gap)
+            qy0 = 408 + row * 282
+            draw.rounded_rectangle((qx0, qy0, qx0 + qw, qy0 + 252), radius=22, fill=MAPA_QUAD_TINTS[qk], outline=LINE, width=2)
+            draw.rounded_rectangle((qx0, qy0, qx0 + 12, qy0 + 252), radius=4, fill=MAPA_QUAD_COLORS[qk])
+            draw.text((qx0 + 30, qy0 + 24), qt, font=_bal_font(25, bold=True), fill=MAPA_QUAD_COLORS[qk])
+            _draw_centered_text(draw, qx0 + qw / 2 + 6, qy0 + 68, str(qc.get(qk, 0)), _bal_font(96, bold=True, serif=True), INK)
+            _draw_centered_text(draw, qx0 + qw / 2 + 6, qy0 + 178, _fit_text(draw, qd, _bal_font(20), qw - 40), _bal_font(20), MUTED)
+            _draw_centered_text(draw, qx0 + qw / 2 + 6, qy0 + 208, _fit_text(draw, " · ".join(qex.get(qk) or []), _bal_font(22, bold=True), qw - 40), _bal_font(22, bold=True), INK)
+
+        draw.rounded_rectangle((mx + 38, 1002, mx + iw - 38, 1096), radius=18, fill=SOFT_BG, outline=LINE, width=2)
+        _draw_centered_text(draw, CANVAS_W / 2, 1030, f"MEDIA LIGA: {_mapa_fmt_es(data.get('avg_ppg', 115), 1)} PTS / PJ", _bal_font(29, bold=True), INK)
+
+        ny = 1140
+        for ln in _bal_wrap(draw, str(data.get("note") or ""), _bal_font(29), iw - 84, 5):
+            _draw_centered_text(draw, CANVAS_W / 2, ny, ln, _bal_font(29), MUTED)
+            ny += 44
+        f1 = tmp / "frame_01.png"
+        canvas.save(f1)
+        frames.append(f1)
+
+        # Frame 2: Gráfico de dispersión 30 equipos
+        canvas, draw, mx, iw = _new_chrome(
+            "EL ACTA · ATAQUE VS. DEFENSA", date_label, "Ataque vs. Defensa",
+            "Arriba derecha: Élite · Abajo izquierda: En obras",
+            2, total, fonts,
+        )
+        _draw_shadow_card(draw, mx, 260, mx + iw, 1465)
+        draw_mapa_scatter(draw, data, (mx + 12, 286, mx + iw - 12, 1435))
+        f2 = tmp / "frame_02.png"
+        canvas.save(f2)
+        frames.append(f2)
+
+        # Frame 3: Margen real vs esperado
+        canvas, draw, mx, iw = _new_chrome(
+            "EL ACTA · MARGEN VS. VICTORIAS", date_label, "Real vs. esperado",
+            "Victorias reales frente a lo que indica su diferencial de puntos",
+            3, total, fonts,
+        )
+        for ci, (lbl, items, col, tint) in enumerate((
+            ("POR ENCIMA DE SU MARGEN", data.get("overperformers") or [], "#2F5D4B", "#EAEFE9"),
+            ("POR DEBAJO DE SU MARGEN", data.get("underperformers") or [], ACCENT, "#F4EAE3"),
+        )):
+            y0 = 266 + ci * 612
+            _draw_shadow_card(draw, mx, y0, mx + iw, y0 + 572)
+            draw.rectangle((mx, y0, mx + iw, y0 + 12), fill=col)
+            draw.text((mx + 34, y0 + 30), lbl, font=fonts["kicker"], fill=col)
+            draw.text((mx + iw - 350, y0 + 32), "REAL   ESP.   DIF.", font=_bal_font(20, bold=True), fill=MUTED)
+            ry = y0 + 82
+            for t in items[:4]:
+                draw.line((mx + 32, ry, mx + iw - 32, ry), fill=LINE, width=1)
+                draw.text((mx + 36, ry + 26), f"{t['tricode']} · {t['name']}", font=_bal_font(34, bold=True), fill=INK)
+                draw.text((mx + 36, ry + 72), f"{t['conf']}  ·  dif. {_mapa_fmt_es(t['diff'], 1, signed=True)}", font=fonts["row_meta"], fill=MUTED)
+                draw.text((mx + iw - 355, ry + 34), str(t["record"]), font=_bal_font(32, bold=True), fill=INK)
+                draw.text((mx + iw - 245, ry + 34), _mapa_fmt_es(t["exp_w"], 1), font=_bal_font(32), fill=MUTED)
+                _draw_pill(draw, mx + iw - 92, ry + 26, _mapa_fmt_es(t["luck"], 1, signed=True), _bal_font(25, bold=True), fill=tint, outline=col, text_fill=col, pad_x=18, height=50)
+                ry += 118
+        f3 = tmp / "frame_03.png"
+        canvas.save(f3)
+        frames.append(f3)
+
+        # Frame 4: Termómetro L10 y rachas
+        canvas, draw, mx, iw = _new_chrome(
+            "EL ACTA · TERMÓMETRO NBA", date_label, "Rachas y forma",
+            "Balance en los últimos 10 partidos y racha actual",
+            4, total, fonts,
+        )
+        for ci, (lbl, items, col, tint) in enumerate((
+            ("MÁS CALIENTES", data.get("hot_teams") or [], "#2F5D4B", "#EAEFE9"),
+            ("MÁS FRÍOS", data.get("cold_teams") or [], ACCENT, "#F4EAE3"),
+        )):
+            y0 = 266 + ci * 612
+            _draw_shadow_card(draw, mx, y0, mx + iw, y0 + 572)
+            draw.rectangle((mx, y0, mx + iw, y0 + 12), fill=col)
+            draw.text((mx + 34, y0 + 30), lbl, font=fonts["kicker"], fill=col)
+            ry = y0 + 82
+            for idx_t, t in enumerate(items[:5], 1):
+                draw.line((mx + 32, ry, mx + iw - 32, ry), fill=LINE, width=1)
+                draw.text((mx + 36, ry + 28), f"{idx_t}.", font=_bal_font(30, bold=True, serif=True), fill=col if idx_t == 1 else MUTED)
+                draw.text((mx + 92, ry + 24), _fit_text(draw, f"{t['tricode']} · {t['name']} ({t['record']})", _bal_font(32, bold=True), 490), font=_bal_font(32, bold=True), fill=INK)
+                draw.text((mx + iw - 270, ry + 26), str(t["l10"]), font=_bal_font(32, bold=True), fill=INK)
+                _draw_pill(draw, mx + iw - 92, ry + 18, str(t["streak_es"]), _bal_font(24, bold=True), fill=tint, outline=col, text_fill=col, pad_x=18, height=48)
+                ry += 94
+        f4 = tmp / "frame_04.png"
+        canvas.save(f4)
+        frames.append(f4)
+
+        # Frame 5: Este vs Oeste + top 3 ataques/defensas
+        canvas, draw, mx, iw = _new_chrome(
+            "EL ACTA · ESTE VS. OESTE", date_label, "Este vs. Oeste",
+            "Balance completo con los 30 equipos en la web",
+            5, total, fonts,
+        )
+        confs = data.get("conferences") or {}
+        cw = (iw - 24) // 2
+        for ci, (cname, col) in enumerate((("Este", ACCENT), ("Oeste", "#2F5D4B"))):
+            cd = confs.get(cname) or {}
+            cx0 = mx + ci * (cw + 24)
+            _draw_shadow_card(draw, cx0, 266, cx0 + cw, 742)
+            draw.rectangle((cx0, 266, cx0 + cw, 278), fill=col)
+            _draw_centered_text(draw, cx0 + cw / 2, 306, cname.upper(), _bal_font(30, bold=True), col)
+            _draw_centered_text(draw, cx0 + cw / 2, 366, _mapa_fmt_es(cd.get("diff_pg", 0), 1, signed=True), _bal_font(96, bold=True, serif=True), INK)
+            _draw_centered_text(draw, cx0 + cw / 2, 488, "dif. medio pts/PJ", _bal_font(23), MUTED)
+            draw.line((cx0 + 30, 536, cx0 + cw - 30, 536), fill=LINE, width=2)
+            _draw_centered_text(draw, cx0 + cw / 2, 560, f"ATQ {_mapa_fmt_es(cd.get('pf_pg', 0), 1)} · DEF {_mapa_fmt_es(cd.get('pa_pg', 0), 1)}", _bal_font(24, bold=True), INK)
+            cq = cd.get("quadrants") or {}
+            _draw_centered_text(draw, cx0 + cw / 2, 616, f"Élite {cq.get('elite', 0)} · Pólv. {cq.get('polvora', 0)}", _bal_font(22), MUTED)
+            _draw_centered_text(draw, cx0 + cw / 2, 658, f"Cerrojo {cq.get('cerrojo', 0)} · Obras {cq.get('obras', 0)}", _bal_font(22), MUTED)
+
+        for ci, (hdr, items, mk, col) in enumerate((
+            ("TOP 3 ATAQUES (PTS / PJ)", data.get("top_offense") or [], "pf_pg", ACCENT),
+            ("TOP 3 DEFENSAS (ENCAJADOS / PJ)", data.get("top_defense") or [], "pa_pg", "#2F5D4B"),
+        )):
+            y0 = 786 + ci * 356
+            _draw_shadow_card(draw, mx, y0, mx + iw, y0 + 322)
+            draw.text((mx + 34, y0 + 26), hdr, font=fonts["kicker"], fill=col)
+            ry = y0 + 78
+            for rk, t in enumerate(items[:3], 1):
+                draw.line((mx + 32, ry, mx + iw - 32, ry), fill=LINE, width=1)
+                draw.text((mx + 36, ry + 18), f"{rk}.  {t['tricode']} · {t['name']}", font=_bal_font(34, bold=True), fill=INK)
+                vs = _mapa_fmt_es(t.get(mk, 0), 1)
+                vw = draw.textlength(vs, font=_bal_font(38, bold=True, serif=True))
+                draw.text((mx + iw - 36 - vw, ry + 16), vs, font=_bal_font(38, bold=True, serif=True), fill=col)
+                ry += 74
+        f5 = tmp / "frame_05.png"
+        canvas.save(f5)
+        frames.append(f5)
+
+        if keep_frames:
+            dbg_dir = slot_dir / "_reel_frames"
+            dbg_dir.mkdir(parents=True, exist_ok=True)
+            for fp in frames:
+                shutil.copy2(fp, dbg_dir / fp.name)
+
+        return _encode_frames_to_mp4(frames, out_mp4, slide_seconds, fade_seconds, transition, fps)
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description="Generar vídeo vertical 9:16 propio para La lupa o La previa.")
-    parser.add_argument("--slot", choices=["lupa", "previa", "balance"], required=True)
+    parser.add_argument("--slot", choices=["lupa", "previa", "balance", "mapa"], required=True)
     parser.add_argument("--date", required=True, help="Fecha YYYY-MM-DD (jornada en lupa, fecha previa en previa)")
     parser.add_argument("--slide-seconds", type=float, default=3.6)
     parser.add_argument("--fade-seconds", type=float, default=0.4)
@@ -1178,6 +1381,15 @@ def main() -> int:
     elif args.slot == "balance":
         build_balance_reel_mp4(
             week_end=args.date,
+            slide_seconds=args.slide_seconds,
+            fade_seconds=args.fade_seconds,
+            transition=args.transition,
+            fps=args.fps,
+            keep_frames=args.keep_frames,
+        )
+    elif args.slot == "mapa":
+        build_mapa_reel_mp4(
+            target_date=args.date,
             slide_seconds=args.slide_seconds,
             fade_seconds=args.fade_seconds,
             transition=args.transition,
