@@ -19,7 +19,7 @@ CONTENT_DIR = ROOT_DIR / "content"
 STATE_PATH = ROOT_DIR / "state" / "published.json"
 MADRID_TZ = ZoneInfo("Europe/Madrid")
 
-VALID_SLOTS = ("daily", "lupa", "previa", "historico", "balance", "mapa", "oficial")
+VALID_SLOTS = ("daily", "lupa", "previa", "historico", "balance", "mapa", "oficial", "parte")
 VALID_MODES = ("carousel", "reels")
 MAX_CAPTION_LEN = 2200
 MAX_CAROUSEL_ITEMS = 10
@@ -67,6 +67,8 @@ def _default_video_relpath(slot: str, target_date: str) -> str:
         return f"/nba/mapa/{target_date}/mapa_9x16.mp4"
     if slot == "oficial":
         return f"/nba/oficial/{target_date}/oficial_9x16.mp4"
+    if slot == "parte":
+        return f"/nba/parte/{target_date}/parte_9x16.mp4"
     return f"/nba/previa/{target_date}/previa_9x16.mp4"
 
 
@@ -100,6 +102,11 @@ def _default_carousel_dir_and_rel(slot: str, target_date: str) -> tuple[Path, st
         return (
             CONTENT_DIR / "nba" / "_oficial" / target_date / "carousel",
             f"/nba/oficial/{target_date}/carousel",
+        )
+    if slot == "parte":
+        return (
+            CONTENT_DIR / "nba" / "_parte" / target_date / "carousel",
+            f"/nba/parte/{target_date}/carousel",
         )
     return (
         CONTENT_DIR / "nba" / "_previews" / target_date / "carousel",
@@ -327,6 +334,44 @@ def build_caption_from_oficial(oficial_path: Path, target_date: str) -> str:
     web_url = f"Registro verificado: {base}/nba/oficial/{target_date}/index.html" if base else None
     return _finalize_caption("\n".join(lines), web_url)
 
+
+
+
+def build_caption_from_parte(parte_path: Path, target_date: str) -> str:
+    data = json.loads(parte_path.read_text(encoding="utf-8"))
+    dlabel = _clean_single_line(data.get("display_date_es") or target_date)
+    cnt = data.get("counts") or {}
+    lines = [
+        f"EL ACTA · PARTE MÉDICO NBA ({dlabel})",
+        f"{cnt.get('games', 0)} partidos · {cnt.get('out', 0)} bajas · {cnt.get('watch', 0)} en seguimiento.",
+        "",
+    ]
+    used = sum(len(x) + 1 for x in lines)
+    budget = 1780
+    for g in data.get("games") or []:
+        all_p = (g.get("away_injuries") or []) + (g.get("home_injuries") or [])
+        hdr = f"• {g.get('matchup', '')} ({g.get('tipoff_es', '')})"
+        if not all_p and not (g.get("returned") or []):
+            block = f"{hdr}: sin parte."
+        else:
+            all_p.sort(key=lambda x: (x.get("status_prio", 9), -float(x.get("impact_score") or 0.0)))
+            top = [f"{p['name']} ({p['team']}, {p['status_es']})" for p in all_p[:4]]
+            rest = len(all_p) - len(top)
+            tail = f" +{rest} en carrusel/web" if rest > 0 else ""
+            block = f"{hdr}: {', '.join(top)}{tail}."
+            if g.get("returned"):
+                rn = ", ".join(r["name"] for r in g["returned"])
+                block += f" Salen del parte: {rn}."
+        if used + len(block) + 1 > budget:
+            lines.append("…resto de partidos en el carrusel y la web.")
+            break
+        lines.append(block)
+        used += len(block) + 1
+    src_name = _clean_single_line(data.get("source_name") or "ESPN NBA Injuries")
+    lines.extend(["", f"Fuente: {src_name}. Sin rumores ni plazos no oficiales."])
+    base = _site_base()
+    web_url = f"Parte completo: {base}/nba/parte/{target_date}/index.html" if base else None
+    return _finalize_caption("\n".join(lines), web_url)
 
 
 def load_state() -> dict[str, Any]:
@@ -736,6 +781,14 @@ def main() -> int:
             print(f"ERROR: no existe {of_json}", file=sys.stderr)
             return 1
         caption = build_caption_from_oficial(of_json, args.date)
+    elif args.slot == "parte":
+        pm_dir = CONTENT_DIR / "nba" / "_parte" / args.date
+        local_video = pm_dir / "parte_9x16.mp4"
+        pm_json = pm_dir / "parte.json"
+        if not pm_json.exists():
+            print(f"ERROR: no existe {pm_json}", file=sys.stderr)
+            return 1
+        caption = build_caption_from_parte(pm_json, args.date)
     else:
         previa_json = previa_dir / "previa.json"
         if previa_json.exists():

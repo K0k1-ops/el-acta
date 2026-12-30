@@ -1654,9 +1654,240 @@ def build_oficial_carousel(bundle_id: str) -> list[Path]:
     return [p1]
 
 
+
+def _pm_font(size: int, bold: bool = False, serif: bool = False) -> ImageFont.FreeTypeFont:
+    fp = _resolve_font_path(bold=bold, serif=serif)
+    return ImageFont.truetype(fp, size) if fp else ImageFont.load_default()
+
+def _pm_fit(draw: ImageDraw.ImageDraw, text: str, font: Any, max_w: int) -> str:
+    t = " ".join(str(text or "").split())
+    if draw.textlength(t, font=font) <= max_w:
+        return t
+    while len(t) > 1 and draw.textlength(t + "…", font=font) > max_w:
+        t = t[:-1].rstrip()
+    return t + "…"
+
+def _pm_wrap(draw: ImageDraw.ImageDraw, text: str, font: Any, max_w: int, max_lines: int = 2) -> list[str]:
+    words = " ".join(str(text or "").split()).split()
+    if not words:
+        return []
+    lines: list[str] = []
+    cur = words[0]
+    for w in words[1:]:
+        cand = f"{cur} {w}"
+        if draw.textlength(cand, font=font) <= max_w:
+            cur = cand
+        else:
+            lines.append(cur)
+            cur = w
+    lines.append(cur)
+    if len(lines) > max_lines:
+        lines = lines[:max_lines]
+        lines[-1] = _pm_fit(draw, lines[-1] + " …", font, max_w)
+    return lines
+
+def _pm_colors(status_key: str) -> tuple[str, str]:
+    if status_key in ("out", "suspended"):
+        return ("#B33A22", "#FFFFFF")
+    if status_key in ("doubtful", "questionable", "day_to_day"):
+        return ("#9A6316", "#FFFFFF")
+    if status_key in ("probable", "returned"):
+        return ("#2F5D4B", "#FFFFFF")
+    return ("#5A554E", "#FFFFFF")
+
+def _pm_pill(draw: ImageDraw.ImageDraw, x: int, y: int, text: str, bg: str, fg: str, font: Any, pad_x: int = 12, h: int = 28) -> int:
+    tw = int(draw.textlength(text, font=font))
+    w = tw + pad_x * 2
+    draw.rounded_rectangle([x, y, x + w, y + h], radius=h // 2, fill=bg)
+    draw.text((x + pad_x, y + (h - font.size) // 2 - 2), text, font=font, fill=fg)
+    return w
+
+def _pm_chrome(title_right: str, idx: int, total: int, footer_left: str) -> tuple[Image.Image, ImageDraw.ImageDraw]:
+    img = Image.new("RGB", (W, H), PAPER)
+    d = ImageDraw.Draw(img)
+    d.rectangle([0, 0, W, 10], fill=ACCENT)
+    f_ey = _pm_font(20, bold=True)
+    d.text((MARGIN, 46), "EL ACTA  ·  PARTE MÉDICO  ·  NBA", font=f_ey, fill=ACCENT)
+    rt = _pm_fit(d, title_right, _pm_font(20), 340)
+    d.text((W - MARGIN - d.textlength(rt, font=_pm_font(20)), 46), rt, font=_pm_font(20), fill=MUTED)
+    d.line([(MARGIN, 88), (W - MARGIN, 88)], fill=LINE, width=2)
+    d.line([(MARGIN, 1264), (W - MARGIN, 1264)], fill=LINE, width=2)
+    d.text((MARGIN, 1282), footer_left, font=_pm_font(19), fill=MUTED)
+    pg = f"{idx} / {total}"
+    d.text((W - MARGIN - d.textlength(pg, font=_pm_font(20, bold=True)), 1281), pg, font=_pm_font(20, bold=True), fill=INK)
+    return img, d
+
+def _draw_parte_cover(data: dict[str, Any], total: int) -> Image.Image:
+    dlabel = str(data.get("display_date_es") or data.get("date") or "")
+    img, d = _pm_chrome(dlabel, 1, total, "Fuente: ESPN NBA Injuries (datos estructurados, sin especulación)")
+    cnt = data.get("counts") or {}
+    f_h = _pm_font(54, bold=True, serif=True)
+    y = 112
+    for ln in _pm_wrap(d, str(data.get("headline") or "Parte médico NBA"), f_h, W - 2 * MARGIN, 2):
+        d.text((MARGIN, y), ln, font=f_h, fill=INK); y += 64
+    f_n = _pm_font(23)
+    for ln in _pm_wrap(d, str(data.get("note") or ""), f_n, W - 2 * MARGIN, 2):
+        d.text((MARGIN, y + 6), ln, font=f_n, fill=MUTED); y += 32
+
+    kpis = [("PARTIDOS", cnt.get("games", 0), INK), ("BAJAS", cnt.get("out", 0), ACCENT), ("SEGUIMIENTO", cnt.get("watch", 0), "#9A6316")]
+    if cnt.get("returned", 0):
+        kpis.append(("SALIDAS", cnt.get("returned", 0), "#2F5D4B"))
+    gap = 20
+    kw = (W - 2 * MARGIN - gap * (len(kpis) - 1)) // len(kpis)
+    ky = 344
+    for i, (lbl, val, col) in enumerate(kpis):
+        x0 = MARGIN + i * (kw + gap)
+        d.rounded_rectangle([x0, ky, x0 + kw, ky + 112], radius=16, fill=CARD_BG, outline=LINE, width=2)
+        d.text((x0 + 22, ky + 16), lbl, font=_pm_font(17, bold=True), fill=MUTED)
+        d.text((x0 + 22, ky + 42), str(val), font=_pm_font(52, bold=True, serif=True), fill=col)
+
+    cx0, cy0, cx1, cy1 = MARGIN, 486, W - MARGIN, 1068
+    d.rounded_rectangle([cx0, cy0, cx1, cy1], radius=22, fill=CARD_BG, outline=LINE, width=2)
+    hero = data.get("hero_player") or {}
+    if hero.get("name"):
+        d.text((cx0 + 36, cy0 + 34), "DESTACADO EN EL PARTE", font=_pm_font(19, bold=True), fill=MUTED)
+        sbg, sfg = _pm_colors("out" if "BAJA" in str(hero.get("status_es")) or "SANCI" in str(hero.get("status_es")) else "day_to_day")
+        pw = _pm_pill(d, cx0 + 36, cy0 + 72, str(hero.get("status_es") or "EN PARTE"), sbg, sfg, _pm_font(18, bold=True), 16, 36)
+        dl = str(hero.get("delta_es") or "")
+        if dl and dl not in ("SIGUE", "EN PARTE"):
+            _pm_pill(d, cx0 + 48 + pw, cy0 + 72, dl, SOFT_BG, INK, _pm_font(17, bold=True), 14, 36)
+        hy = cy0 + 132
+        f_hn = _pm_font(52, bold=True, serif=True)
+        for ln in _pm_wrap(d, str(hero["name"]), f_hn, 490, 2):
+            d.text((cx0 + 36, hy), ln, font=f_hn, fill=INK); hy += 58
+        d.text((cx0 + 36, hy + 8), str(hero.get("team") or ""), font=_pm_font(24, bold=True), fill=ACCENT)
+        hy += 50
+        for ln in _pm_wrap(d, str(hero.get("reason_es") or ""), _pm_font(28, bold=True), 490, 2):
+            d.text((cx0 + 36, hy), ln, font=_pm_font(28, bold=True), fill=INK); hy += 36
+        sl = str(((hero.get("stats") or {}).get("label_es")) or "")
+        if sl:
+            for ln in _pm_wrap(d, sl, _pm_font(21), 490, 2):
+                d.text((cx0 + 36, hy + 18), ln, font=_pm_font(21), fill=MUTED); hy += 28
+        hp = str(hero.get("headshot_file") or "")
+        rgba = _load_rgba_fit(hp, 400, 520) if hp else None
+        if rgba is not None:
+            px = cx1 - 24 - rgba.width - (400 - rgba.width) // 2
+            py = cy1 - rgba.height
+            img.paste(rgba, (px, py), rgba)
+        else:
+            d.rounded_rectangle([cx1 - 360, cy0 + 96, cx1 - 48, cy1 - 96], radius=18, fill=SOFT_BG, outline=LINE, width=2)
+            tri = str(hero.get("team") or "NBA")
+            ft = _pm_font(92, bold=True, serif=True)
+            d.text((cx1 - 204 - d.textlength(tri, font=ft) // 2, cy0 + 230), tri, font=ft, fill=ACCENT)
+    else:
+        d.text((cx0 + 40, cy0 + 260), "Sin novedades en el parte de hoy.", font=_pm_font(34, bold=True, serif=True), fill=INK)
+
+    games = data.get("games") or []
+    d.text((MARGIN, 1094), f"JORNADA · {len(games)} PARTIDOS", font=_pm_font(18, bold=True), fill=MUTED)
+    px, py = MARGIN, 1130
+    f_gp = _pm_font(19, bold=True)
+    for g in games[:10]:
+        lbl = f"{g['matchup']} · {g.get('tipoff_es', '').replace(' CET', '').replace(' CEST', '')}".rstrip(" ·")
+        tw = int(d.textlength(lbl, font=f_gp)) + 26
+        if px + tw > W - MARGIN:
+            px, py = MARGIN, py + 44
+        if py > 1210:
+            break
+        d.rounded_rectangle([px, py, px + tw, py + 36], radius=10, fill=SOFT_BG, outline=LINE, width=1)
+        d.text((px + 13, py + 7), lbl, font=f_gp, fill=INK)
+        px += tw + 12
+    return img
+
+def _draw_game_block(d: ImageDraw.ImageDraw, g: dict[str, Any], y0: int, h: int, compact: bool) -> None:
+    d.rounded_rectangle([MARGIN, y0, W - MARGIN, y0 + h], radius=20, fill=CARD_BG, outline=LINE, width=2)
+    hh = 68 if compact else 96
+    d.rounded_rectangle([MARGIN, y0, W - MARGIN, y0 + hh], radius=20, fill=SOFT_BG)
+    d.rectangle([MARGIN, y0 + hh - 20, W - MARGIN, y0 + hh], fill=SOFT_BG)
+    d.line([(MARGIN, y0 + hh), (W - MARGIN, y0 + hh)], fill=LINE, width=2)
+    fm = _pm_font(32 if compact else 42, bold=True, serif=True)
+    d.text((MARGIN + 28, y0 + (14 if compact else 24)), str(g.get("matchup") or ""), font=fm, fill=INK)
+    tip = str(g.get("tipoff_es") or "")
+    ft = _pm_font(20 if compact else 24, bold=True)
+    d.text((W - MARGIN - 28 - d.textlength(tip, font=ft), y0 + (22 if compact else 32)), tip, font=ft, fill=ACCENT)
+
+    ai = g.get("away_injuries") or []
+    hi = g.get("home_injuries") or []
+    ret = g.get("returned") or []
+    ret_h = 50 if (ret and not compact) else (38 if ret else 0)
+    col_top = y0 + hh + 16
+    col_bot = y0 + h - ret_h - 14
+    mid = W // 2
+    d.line([(mid, col_top), (mid, col_bot)], fill=LINE, width=1)
+    row_h = 62 if compact else 78
+    max_rows = max(1, (col_bot - col_top - 42) // row_h)
+    f_ch = _pm_font(20 if compact else 23, bold=True)
+    f_nm = _pm_font(20 if compact else 23, bold=True)
+    f_rs = _pm_font(16 if compact else 18)
+    f_pl = _pm_font(13 if compact else 15, bold=True)
+
+    for cx, cw, label, plist in (
+        (MARGIN + 24, mid - MARGIN - 40, f"{g.get('away_name', g.get('away', ''))} ({len(ai)})", ai),
+        (mid + 20, W - MARGIN - mid - 44, f"{g.get('home_name', g.get('home', ''))} ({len(hi)})", hi),
+    ):
+        d.text((cx, col_top), _pm_fit(d, label, f_ch, cw), font=f_ch, fill=INK)
+        ry = col_top + 38
+        if not plist:
+            d.text((cx, ry + 8), "Sin jugadores en el parte.", font=f_rs, fill=MUTED)
+            continue
+        show = plist[:max_rows]
+        if len(plist) > max_rows:
+            show = plist[: max_rows - 1]
+        for pl in show:
+            bg, fg = _pm_colors(str(pl.get("status_key") or ""))
+            pw = _pm_pill(d, cx, ry, str(pl.get("status_es") or ""), bg, fg, f_pl, 9, 22 if compact else 25)
+            dl = str(pl.get("delta_es") or "")
+            if dl and dl not in ("SIGUE", "EN PARTE"):
+                d_txt = _pm_fit(d, dl, f_pl, max(60, cw - pw - 10))
+                d.text((cx + pw + 8, ry + 3), d_txt, font=f_pl, fill=ACCENT)
+            ny = ry + (24 if compact else 28)
+            d.text((cx, ny), _pm_fit(d, str(pl.get("name") or ""), f_nm, cw), font=f_nm, fill=INK)
+            d.text((cx, ny + (21 if compact else 25)), _pm_fit(d, str(pl.get("reason_es") or ""), f_rs, cw), font=f_rs, fill=MUTED)
+            ry += row_h
+        if len(plist) > len(show):
+            d.text((cx, ry + 6), f"+{len(plist) - len(show)} más en web y descripción", font=_pm_font(16, bold=True), fill=ACCENT)
+
+    if ret:
+        ry0 = y0 + h - ret_h
+        d.line([(MARGIN + 20, ry0), (W - MARGIN - 20, ry0)], fill=LINE, width=1)
+        names = ", ".join(f"{r['name']} ({r['team']})" for r in ret)
+        d.text((MARGIN + 28, ry0 + (9 if compact else 14)), _pm_fit(d, f"SALEN DEL PARTE: {names}", _pm_font(17 if compact else 19, bold=True), W - 2 * MARGIN - 56), font=_pm_font(17 if compact else 19, bold=True), fill="#2F5D4B")
+
+def build_parte_carousel(target_date: str) -> list[Path]:
+    slot_dir = CONTENT_DIR / "nba" / "_parte" / target_date
+    data = json.loads((slot_dir / "parte.json").read_text(encoding="utf-8"))
+    games = data.get("games") or []
+    per_slide = 1 if len(games) <= 8 else 2
+    chunks = [games[i : i + per_slide] for i in range(0, len(games), per_slide)] if games else []
+    total = 1 + len(chunks)
+    out_dir = slot_dir / "carousel"
+    out_dir.mkdir(parents=True, exist_ok=True)
+    for old in out_dir.glob("slide_*.jpg"):
+        old.unlink()
+
+    slides: list[Path] = []
+    p1 = out_dir / "slide_01.jpg"
+    _save_jpeg(_draw_parte_cover(data, total), p1)
+    slides.append(p1)
+
+    dlabel = str(data.get("display_date_es") or target_date)
+    for idx, ch in enumerate(chunks, 2):
+        img, d = _pm_chrome(dlabel, idx, total, "El Acta · Parte médico oficial (sin rumores ni fechas fantasy)")
+        if len(ch) == 1:
+            _draw_game_block(d, ch[0], 122, 1106, compact=False)
+        else:
+            _draw_game_block(d, ch[0], 122, 536, compact=True)
+            _draw_game_block(d, ch[1], 688, 536, compact=True)
+        pn = out_dir / f"slide_{idx:02d}.jpg"
+        _save_jpeg(img, pn)
+        slides.append(pn)
+
+    _write_manifest(out_dir, "parte", target_date, slides)
+    return slides
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description="Genera carruseles 4:5 (JPEG) para daily, lupa y previa.")
-    parser.add_argument("--slot", required=True, choices=("daily", "lupa", "previa", "historico", "balance", "mapa", "oficial"))
+    parser.add_argument("--slot", required=True, choices=("daily", "lupa", "previa", "historico", "balance", "mapa", "oficial", "parte"))
     parser.add_argument("--date", required=True, help="Fecha YYYY-MM-DD")
     args = parser.parse_args()
 
@@ -1672,6 +1903,8 @@ def main() -> int:
         paths = build_mapa_carousel(args.date)
     elif args.slot == "oficial":
         paths = build_oficial_carousel(args.date)
+    elif args.slot == "parte":
+        paths = build_parte_carousel(args.date)
     else:
         paths = build_previa_carousel(args.date)
 

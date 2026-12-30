@@ -355,6 +355,45 @@ def _copy_historico(src: Path, dst: Path, date_str: str, noindex: bool) -> dict 
 OFICIAL_DIR_RE = re.compile(r"^\d{4}-\d{2}-\d{2}(?:-\d{2})?$")
 
 
+
+def _list_nba_parte(nba_root: Path | None = None) -> list[tuple[str, Path, dict]]:
+    base = (nba_root or (CONTENT_DIR / "nba")) / "_parte"
+    if not base.is_dir():
+        return []
+    out: list[tuple[str, Path, dict]] = []
+    for entry in sorted(base.iterdir(), reverse=True):
+        jp = entry / "parte.json"
+        if entry.is_dir() and jp.is_file():
+            out.append((entry.name, entry, json.loads(jp.read_text(encoding="utf-8"))))
+    return out
+
+def _render_parte_page(p_date: str, data: dict, slide_names: list[str], noindex: bool = False) -> str:
+    import html as _h
+    meta_rob = '<meta name="robots" content="noindex,nofollow">' if noindex else ""
+    cards = []
+    for g in data.get("games") or []:
+        rows = []
+        for p in (g.get("away_injuries") or []) + (g.get("home_injuries") or []):
+            rows.append(f"<li><strong>{_h.escape(str(p.get('team','')))} · {_h.escape(str(p.get('name','')))}</strong> — <span>{_h.escape(str(p.get('status_es','')))}</span> ({_h.escape(str(p.get('reason_es','')))})</li>")
+        ret = ""
+        if g.get("returned"):
+            rn = ", ".join(_h.escape(f"{r['name']} ({r['team']})") for r in g["returned"])
+            ret = f'<p class="ret">Salen del parte: {rn}</p>'
+        ul = f"<ul>{''.join(rows)}</ul>" if rows else "<p>Sin jugadores en parte.</p>"
+        cards.append(f'<section class="card"><h2>{_h.escape(str(g.get("matchup","")))} <small>{_h.escape(str(g.get("tipoff_es","")))}</small></h2>{ul}{ret}</section>')
+    imgs = "".join(f'<img src="./carousel/{_h.escape(n)}" alt="Parte médico {p_date}">' for n in slide_names)
+    return f"""<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">{meta_rob}
+<title>El Acta · Parte médico {_h.escape(p_date)}</title>
+<style>body{{font-family:system-ui,sans-serif;background:#F6F2E9;color:#181615;max-width:960px;margin:0 auto;padding:24px;line-height:1.5}}
+h1{{margin:0 0 6px}}.sub{{color:#6B655D;margin:0 0 20px}}.card{{background:#FBF8F2;border:1px solid #D8D0C2;border-radius:14px;padding:16px;margin:14px 0}}
+h2{{margin:0 0 10px;font-size:20px}}h2 small{{color:#B33A22;font-size:14px;margin-left:8px}}ul{{margin:0;padding-left:18px}}
+.ret{{color:#2F5D4B;font-weight:600;margin:10px 0 0}}.grid{{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;margin:20px 0}}
+img{{width:100%;border-radius:10px;border:1px solid #D8D0C2}}footer{{color:#6B655D;font-size:13px;margin-top:24px;border-top:1px solid #D8D0C2;padding-top:12px}}</style>
+</head><body><h1>{_h.escape(str(data.get("headline","Parte médico NBA")))}</h1>
+<p class="sub">{_h.escape(str(data.get("display_date_es",p_date)))} · {_h.escape(str(data.get("note","")))}</p>
+<div class="grid">{imgs}</div>{"".join(cards)}
+<footer>El Acta · Fuente: {_h.escape(str(data.get("source_name","ESPN NBA Injuries")))}. Sin rumores ni plazos no oficiales.</footer></body></html>"""
+
 def _list_nba_oficial(nba_root: Path | None = None) -> list[tuple[str, Path, dict]]:
     base = (nba_root or (CONTENT_DIR / "nba")) / "_oficial"
     if not base.is_dir():
@@ -1161,6 +1200,26 @@ def build_site(nba_root: Path | None = None, out_dir: Path | None = None, noinde
                 encoding="utf-8",
             )
         shutil.copytree(of_root / oficial_found[0][0], of_root / "ultima", dirs_exist_ok=True)
+
+    # Parte médico bajo /nba/parte/{date}/ y /nba/parte/ultima/
+    parte_found = _list_nba_parte(nba_root)
+    if parte_found:
+        pm_root = nba_dist / "parte"
+        pm_root.mkdir(parents=True, exist_ok=True)
+        for p_date, p_src, p_data in parte_found:
+            dst_p = pm_root / p_date
+            dst_p.mkdir(parents=True, exist_ok=True)
+            for fname in ("parte.json", "parte.txt", "qa_report.json"):
+                fp = p_src / fname
+                if fp.is_file():
+                    shutil.copy2(fp, dst_p / fname)
+            pc_dir = p_src / "carousel"
+            snames: list[str] = []
+            if pc_dir.is_dir():
+                shutil.copytree(pc_dir, dst_p / "carousel", dirs_exist_ok=True)
+                snames = sorted(p.name for p in pc_dir.glob("slide_*.jpg"))
+            (dst_p / "index.html").write_text(_render_parte_page(p_date, p_data, snames, noindex=noindex), encoding="utf-8")
+        shutil.copytree(pm_root / parte_found[0][0], pm_root / "ultima", dirs_exist_ok=True)
 
     latest_lupa = next((em["lupa"] for em in editions_meta if em.get("lupa")), None)
     latest_previa = previews_meta[0] if previews_meta else None

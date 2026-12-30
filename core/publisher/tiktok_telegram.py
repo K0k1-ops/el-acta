@@ -17,6 +17,7 @@ SLOT_FILES = {
     "balance": ("balance_9x16.mp4", "Balance semanal"),
     "mapa": ("mapa_9x16.mp4", "El Mapa NBA"),
     "oficial": ("oficial_9x16.mp4", "Traspasos / Oficial"),
+    "parte": ("parte_9x16.mp4", "Parte médico"),
 }
 
 SEARCH_ROOTS = [
@@ -85,6 +86,8 @@ def find_carousel_files(slot: str, target_date: str) -> list[Path]:
         cdir = Path("content/nba") / "_mapa" / target_date / "carousel"
     elif slot == "oficial":
         cdir = Path("content/nba") / "_oficial" / target_date / "carousel"
+    elif slot == "parte":
+        cdir = Path("content/nba") / "_parte" / target_date / "carousel"
     else:
         cdir = Path("content/nba") / "_previews" / target_date / "carousel"
 
@@ -127,6 +130,7 @@ def build_copy_text(slot: str, target_date: str, site_url: str) -> str:
         build_caption_from_balance,
         build_caption_from_mapa,
         build_caption_from_oficial,
+        build_caption_from_parte,
         build_caption_from_historico,
         build_caption_from_previa,
     )
@@ -155,6 +159,10 @@ def build_copy_text(slot: str, target_date: str, site_url: str) -> str:
         of_json = Path("content/nba") / "_oficial" / target_date / "oficial.json"
         if of_json.is_file():
             return build_caption_from_oficial(of_json, target_date).strip()
+    elif slot == "parte":
+        pm_json = Path("content/nba") / "_parte" / target_date / "parte.json"
+        if pm_json.is_file():
+            return build_caption_from_parte(pm_json, target_date).strip()
     elif slot == "previa":
         previa_txt = _find_text_file(
             Path("content/nba") / "_previews" / target_date, "previa.txt"
