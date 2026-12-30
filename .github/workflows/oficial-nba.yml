@@ -49,7 +49,7 @@ jobs:
           cache: "pip"
 
       - name: Instalar dependencia ligera para sondeo
-        run: pip install -q requests
+        run: pip install -q requests pillow
 
       - name: Detectar modo de ejecución
         id: gate

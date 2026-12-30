@@ -60,7 +60,7 @@ jobs:
 
       - name: Instalar dependencias ligeras
         if: steps.gate.outputs.skip == 'false'
-        run: pip install -q requests
+        run: pip install -q requests pillow
 
       - name: Bootstrap de state/parte_medico_seen.json
         if: steps.gate.outputs.skip == 'false' && steps.gate.outputs.mode == 'bootstrap'
