@@ -1,0 +1,90 @@
+{
+  "brand": "El Acta",
+  "sport": "nba",
+  "slot": "oficial",
+  "triggered": true,
+  "bundle_id": "2026-12-28-01",
+  "date": "2026-12-28",
+  "display_date_es": "28 dic 2026",
+  "source_name": "ESPN NBA Transactions",
+  "headline": "DEN corta a DeMar DeRozan",
+  "note": "DEN corta a DeMar DeRozan. Confirmado en el registro de transacciones (ESPN NBA Transactions, 28 dic 2026).",
+  "hero_player": {
+    "name": "DeMar DeRozan",
+    "raw_name": "DeMar DeRozan",
+    "role": "waive",
+    "role_label": "CORTADO POR DEN",
+    "team_dest": "",
+    "espn_id": "3978",
+    "headshot_file": "/home/runner/work/el-acta/el-acta/sports/nba/media/locked/UNK/espn_3978.png",
+    "stats": {
+      "gp": 1290,
+      "pts": 20.9,
+      "reb": 4.3,
+      "ast": 4.1,
+      "stl": 1.0,
+      "blk": 0.3,
+      "score": 34.81,
+      "scope": "career",
+      "season_tag": "",
+      "source_title": "Career Stats",
+      "source_split": "Career",
+      "label_es": "20.9 PTS · 4.3 REB · 4.1 AST (1290 PJ carrera)"
+    },
+    "impact_score": 34.81
+  },
+  "events_count": 1,
+  "events": [
+    {
+      "tx_date": "2026-12-28",
+      "raw_date": "2026-12-28T08:00Z",
+      "display_date_es": "28 dic 2026",
+      "kind": "waive",
+      "badge_es": "CORTE",
+      "team": "DEN",
+      "team_name": "Denver Nuggets",
+      "other_team": "",
+      "other_team_name": "",
+      "teams_involved": [
+        "DEN"
+      ],
+      "actions": [
+        {
+          "kind": "waive",
+          "team": "DEN",
+          "other_team": "",
+          "in_assets": [],
+          "out_assets": [
+            "DeMar DeRozan"
+          ],
+          "players": [
+            "demar derozan"
+          ],
+          "player_candidates": [
+            {
+              "name": "DeMar DeRozan",
+              "slug": "demar derozan",
+              "role": "waive",
+              "role_label": "CORTADO POR DEN",
+              "team_dest": ""
+            }
+          ],
+          "detail_es": "",
+          "summary_es": "DEN corta a DeMar DeRozan.",
+          "raw": "Waived G DeMar DeRozan."
+        }
+      ],
+      "all_players": [
+        "demar derozan"
+      ],
+      "summary_es": "DEN corta a DeMar DeRozan.",
+      "raw_description": "Waived G DeMar DeRozan.",
+      "source_name": "ESPN NBA Transactions",
+      "source_url": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/transactions?limit=80",
+      "fetched_at_utc": "2026-12-30T16:22:59Z",
+      "raw_sha256": "88242745aa9b5392d778fb3e098973b4db3ee1752b59c851a17f3e75f0685562",
+      "canonical_id": "dd1a683a8731ebef7747a9db"
+    }
+  ],
+  "qa_passed": true
+}

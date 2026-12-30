@@ -1,0 +1,27 @@
+{
+  "all_passed": true,
+  "checks": {
+    "source_host_allowed": true,
+    "no_rumor_language": true,
+    "no_gleague": true,
+    "dedup_sha256_ok": true,
+    "lint_ok": true,
+    "events_non_empty": true
+  },
+  "stats": {
+    "raw_total": 80,
+    "gleague_filtered": 1,
+    "rumor_filtered": 0,
+    "invalid_filtered": 0,
+    "dedup_dropped": 3,
+    "parsed_ok": 76
+  },
+  "lint": {
+    "label": "oficial",
+    "passed": true,
+    "score": 100,
+    "errors": [],
+    "warnings": []
+  },
+  "bundle_id": "2026-12-28-01"
+}

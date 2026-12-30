@@ -52,6 +52,19 @@
       "team": "LAL",
       "updated_at_utc": "2026-12-30T08:42:12Z"
     },
+    "espn:3978": {
+      "espn_id": "3978",
+      "file": "sports/nba/media/locked/UNK/espn_3978.png",
+      "locked": true,
+      "name": "DeMar DeRozan",
+      "name_slug": "demar derozan",
+      "nba_person_id": "",
+      "needs_review": false,
+      "previous": [],
+      "source": "espn_cutout",
+      "team": "UNK",
+      "updated_at_utc": "2026-12-30T16:23:00Z"
+    },
     "espn:4066262": {
       "espn_id": "4066262",
       "file": "sports/nba/media/locked/SAC/espn_4066262.png",
@@ -482,6 +495,6 @@
       "updated_at_utc": "2026-12-30T08:42:09Z"
     }
   },
-  "updated_at_utc": "2026-12-30T08:42:13Z",
+  "updated_at_utc": "2026-12-30T16:23:00Z",
   "version": 1
 }
