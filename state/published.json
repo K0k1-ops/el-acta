@@ -39,7 +39,7 @@
     "2026-12-29": {
       "backend": "cloudflare_workers",
       "project": "el-acta",
-      "deployed_at": "2026-12-30T08:01:14.660401+01:00"
+      "deployed_at": "2026-12-30T13:37:41.862621+01:00"
     }
   },
   "youtube": {
@@ -99,6 +99,15 @@
         "title": "Resumen NBA 29/12/2026: MVP C. Flagg (39 PTS) | El Acta #Shorts",
         "file": "content/nba/2026-12-29/social/reel_9x16.mp4",
         "uploaded_at": "2026-12-30T08:01:17.604876+01:00"
+      },
+      {
+        "slot": "lupa",
+        "video_id": "4Z5Bt8Udshs",
+        "url": "https://youtube.com/shorts/4Z5Bt8Udshs",
+        "privacy": "public",
+        "title": "CHI @ ATL: 1 punto de margen | La lupa · El Acta #Shorts",
+        "file": "content/nba/2026-12-29/lupa/lupa_9x16.mp4",
+        "uploaded_at": "2026-12-30T13:37:45.993984+01:00"
       }
     ]
   },
@@ -109,6 +118,15 @@
           "chat_id": "2019064943",
           "mode": "card+buttons",
           "sent_at": "2026-12-29T20:24:42.455112+01:00"
+        }
+      ]
+    },
+    "lupa": {
+      "2026-12-29": [
+        {
+          "chat_id": "2019064943",
+          "mode": "card+buttons",
+          "sent_at": "2026-12-30T13:37:44.037488+01:00"
         }
       ]
     }
@@ -140,6 +158,20 @@
           "https://el-acta.eric-mudarra.workers.dev/nba/2026-12-29/social/carousel/slide_07.jpg"
         ],
         "uploaded_at": "2026-12-30T08:01:56.506741+01:00"
+      },
+      {
+        "slot": "lupa",
+        "media_type": "CAROUSEL",
+        "media_id": "17994761555881457",
+        "creation_id": "17927541378254964",
+        "permalink": "https://www.instagram.com/p/Dhkq5xYvEHx/",
+        "slide_count": 3,
+        "slide_urls": [
+          "https://el-acta.eric-mudarra.workers.dev/nba/2026-12-29/lupa/carousel/slide_01.jpg",
+          "https://el-acta.eric-mudarra.workers.dev/nba/2026-12-29/lupa/carousel/slide_02.jpg",
+          "https://el-acta.eric-mudarra.workers.dev/nba/2026-12-29/lupa/carousel/slide_03.jpg"
+        ],
+        "uploaded_at": "2026-12-30T13:38:23.893854+01:00"
       }
     ]
   }
