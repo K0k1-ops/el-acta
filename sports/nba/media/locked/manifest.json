@@ -221,6 +221,19 @@
       "team": "MIA",
       "updated_at_utc": "2026-12-30T08:42:04Z"
     },
+    "espn:4433134": {
+      "espn_id": "4433134",
+      "file": "sports/nba/media/locked/TOR/espn_4433134.png",
+      "locked": true,
+      "name": "Scottie Barnes",
+      "name_slug": "scottie barnes",
+      "nba_person_id": "",
+      "needs_review": false,
+      "previous": [],
+      "source": "espn_cutout",
+      "team": "TOR",
+      "updated_at_utc": "2026-12-30T18:02:33Z"
+    },
     "espn:4433174": {
       "espn_id": "4433174",
       "file": "sports/nba/media/locked/SAC/espn_4433174.png",
@@ -495,6 +508,6 @@
       "updated_at_utc": "2026-12-30T08:42:09Z"
     }
   },
-  "updated_at_utc": "2026-12-30T16:23:00Z",
+  "updated_at_utc": "2026-12-30T18:02:33Z",
   "version": 1
 }
