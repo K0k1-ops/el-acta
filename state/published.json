@@ -39,7 +39,7 @@
     "2026-12-29": {
       "backend": "cloudflare_workers",
       "project": "el-acta",
-      "deployed_at": "2026-12-30T17:23:30.749853+01:00"
+      "deployed_at": "2026-12-30T17:57:37.392028+01:00"
     }
   },
   "youtube": {
@@ -172,6 +172,20 @@
           "https://el-acta.eric-mudarra.workers.dev/nba/2026-12-29/lupa/carousel/slide_03.jpg"
         ],
         "uploaded_at": "2026-12-30T13:38:23.893854+01:00"
+      }
+    ],
+    "2026-12-28-01": [
+      {
+        "slot": "oficial",
+        "media_type": "IMAGE",
+        "media_id": "18245650387317758",
+        "creation_id": "17927604735254964",
+        "permalink": "https://www.instagram.com/p/DhlIl8ShmIy/",
+        "slide_count": 1,
+        "slide_urls": [
+          "https://el-acta.eric-mudarra.workers.dev/nba/oficial/2026-12-28-01/carousel/slide_01.jpg"
+        ],
+        "uploaded_at": "2026-12-30T17:57:49.204259+01:00"
       }
     ]
   }
