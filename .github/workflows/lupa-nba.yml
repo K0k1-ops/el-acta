@@ -291,6 +291,10 @@ jobs:
           python -m core.publisher.tiktok_telegram \
             --slot lupa \
             --date "${{ steps.gate.outputs.target_date }}"
+          python -m core.publisher.tiktok_telegram \
+            --slot lupa \
+            --date "${{ steps.gate.outputs.target_date }}" \
+            --mode video
 
       - name: Aviso de fallo enviando TikTok a Telegram privado
         if: steps.gate.outputs.should_run == 'true' && steps.tiktok_telegram.outcome == 'failure'
