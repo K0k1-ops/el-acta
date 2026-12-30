@@ -81,7 +81,7 @@
       "raw_description": "Waived G DeMar DeRozan.",
       "source_name": "ESPN NBA Transactions",
       "source_url": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/transactions?limit=80",
-      "fetched_at_utc": "2026-12-30T16:57:07Z",
+      "fetched_at_utc": "2026-12-30T18:17:49Z",
       "raw_sha256": "88242745aa9b5392d778fb3e098973b4db3ee1752b59c851a17f3e75f0685562",
       "canonical_id": "dd1a683a8731ebef7747a9db"
     }
