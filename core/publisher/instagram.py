@@ -194,7 +194,10 @@ def build_caption_from_historico(historico_path: Path, target_date: str) -> str:
     date_es = _format_date_es(str(data.get("slate_date") or target_date))
 
     lines = [f"EL ACTA · {label} NBA", f"Jornada {date_es}"]
-    head = " · ".join(p for p in (title, hero, hero_sub) if p)
+    if title and hero_sub and title.lower() in hero_sub.lower():
+        head = " · ".join(p for p in (hero, hero_sub) if p)
+    else:
+        head = " · ".join(p for p in (title, hero, hero_sub) if p)
     if head:
         lines.extend(["", head])
     if headline:

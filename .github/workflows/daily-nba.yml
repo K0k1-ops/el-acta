@@ -167,6 +167,19 @@ jobs:
         run: |
           python -m core.renderer.carousel_4x5 --slot daily --date "${{ steps.gate.outputs.target_date }}"
 
+      - name: Evaluar y generar carrusel HISTÓRICO / ANOMALÍA
+        if: steps.gate.outputs.should_run == 'true' && steps.gate.outputs.mode != 'youtube-test'
+        continue-on-error: true
+        run: |
+          T="${{ steps.gate.outputs.target_date }}"
+          python -m sports.nba.historico --date "$T"
+          TRIGGERED=$(python -c 'import json, pathlib, sys; p=pathlib.Path(sys.argv[1]); d=json.loads(p.read_text(encoding="utf-8")) if p.is_file() else {}; print("yes" if d.get("triggered") is True else "no")' "content/nba/$T/historico/historico.json")
+          if [ "$TRIGGERED" = "yes" ]; then
+            python -m core.renderer.carousel_4x5 --slot historico --date "$T"
+          else
+            echo "SKIP: sin corte HISTÓRICO/ANOMALÍA en $T."
+          fi
+
       - name: Prueba en seco (mode=probe)
         if: steps.gate.outputs.should_run == 'true' && steps.gate.outputs.mode == 'probe'
         run: |
@@ -373,6 +386,103 @@ jobs:
             --date "${{ steps.gate.outputs.target_date }}" \
             --mode "${{ steps.gate.outputs.mode }}" \
             --reason "Fallo subiendo el resumen diario a Instagram Reels (revisar IG_ACCESS_TOKEN, IG_GRAPH_BASE o URL pública del MP4)."
+
+      - name: Enviar carrusel HISTÓRICO / ANOMALÍA a Telegram privado
+        id: tiktok_telegram_historico
+        if: steps.gate.outputs.should_run == 'true' && steps.gate.outputs.mode == 'live'
+        continue-on-error: true
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_TIKTOK_CHAT_ID: ${{ secrets.TELEGRAM_TIKTOK_CHAT_ID }}
+        run: |
+          T="${{ steps.gate.outputs.target_date }}"
+          OK=$(python -c 'import json, pathlib, sys; p=pathlib.Path(sys.argv[1]); d=json.loads(p.read_text(encoding="utf-8")) if p.is_file() else {}; m=p.parent/"carousel"/"manifest.json"; print("yes" if d.get("triggered") is True and m.is_file() else "no")' "content/nba/$T/historico/historico.json")
+          if [ "$OK" != "yes" ]; then
+            echo "SKIP: sin umbral HISTÓRICO/ANOMALÍA (o sin carrusel) en $T."
+            exit 0
+          fi
+          if [ -z "$TELEGRAM_BOT_TOKEN" ] || [ -z "$TELEGRAM_TIKTOK_CHAT_ID" ]; then
+            echo "SKIP: Telegram privado sin configurar."
+            exit 0
+          fi
+          python -m core.publisher.tiktok_telegram \
+            --slot historico \
+            --date "$T"
+
+      - name: Aviso de fallo enviando HISTÓRICO / ANOMALÍA a Telegram privado
+        if: steps.gate.outputs.should_run == 'true' && steps.tiktok_telegram_historico.outcome == 'failure'
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: |
+          python -m core.publisher.notify_failure \
+            --workflow "daily-nba/historico-telegram" \
+            --date "${{ steps.gate.outputs.target_date }}" \
+            --mode "${{ steps.gate.outputs.mode }}" \
+            --reason "Fallo enviando el carrusel HISTÓRICO/ANOMALÍA a Telegram privado."
+
+      - name: Subir carrusel HISTÓRICO / ANOMALÍA a Instagram
+        id: instagram_historico
+        if: steps.gate.outputs.should_run == 'true' && steps.gate.outputs.mode == 'live'
+        continue-on-error: true
+        env:
+          IG_ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}
+          IG_USER_ID: ${{ secrets.IG_USER_ID }}
+          IG_GRAPH_BASE: ${{ vars.IG_GRAPH_BASE }}
+          IG_API_VERSION: ${{ vars.IG_API_VERSION }}
+        run: |
+          T="${{ steps.gate.outputs.target_date }}"
+          OK=$(python -c 'import json, pathlib, sys; p=pathlib.Path(sys.argv[1]); d=json.loads(p.read_text(encoding="utf-8")) if p.is_file() else {}; m=p.parent/"carousel"/"manifest.json"; print("yes" if d.get("triggered") is True and m.is_file() else "no")' "content/nba/$T/historico/historico.json")
+          if [ "$OK" != "yes" ]; then
+            echo "SKIP: sin umbral HISTÓRICO/ANOMALÍA (o sin carrusel) en $T."
+            exit 0
+          fi
+          if [ -z "$IG_ACCESS_TOKEN" ] && [ -z "$IG_USER_ID" ]; then
+            echo "SKIP: Instagram aún sin configurar (faltan secrets IG_*)."
+            exit 0
+          fi
+          if [ -z "$IG_ACCESS_TOKEN" ]; then
+            echo "ERROR: Falta IG_ACCESS_TOKEN (IG_USER_ID ya está definido)."
+            exit 1
+          fi
+          if [ -z "$IG_GRAPH_BASE" ]; then
+            case "$IG_ACCESS_TOKEN" in
+              EAA*) export IG_GRAPH_BASE="https://graph.facebook.com" ;;
+              IG*)  export IG_GRAPH_BASE="https://graph.instagram.com" ;;
+              *)    export IG_GRAPH_BASE="https://graph.facebook.com" ;;
+            esac
+          fi
+          URL="${PUBLIC_SITE_URL}/nba/${T}/historico/carousel/slide_01.jpg"
+          READY="no"
+          for i in 1 2 3 4 5; do
+            CODE=$(curl -sL --max-time 15 -o /dev/null -w "%{http_code}" "$URL" || echo "000")
+            echo "Check slide_01 intento $i -> HTTP $CODE ($URL)"
+            if [ "$CODE" = "200" ]; then
+              READY="yes"
+              break
+            fi
+            sleep 4
+          done
+          if [ "$READY" != "yes" ]; then
+            echo "ERROR: $URL no devolvió HTTP 200."
+            exit 1
+          fi
+          echo "Instagram API base: $IG_GRAPH_BASE${IG_API_VERSION:+/$IG_API_VERSION}"
+          python -m core.publisher.instagram \
+            --slot historico \
+            --date "$T"
+
+      - name: Aviso de fallo de Instagram (HISTÓRICO / ANOMALÍA) por Telegram
+        if: steps.gate.outputs.should_run == 'true' && steps.instagram_historico.outcome == 'failure'
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: |
+          python -m core.publisher.notify_failure \
+            --workflow "daily-nba/historico-instagram" \
+            --date "${{ steps.gate.outputs.target_date }}" \
+            --mode "${{ steps.gate.outputs.mode }}" \
+            --reason "Fallo subiendo el carrusel HISTÓRICO/ANOMALÍA a Instagram."
 
       - name: Guardar edición y estado en el repositorio
         if: steps.gate.outputs.should_run == 'true' && (steps.gate.outputs.mode == 'live' || steps.gate.outputs.mode == 'youtube-test')

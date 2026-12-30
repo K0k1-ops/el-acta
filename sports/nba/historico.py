@@ -116,7 +116,7 @@ def evaluate_historico(edition: dict[str, Any], slate_date: str) -> dict[str, An
                         {"label": "Asistencias", "value": str(ast)},
                         {"label": "Game Score", "value": f"{game_score:.1f}" if game_score else "—"},
                     ],
-                    "headline": f"{name} firma una marca de {hero.lower()} en {team or 'NBA'}.",
+                    "headline": f"{name} firma una marca de {hero} en {team or 'NBA'}.",
                     "note": " · ".join(detail_parts) + ".",
                 }
             )

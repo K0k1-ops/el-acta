@@ -268,6 +268,87 @@ def _copy_lupa(src: Path, dst: Path, date_str: str, noindex: bool) -> dict | Non
     }
 
 
+
+def _render_historico_page(date_str: str, data: dict, slide_names: list[str], has_social: bool, noindex: bool) -> str:
+    robots_meta = '<meta name="robots" content="noindex, nofollow" />' if noindex else ""
+    label = str(data.get("label") or "ANOMALÍA")
+    title = str(data.get("title") or "Registro destacado")
+    hero = str(data.get("hero") or "")
+    hero_sub = str(data.get("hero_sub") or "")
+    headline = str(data.get("headline") or "")
+    note = str(data.get("note") or "")
+    sub = " · ".join(p for p in (hero, hero_sub) if p)
+    soc_link = ' · <a href="../social/index.html">Carrusel 4:5</a>' if has_social else ""
+    slides_html = "".join(
+        f'<div class="figure"><img src="./carousel/{_esc(name)}" alt="{_esc(label)} {_esc(title)} · lámina {i}" loading="eager" /></div>'
+        for i, name in enumerate(slide_names, 1)
+    )
+    copy_paras = "".join(f"<p>{_esc(p)}</p>" for p in (headline, note) if p.strip())
+    rows = "".join(
+        f'<tr><td>{_esc(m.get("label", ""))}</td><td class="mono">{_esc(m.get("value", "—"))}</td></tr>'
+        for m in (data.get("metrics") or [])
+        if isinstance(m, dict)
+    )
+    metrics_table = f"<table><tbody>{rows}</tbody></table>" if rows else ""
+    return f"""<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  {robots_meta}
+  <title>{_esc(label)} · {_esc(title)} · {_esc(BRAND_NAME)}</title>
+  <style>{_render_slot_css()}</style>
+</head>
+<body>
+  <main class="wrap">
+    <nav class="nav">
+      <a href="../../../index.html">← Portada y archivo</a> ·
+      <a href="../index.html">Briefing completo</a>{soc_link}
+    </nav>
+    <article class="card">
+      <div class="kicker">{_esc(label)} · Jornada {_esc(_fecha_es(date_str))}</div>
+      <h1>{_esc(title)}</h1>
+      <p class="sub">{_esc(sub)}</p>
+      {slides_html}
+      <div class="copy">{copy_paras}</div>
+      {metrics_table}
+    </article>
+    <footer>{_esc(BRAND_NAME)} · Datos verificados de box score oficial.</footer>
+  </main>
+</body>
+</html>"""
+
+
+def _copy_historico(src: Path, dst: Path, date_str: str, noindex: bool) -> dict | None:
+    h_src = src / "historico"
+    j_path = h_src / "historico.json"
+    c_dir = h_src / "carousel"
+    if not (j_path.is_file() and c_dir.is_dir()):
+        return None
+    try:
+        data = json.loads(j_path.read_text(encoding="utf-8"))
+    except Exception:
+        return None
+    if data.get("triggered") is not True:
+        return None
+    slide_names = sorted(p.name for p in c_dir.glob("slide_*.jpg"))
+    if not slide_names:
+        return None
+    h_dst = dst / "historico"
+    h_dst.mkdir(parents=True, exist_ok=True)
+    shutil.copy2(j_path, h_dst / "historico.json")
+    t_path = h_src / "historico.txt"
+    if t_path.is_file():
+        shutil.copy2(t_path, h_dst / "historico.txt")
+    shutil.copytree(c_dir, h_dst / "carousel", dirs_exist_ok=True)
+    has_social = (src / "social" / "index.html").exists()
+    (h_dst / "index.html").write_text(
+        _render_historico_page(date_str, data, slide_names, has_social=has_social, noindex=noindex),
+        encoding="utf-8",
+    )
+    return {"date": date_str, "label": data.get("label", "ANOMALÍA"), "title": data.get("title", "")}
+
+
 def _list_nba_previews(nba_root: Path | None = None) -> list[tuple[str, Path, dict]]:
     base = (nba_root or (CONTENT_DIR / "nba")) / "_previews"
     if not base.exists():
@@ -692,6 +773,7 @@ def build_site(nba_root: Path | None = None, out_dir: Path | None = None, noinde
         _copy_edition(src_dir, nba_dist / d_str)
         data = json.loads((src_dir / "edition.json").read_text(encoding="utf-8"))
         lupa_meta = _copy_lupa(src_dir, nba_dist / d_str, d_str, noindex=noindex)
+        _copy_historico(src_dir, nba_dist / d_str, d_str, noindex=noindex)
         if lupa_meta:
             lupa_count += 1
         editions_meta.append({
