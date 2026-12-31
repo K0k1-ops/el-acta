@@ -1,0 +1,611 @@
+{
+  "sport": "f1",
+  "theme": "f1",
+  "sport_label": "Fórmula 1",
+  "season": 2026,
+  "round": 23,
+  "gp_slug": "R23-abu-dhabi-grand-prix",
+  "event_name": "GP de Abu Dabi",
+  "event_name_raw": "Abu Dhabi Grand Prix",
+  "circuit": "Yas Marina Circuit",
+  "locality": "Abu Dhabi",
+  "country": "UAE",
+  "race_date": "2026-12-06",
+  "is_sprint_weekend": false,
+  "blocks_nav": [
+    {
+      "id": "viernes",
+      "label": "Viernes"
+    },
+    {
+      "id": "sabado",
+      "label": "Sábado"
+    },
+    {
+      "id": "carrera",
+      "label": "Carrera"
+    },
+    {
+      "id": "lupa",
+      "label": "La lupa"
+    }
+  ],
+  "block": "sabado",
+  "block_label": "Sábado de clasificación",
+  "kicker": "F1 · R23 · SÁBADO",
+  "headline": "GP de Abu Dabi: parrilla de salida",
+  "subtitle": "Parrilla de salida oficial (Q1, Q2 y Q3)",
+  "date_label": "Sábado 5 de diciembre de 2026",
+  "sessions": [
+    {
+      "code": "Q",
+      "name_raw": "Qualifying",
+      "label_es": "Clasificación",
+      "start_utc": "2026-12-05T14:00:00+00:00",
+      "date_es": "Sábado 5 de diciembre de 2026",
+      "time_es": "15:00 CET/CEST",
+      "status": "completed",
+      "source": "Jolpica + OpenF1",
+      "results": [
+        {
+          "position": 1,
+          "position_label": "1",
+          "number": "6",
+          "code": "HAD",
+          "name": "Isack Hadjar",
+          "driver_id": "hadjar",
+          "team": "Red Bull",
+          "team_color": "#4781D7",
+          "time_display": "1:23.956",
+          "gap_display": "Pole",
+          "segments": {
+            "q1": "1:24.544",
+            "q2": "1:24.110",
+            "q3": "1:23.956"
+          },
+          "status_display": "Q3"
+        },
+        {
+          "position": 2,
+          "position_label": "2",
+          "number": "12",
+          "code": "ANT",
+          "name": "Andrea Kimi Antonelli",
+          "driver_id": "antonelli",
+          "team": "Mercedes",
+          "team_color": "#00D7B6",
+          "time_display": "1:24.073",
+          "gap_display": "",
+          "segments": {
+            "q1": "1:25.142",
+            "q2": "1:24.692",
+            "q3": "1:24.073"
+          },
+          "status_display": "Q3"
+        },
+        {
+          "position": 3,
+          "position_label": "3",
+          "number": "63",
+          "code": "RUS",
+          "name": "George Russell",
+          "driver_id": "russell",
+          "team": "Mercedes",
+          "team_color": "#00D7B6",
+          "time_display": "1:24.160",
+          "gap_display": "",
+          "segments": {
+            "q1": "1:24.965",
+            "q2": "1:24.495",
+            "q3": "1:24.160"
+          },
+          "status_display": "Q3"
+        },
+        {
+          "position": 4,
+          "position_label": "4",
+          "number": "3",
+          "code": "VER",
+          "name": "Max Verstappen",
+          "driver_id": "max_verstappen",
+          "team": "Red Bull",
+          "team_color": "#4781D7",
+          "time_display": "1:24.164",
+          "gap_display": "",
+          "segments": {
+            "q1": "1:24.635",
+            "q2": "1:24.171",
+            "q3": "1:24.164"
+          },
+          "status_display": "Q3"
+        },
+        {
+          "position": 5,
+          "position_label": "5",
+          "number": "81",
+          "code": "PIA",
+          "name": "Oscar Piastri",
+          "driver_id": "piastri",
+          "team": "McLaren",
+          "team_color": "#F47600",
+          "time_display": "1:24.222",
+          "gap_display": "",
+          "segments": {
+            "q1": "1:25.028",
+            "q2": "1:24.360",
+            "q3": "1:24.222"
+          },
+          "status_display": "Q3"
+        },
+        {
+          "position": 6,
+          "position_label": "6",
+          "number": "44",
+          "code": "HAM",
+          "name": "Lewis Hamilton",
+          "driver_id": "hamilton",
+          "team": "Ferrari",
+          "team_color": "#ED1131",
+          "time_display": "1:24.225",
+          "gap_display": "",
+          "segments": {
+            "q1": "1:25.000",
+            "q2": "1:24.578",
+            "q3": "1:24.225"
+          },
+          "status_display": "Q3"
+        },
+        {
+          "position": 7,
+          "position_label": "7",
+          "number": "1",
+          "code": "NOR",
+          "name": "Lando Norris",
+          "driver_id": "norris",
+          "team": "McLaren",
+          "team_color": "#F47600",
+          "time_display": "1:24.309",
+          "gap_display": "",
+          "segments": {
+            "q1": "1:25.303",
+            "q2": "1:24.534",
+            "q3": "1:24.309"
+          },
+          "status_display": "Q3"
+        },
+        {
+          "position": 8,
+          "position_label": "8",
+          "number": "16",
+          "code": "LEC",
+          "name": "Charles Leclerc",
+          "driver_id": "leclerc",
+          "team": "Ferrari",
+          "team_color": "#ED1131",
+          "time_display": "1:24.390",
+          "gap_display": "",
+          "segments": {
+            "q1": "1:24.980",
+            "q2": "1:24.648",
+            "q3": "1:24.390"
+          },
+          "status_display": "Q3"
+        },
+        {
+          "position": 9,
+          "position_label": "9",
+          "number": "41",
+          "code": "LIN",
+          "name": "Arvid Lindblad",
+          "driver_id": "arvid_lindblad",
+          "team": "RB F1 Team",
+          "team_color": "#6C98FF",
+          "time_display": "1:24.966",
+          "gap_display": "",
+          "segments": {
+            "q1": "1:25.171",
+            "q2": "1:24.713",
+            "q3": "1:24.966"
+          },
+          "status_display": "Q3"
+        },
+        {
+          "position": 10,
+          "position_label": "10",
+          "number": "30",
+          "code": "LAW",
+          "name": "Liam Lawson",
+          "driver_id": "lawson",
+          "team": "RB F1 Team",
+          "team_color": "#6C98FF",
+          "time_display": "1:25.219",
+          "gap_display": "",
+          "segments": {
+            "q1": "1:25.375",
+            "q2": "1:25.053",
+            "q3": "1:25.219"
+          },
+          "status_display": "Q3"
+        },
+        {
+          "position": 11,
+          "position_label": "11",
+          "number": "10",
+          "code": "GAS",
+          "name": "Pierre Gasly",
+          "driver_id": "gasly",
+          "team": "Alpine F1 Team",
+          "team_color": "#00A1E8",
+          "time_display": "1:25.169",
+          "gap_display": "",
+          "segments": {
+            "q1": "1:25.503",
+            "q2": "1:25.169"
+          },
+          "status_display": "Q2"
+        },
+        {
+          "position": 12,
+          "position_label": "12",
+          "number": "27",
+          "code": "HUL",
+          "name": "Nico Hülkenberg",
+          "driver_id": "hulkenberg",
+          "team": "Audi",
+          "team_color": "#F50537",
+          "time_display": "1:25.210",
+          "gap_display": "",
+          "segments": {
+            "q1": "1:25.414",
+            "q2": "1:25.210"
+          },
+          "status_display": "Q2"
+        },
+        {
+          "position": 13,
+          "position_label": "13",
+          "number": "43",
+          "code": "COL",
+          "name": "Franco Colapinto",
+          "driver_id": "colapinto",
+          "team": "Alpine F1 Team",
+          "team_color": "#00A1E8",
+          "time_display": "1:25.320",
+          "gap_display": "",
+          "segments": {
+            "q1": "1:25.738",
+            "q2": "1:25.320"
+          },
+          "status_display": "Q2"
+        },
+        {
+          "position": 14,
+          "position_label": "14",
+          "number": "87",
+          "code": "BEA",
+          "name": "Oliver Bearman",
+          "driver_id": "bearman",
+          "team": "Haas F1 Team",
+          "team_color": "#9C9FA2",
+          "time_display": "1:25.548",
+          "gap_display": "",
+          "segments": {
+            "q1": "1:25.602",
+            "q2": "1:25.548"
+          },
+          "status_display": "Q2"
+        },
+        {
+          "position": 15,
+          "position_label": "15",
+          "number": "55",
+          "code": "SAI",
+          "name": "Carlos Sainz",
+          "driver_id": "sainz",
+          "team": "Williams",
+          "team_color": "#1868DB",
+          "time_display": "1:25.801",
+          "gap_display": "",
+          "segments": {
+            "q1": "1:26.051",
+            "q2": "1:25.801"
+          },
+          "status_display": "Q2"
+        },
+        {
+          "position": 16,
+          "position_label": "16",
+          "number": "5",
+          "code": "BOR",
+          "name": "Gabriel Bortoleto",
+          "driver_id": "bortoleto",
+          "team": "Audi",
+          "team_color": "#F50537",
+          "time_display": "1:25.476",
+          "gap_display": "",
+          "segments": {
+            "q1": "1:25.476"
+          },
+          "status_display": "Q1"
+        },
+        {
+          "position": 17,
+          "position_label": "17",
+          "number": "23",
+          "code": "ALB",
+          "name": "Alexander Albon",
+          "driver_id": "albon",
+          "team": "Williams",
+          "team_color": "#1868DB",
+          "time_display": "1:26.102",
+          "gap_display": "",
+          "segments": {
+            "q1": "1:26.102"
+          },
+          "status_display": "Q1"
+        },
+        {
+          "position": 18,
+          "position_label": "18",
+          "number": "51",
+          "code": "CAM",
+          "name": "Rafael Camara",
+          "driver_id": "rafael_camara",
+          "team": "Haas F1 Team",
+          "team_color": "#9C9FA2",
+          "time_display": "1:26.458",
+          "gap_display": "",
+          "segments": {
+            "q1": "1:26.458"
+          },
+          "status_display": "Q1"
+        },
+        {
+          "position": 19,
+          "position_label": "19",
+          "number": "14",
+          "code": "ALO",
+          "name": "Fernando Alonso",
+          "driver_id": "alonso",
+          "team": "Aston Martin",
+          "team_color": "#229971",
+          "time_display": "1:26.513",
+          "gap_display": "",
+          "segments": {
+            "q1": "1:26.513"
+          },
+          "status_display": "Q1"
+        },
+        {
+          "position": 20,
+          "position_label": "20",
+          "number": "18",
+          "code": "STR",
+          "name": "Lance Stroll",
+          "driver_id": "stroll",
+          "team": "Aston Martin",
+          "team_color": "#229971",
+          "time_display": "1:26.810",
+          "gap_display": "",
+          "segments": {
+            "q1": "1:26.810"
+          },
+          "status_display": "Q1"
+        },
+        {
+          "position": 21,
+          "position_label": "21",
+          "number": "77",
+          "code": "BOT",
+          "name": "Valtteri Bottas",
+          "driver_id": "bottas",
+          "team": "Cadillac F1 Team",
+          "team_color": "#909090",
+          "time_display": "1:26.851",
+          "gap_display": "",
+          "segments": {
+            "q1": "1:26.851"
+          },
+          "status_display": "Q1"
+        },
+        {
+          "position": 22,
+          "position_label": "22",
+          "number": "11",
+          "code": "PER",
+          "name": "Sergio Pérez",
+          "driver_id": "perez",
+          "team": "Cadillac F1 Team",
+          "team_color": "#909090",
+          "time_display": "1:26.994",
+          "gap_display": "",
+          "segments": {
+            "q1": "1:26.994"
+          },
+          "status_display": "Q1"
+        }
+      ]
+    }
+  ],
+  "context_note": "Contexto FP3: Lando Norris (NOR) lideró el último libre con 1:24.902.",
+  "spanish_focus": [
+    {
+      "name": "Fernando Alonso",
+      "code": "ALO",
+      "number": "14",
+      "entries": [
+        {
+          "session_code": "Q",
+          "session_label": "Clasificación",
+          "position_label": "19",
+          "team": "Aston Martin",
+          "team_color": "#229971",
+          "time_display": "1:26.513",
+          "gap_display": "",
+          "status_display": "Q1",
+          "points": null,
+          "grid": null,
+          "gain": null
+        }
+      ],
+      "standings": null
+    },
+    {
+      "name": "Carlos Sainz",
+      "code": "SAI",
+      "number": "55",
+      "entries": [
+        {
+          "session_code": "Q",
+          "session_label": "Clasificación",
+          "position_label": "15",
+          "team": "Williams",
+          "team_color": "#1868DB",
+          "time_display": "1:25.801",
+          "gap_display": "",
+          "status_display": "Q2",
+          "points": null,
+          "grid": null,
+          "gain": null
+        }
+      ],
+      "standings": null
+    }
+  ],
+  "teammate_duels": [
+    {
+      "session": "Clasificación",
+      "team": "Alpine F1 Team",
+      "team_color": "#00A1E8",
+      "winner_code": "GAS",
+      "winner_name": "Pierre Gasly",
+      "winner_pos": "11",
+      "loser_code": "COL",
+      "loser_name": "Franco Colapinto",
+      "loser_pos": "13",
+      "pos_diff": 2
+    },
+    {
+      "session": "Clasificación",
+      "team": "Aston Martin",
+      "team_color": "#229971",
+      "winner_code": "ALO",
+      "winner_name": "Fernando Alonso",
+      "winner_pos": "19",
+      "loser_code": "STR",
+      "loser_name": "Lance Stroll",
+      "loser_pos": "20",
+      "pos_diff": 1
+    },
+    {
+      "session": "Clasificación",
+      "team": "Audi",
+      "team_color": "#F50537",
+      "winner_code": "HUL",
+      "winner_name": "Nico Hülkenberg",
+      "winner_pos": "12",
+      "loser_code": "BOR",
+      "loser_name": "Gabriel Bortoleto",
+      "loser_pos": "16",
+      "pos_diff": 4
+    },
+    {
+      "session": "Clasificación",
+      "team": "Cadillac F1 Team",
+      "team_color": "#909090",
+      "winner_code": "BOT",
+      "winner_name": "Valtteri Bottas",
+      "winner_pos": "21",
+      "loser_code": "PER",
+      "loser_name": "Sergio Pérez",
+      "loser_pos": "22",
+      "pos_diff": 1
+    },
+    {
+      "session": "Clasificación",
+      "team": "Ferrari",
+      "team_color": "#ED1131",
+      "winner_code": "HAM",
+      "winner_name": "Lewis Hamilton",
+      "winner_pos": "6",
+      "loser_code": "LEC",
+      "loser_name": "Charles Leclerc",
+      "loser_pos": "8",
+      "pos_diff": 2
+    },
+    {
+      "session": "Clasificación",
+      "team": "Haas F1 Team",
+      "team_color": "#9C9FA2",
+      "winner_code": "BEA",
+      "winner_name": "Oliver Bearman",
+      "winner_pos": "14",
+      "loser_code": "CAM",
+      "loser_name": "Rafael Camara",
+      "loser_pos": "18",
+      "pos_diff": 4
+    },
+    {
+      "session": "Clasificación",
+      "team": "McLaren",
+      "team_color": "#F47600",
+      "winner_code": "PIA",
+      "winner_name": "Oscar Piastri",
+      "winner_pos": "5",
+      "loser_code": "NOR",
+      "loser_name": "Lando Norris",
+      "loser_pos": "7",
+      "pos_diff": 2
+    },
+    {
+      "session": "Clasificación",
+      "team": "Mercedes",
+      "team_color": "#00D7B6",
+      "winner_code": "ANT",
+      "winner_name": "Andrea Kimi Antonelli",
+      "winner_pos": "2",
+      "loser_code": "RUS",
+      "loser_name": "George Russell",
+      "loser_pos": "3",
+      "pos_diff": 1
+    },
+    {
+      "session": "Clasificación",
+      "team": "RB F1 Team",
+      "team_color": "#6C98FF",
+      "winner_code": "LIN",
+      "winner_name": "Arvid Lindblad",
+      "winner_pos": "9",
+      "loser_code": "LAW",
+      "loser_name": "Liam Lawson",
+      "loser_pos": "10",
+      "pos_diff": 1
+    },
+    {
+      "session": "Clasificación",
+      "team": "Red Bull",
+      "team_color": "#4781D7",
+      "winner_code": "HAD",
+      "winner_name": "Isack Hadjar",
+      "winner_pos": "1",
+      "loser_code": "VER",
+      "loser_name": "Max Verstappen",
+      "loser_pos": "4",
+      "pos_diff": 3
+    },
+    {
+      "session": "Clasificación",
+      "team": "Williams",
+      "team_color": "#1868DB",
+      "winner_code": "SAI",
+      "winner_name": "Carlos Sainz",
+      "winner_pos": "15",
+      "loser_code": "ALB",
+      "loser_name": "Alexander Albon",
+      "loser_pos": "17",
+      "pos_diff": 2
+    }
+  ],
+  "standings": null,
+  "lupa": null
+}

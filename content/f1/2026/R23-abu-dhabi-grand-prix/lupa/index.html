@@ -1,0 +1,358 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="robots" content="noindex,nofollow" />
+  <title>Claves y estrategia del GP de Abu Dabi — El Acta</title>
+  <style>
+:root {
+  --paper: #E6E8EB;
+  --surface: #DCDFE4;
+  --card: #F4F5F7;
+  --zone: #D4D8DE;
+  --ink: #14161A;
+  --muted: #4B525C;
+  --rule: #C4C9D1;
+  --accent: #B81D24;
+  --pos: #1B5E4A;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: Inter, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  line-height: 1.48;
+  -webkit-font-smoothing: antialiased;
+}
+.topbar { height: 6px; background: var(--accent); }
+.wrap { max-width: 980px; margin: 0 auto; padding: 26px 20px 56px; }
+.masthead {
+  border-top: 3px solid var(--ink);
+  border-bottom: 1.5px solid var(--ink);
+  padding: 16px 0 14px;
+  text-align: center;
+}
+.kicker {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+.brand {
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: clamp(32px, 5vw, 48px);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  margin: 2px 0;
+  line-height: 1.05;
+}
+.tagline { font-family: Georgia, serif; font-style: italic; color: var(--muted); font-size: 14px; }
+.block-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 18px 0 22px;
+  justify-content: center;
+}
+.nav-tab {
+  text-decoration: none;
+  color: var(--ink);
+  background: var(--surface);
+  border: 1px solid var(--rule);
+  padding: 7px 14px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 600;
+}
+.nav-tab.active {
+  background: var(--ink);
+  color: var(--card);
+  border-color: var(--ink);
+}
+.hero { margin-bottom: 22px; }
+.hero-meta { font-size: 13px; color: var(--muted); margin-bottom: 6px; }
+.hero h1 {
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: clamp(26px, 4vw, 38px);
+  line-height: 1.12;
+  margin: 0 0 8px;
+  letter-spacing: -0.015em;
+}
+.hero-sub { margin: 0; font-size: 16px; color: var(--muted); }
+.context-box {
+  margin-top: 12px;
+  background: var(--surface);
+  border-left: 3px solid var(--accent);
+  padding: 10px 14px;
+  font-size: 14px;
+  color: var(--ink);
+  border-radius: 0 6px 6px 0;
+}
+.section { margin: 26px 0; }
+.sec-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
+.sec-title {
+  font-family: Georgia, serif;
+  font-size: 22px;
+  margin: 0 0 10px;
+  letter-spacing: -0.01em;
+}
+.sec-head .sec-title { margin: 0; }
+.subhead { font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); margin: 0 0 10px; }
+.card {
+  background: var(--card);
+  border: 1px solid var(--rule);
+  border-radius: 10px;
+  padding: 16px;
+}
+.table-wrap { padding: 12px 14px; overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; font-size: 14px; min-width: 520px; }
+th {
+  text-align: left;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--muted);
+  border-bottom: 1.5px solid var(--rule);
+  padding: 6px 8px 8px;
+}
+td { padding: 8px; border-bottom: 1px solid var(--surface); vertical-align: middle; }
+tr:last-child td { border-bottom: none; }
+tr.row-es td { background: rgba(184, 29, 36, 0.055); }
+.pos-col { width: 78px; font-weight: 700; white-space: nowrap; }
+.num-col, th.num-col { text-align: right; white-space: nowrap; }
+.mono { font-variant-numeric: tabular-nums; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 13px; }
+.strong { font-weight: 700; }
+.muted { color: var(--muted); }
+.team-dot { display: inline-block; width: 9px; height: 9px; border-radius: 2px; margin-right: 7px; vertical-align: middle; }
+.delta { font-size: 11px; font-weight: 700; padding: 1px 5px; border-radius: 4px; margin-left: 4px; }
+.delta.pos, .pos { color: var(--pos); }
+.delta.neg { color: var(--accent); }
+.fl-pill, .es-pill {
+  display: inline-block;
+  margin-left: 6px;
+  font-size: 10px;
+  font-weight: 800;
+  padding: 1px 5px;
+  border-radius: 4px;
+  vertical-align: middle;
+}
+.fl-pill { background: var(--ink); color: #FFFFFF; }
+.es-pill { background: var(--accent); color: #FFFFFF; letter-spacing: 0.04em; }
+.grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.grid-2 table { min-width: 0; }
+.grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+
+/* --- Parrilla de salida escalonada (estilo asfalto) --- */
+.asphalt-track {
+  position: relative;
+  background: linear-gradient(180deg, #CDD2DA 0%, #C2C8D1 100%);
+  border: 1px solid #B5BCC6;
+  border-radius: 14px;
+  padding: 18px 20px 46px;
+  overflow: hidden;
+}
+.start-line {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 18px;
+}
+.checkers {
+  height: 12px;
+  border-radius: 2px;
+  background-image:
+    linear-gradient(45deg, #14161A 25%, transparent 25%),
+    linear-gradient(-45deg, #14161A 25%, transparent 25%),
+    linear-gradient(45deg, transparent 75%, #14161A 75%),
+    linear-gradient(-45deg, transparent 75%, #14161A 75%);
+  background-size: 12px 12px;
+  background-position: 0 0, 0 6px, 6px -6px, -6px 0;
+  background-color: #FFFFFF;
+  opacity: 0.88;
+}
+.pole-marker, .dir-marker {
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  color: var(--ink);
+  background: rgba(255, 255, 255, 0.72);
+  padding: 3px 8px;
+  border-radius: 4px;
+}
+.grid-rows {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: 36px;
+  row-gap: 12px;
+  background: linear-gradient(
+    90deg,
+    transparent calc(50% - 1px),
+    rgba(255, 255, 255, 0.5) calc(50% - 1px),
+    rgba(255, 255, 255, 0.5) calc(50% + 1px),
+    transparent calc(50% + 1px)
+  );
+}
+.grid-slot {
+  padding: 7px 7px 0;
+  border-top: 3px solid rgba(255, 255, 255, 0.94);
+  border-left: 3px solid rgba(255, 255, 255, 0.94);
+  border-right: 3px solid rgba(255, 255, 255, 0.94);
+  border-radius: 6px 6px 0 0;
+}
+.grid-slot.even {
+  transform: translateY(26px);
+}
+.slot-inner {
+  background: rgba(244, 245, 247, 0.95);
+  border: 1px solid rgba(20, 22, 26, 0.1);
+  border-radius: 5px;
+  padding: 9px 11px;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.grid-slot.pole .slot-inner {
+  background: #FFFFFF;
+  box-shadow: 0 2px 10px rgba(20, 22, 26, 0.12);
+}
+.grid-slot.is-spanish .slot-inner {
+  box-shadow: 0 0 0 2px var(--accent);
+}
+.slot-top, .slot-bottom {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px;
+}
+.slot-pos { font-weight: 800; color: var(--ink); font-size: 13px; }
+.grid-slot.pole .slot-pos { color: var(--accent); }
+.slot-code { font-size: 11px; white-space: nowrap; }
+.slot-name { font-weight: 700; font-size: 15px; line-height: 1.2; color: var(--ink); }
+.slot-team { font-size: 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.slot-metric { font-size: 12px; font-weight: 700; color: var(--ink); white-space: nowrap; }
+.grid-tail {
+  margin-top: 44px;
+  padding-top: 12px;
+  border-top: 2px dashed rgba(255, 255, 255, 0.72);
+}
+.tail-title {
+  font-size: 11px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--ink);
+  margin-bottom: 8px;
+}
+.tail-list { display: flex; flex-direction: column; gap: 6px; }
+.tail-item {
+  background: rgba(244, 245, 247, 0.9);
+  border-radius: 6px;
+  padding: 7px 10px;
+  font-size: 13px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+.tail-item.is-spanish { box-shadow: 0 0 0 2px var(--accent); }
+.tail-status { margin-left: auto; font-size: 12px; }
+
+.podium { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-bottom: 14px; align-items: end; }
+.podium-card {
+  background: var(--card);
+  border: 1px solid var(--rule);
+  border-radius: 10px;
+  padding: 14px;
+  text-align: center;
+}
+.podium-card.winner { background: #FFFFFF; padding: 20px 14px; box-shadow: 0 2px 10px rgba(20, 22, 26, 0.06); }
+.pod-pos { font-size: 13px; font-weight: 800; color: var(--accent); letter-spacing: 0.08em; }
+.pod-num { font-size: 12px; color: var(--muted); margin-top: 4px; }
+.pod-name { font-family: Georgia, serif; font-size: 19px; font-weight: 700; margin: 4px 0 2px; }
+.pod-team { font-size: 12px; color: var(--muted); }
+.pod-time { margin-top: 8px; font-weight: 700; color: var(--ink); }
+.sp-card { display: flex; flex-direction: column; gap: 8px; }
+.sp-head { display: flex; align-items: center; gap: 12px; }
+.dorsal {
+  width: 44px; height: 44px; border-radius: 8px;
+  background: var(--zone); color: var(--ink);
+  display: grid; place-items: center;
+  font-family: Georgia, serif; font-size: 20px; font-weight: 700;
+  flex-shrink: 0;
+}
+.sp-name { font-weight: 700; font-size: 16px; }
+.sp-team { font-size: 12px; color: var(--muted); }
+.sp-row { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px; font-size: 13px; border-top: 1px solid var(--surface); padding-top: 6px; }
+.sp-code { font-weight: 600; min-width: 110px; }
+.sp-pos { font-weight: 800; color: var(--accent); }
+.sp-meta { color: var(--muted); }
+.sp-standing { font-size: 13px; padding-top: 6px; border-top: 1px dashed var(--rule); }
+.duel-row {
+  background: var(--card); border: 1px solid var(--rule); border-radius: 8px;
+  padding: 10px 12px; display: flex; justify-content: space-between; align-items: center; gap: 8px;
+}
+.duel-team { font-weight: 600; font-size: 13px; }
+.duel-body { display: flex; gap: 8px; align-items: center; white-space: nowrap; }
+.duel-win { font-weight: 800; color: var(--ink); }
+.kpi-lbl { font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); font-weight: 700; }
+.kpi-val { font-size: 24px; font-weight: 800; margin: 6px 0 2px; }
+.insights { margin: 0; padding-left: 18px; }
+.insights li { margin-bottom: 6px; }
+.legend { display: flex; flex-wrap: wrap; gap: 14px; font-size: 12px; color: var(--muted); margin-bottom: 12px; }
+.legend i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 5px; vertical-align: middle; }
+.strat-row { display: grid; grid-template-columns: 104px 1fr 38px; align-items: center; gap: 10px; margin-bottom: 7px; }
+.strat-driver { white-space: nowrap; font-size: 12px; }
+.strat-bar { display: flex; height: 22px; background: var(--surface); border-radius: 4px; overflow: hidden; border: 1px solid var(--rule); }
+.stint-seg {
+  display: flex; align-items: center; justify-content: center;
+  font-size: 11px; font-weight: 700; border-right: 1px solid rgba(255,255,255,0.55);
+  overflow: hidden; white-space: nowrap;
+}
+.stint-seg:last-child { border-right: none; }
+.strat-stops { text-align: right; font-size: 12px; }
+footer {
+  margin-top: 34px; padding-top: 14px; border-top: 1px solid var(--rule);
+  font-size: 12px; color: var(--muted); display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px;
+}
+@media (max-width: 720px) {
+  .grid-2, .grid-3, .podium { grid-template-columns: 1fr; }
+  .grid-rows { grid-template-columns: 1fr; background: none; }
+  .grid-slot.even { transform: none; }
+  .asphalt-track { padding: 14px 12px 20px; }
+  .strat-row { grid-template-columns: 88px 1fr 32px; }
+}
+</style>
+</head>
+<body>
+  <div class="topbar"></div>
+  <main class="wrap">
+    <header class="masthead">
+      <div class="kicker">F1 · R23 · LA LUPA</div>
+      <div class="brand">El Acta</div>
+      <div class="tagline">Datos verificados, lectura fría y cero ruido.</div>
+    </header>
+    <nav class="block-nav" aria-label="Bloques del Gran Premio"><a class="nav-tab" href="../viernes/index.html">Viernes</a><a class="nav-tab" href="../sabado/index.html">Sábado</a><a class="nav-tab" href="../carrera/index.html">Carrera</a><a class="nav-tab active" href="../lupa/index.html">La lupa</a></nav>
+    <section class="hero">
+      <div class="hero-meta">Yas Marina Circuit · Abu Dhabi · UAE · Edición post-GP · 2026</div>
+      <h1>Claves y estrategia del GP de Abu Dabi</h1>
+      <p class="hero-sub">Compuestos, paradas en cajón, remontadas y duelos entre compañeros</p>
+      <div class="context-box">Lectura fría con datos verificados de Jolpica y OpenF1. Sin ruido.</div>
+    </section>
+    <section class="section"><h2 class="sec-title">Lectura rápida del GP</h2><div class="card"><ul class="insights"><li>Max Verstappen (Red Bull) ganó desde la P4 con +1.672 de margen sobre PIA.</li><li>Mayor remontada: Oliver Bearman subió 4 puestos (P14 → P10).</li><li>Mejor parada en cajón: Williams con ALB en 2.00 s (vuelta 15).</li><li>Vuelta rápida oficial: Max Verstappen en 1:27.335 (vuelta 36).</li><li>Clasificados en meta: 19 de 22 pilotos (3 no clasificados/retirados).</li></ul></div></section><section class="section"><div class="grid-3"><div class="card kpi"><div class="kpi-lbl">Vuelta rápida</div><div class="kpi-val mono">1:27.335</div><div class="muted">Max Verstappen · vuelta 36</div></div><div class="card kpi"><div class="kpi-lbl">Mayor remontada</div><div class="kpi-val pos mono">+4</div><div class="muted">Oliver Bearman (P14 -> P10)</div></div><div class="card kpi"><div class="kpi-lbl">Parada en cajón (s)</div><div class="kpi-val mono">2.00 s</div><div class="muted">Williams · ALB (v. 15)</div></div></div></section><section class="section"><div class="sec-head"><h2 class="sec-title">Estrategia de neumáticos</h2><span class="muted">22 pilotos · 58 vueltas totales</span></div><div class="card"><div class="legend"><span><i style="background:#D92D20"></i>Blando</span><span><i style="background:#C99300"></i>Medio</span><span><i style="background:#4B525C"></i>Duro</span><span><i style="background:#1B7A43"></i>Intermedio</span><span><i style="background:#1D5FA7"></i>Lluvia</span></div><div class="strat-row"><div class="strat-driver mono"><span class="muted">P1</span> <span class="team-dot" style="background:#4781D7"></span><strong>VER</strong></div><div class="strat-bar"><div class="stint-seg" style="width:24.14%;background:#D92D20;color:#FFFFFF" title="Blando: v.1-14 (14 vueltas)">B · 14v</div><div class="stint-seg" style="width:34.48%;background:#C99300;color:#14161A" title="Medio: v.15-34 (20 vueltas)">M · 20v</div><div class="stint-seg" style="width:41.38%;background:#D92D20;color:#FFFFFF" title="Blando: v.35-58 (24 vueltas)">B · 24v</div></div><div class="strat-stops mono muted">2 p.</div></div><div class="strat-row"><div class="strat-driver mono"><span class="muted">P2</span> <span class="team-dot" style="background:#F47600"></span><strong>PIA</strong></div><div class="strat-bar"><div class="stint-seg" style="width:58.62%;background:#D92D20;color:#FFFFFF" title="Blando: v.1-34 (34 vueltas)">B · 34v</div><div class="stint-seg" style="width:41.38%;background:#C99300;color:#14161A" title="Medio: v.35-58 (24 vueltas)">M · 24v</div></div><div class="strat-stops mono muted">1 p.</div></div><div class="strat-row"><div class="strat-driver mono"><span class="muted">P3</span> <span class="team-dot" style="background:#00D7B6"></span><strong>ANT</strong></div><div class="strat-bar"><div class="stint-seg" style="width:25.86%;background:#D92D20;color:#FFFFFF" title="Blando: v.1-15 (15 vueltas)">B · 15v</div><div class="stint-seg" style="width:27.59%;background:#C99300;color:#14161A" title="Medio: v.16-31 (16 vueltas)">M · 16v</div><div class="stint-seg" style="width:46.55%;background:#D92D20;color:#FFFFFF" title="Blando: v.32-58 (27 vueltas)">B · 27v</div></div><div class="strat-stops mono muted">2 p.</div></div><div class="strat-row"><div class="strat-driver mono"><span class="muted">P4</span> <span class="team-dot" style="background:#00D7B6"></span><strong>RUS</strong></div><div class="strat-bar"><div class="stint-seg" style="width:32.76%;background:#D92D20;color:#FFFFFF" title="Blando: v.1-19 (19 vueltas)">B · 19v</div><div class="stint-seg" style="width:22.41%;background:#C99300;color:#14161A" title="Medio: v.20-32 (13 vueltas)">M · 13v</div><div class="stint-seg" style="width:44.83%;background:#D92D20;color:#FFFFFF" title="Blando: v.33-58 (26 vueltas)">B · 26v</div></div><div class="strat-stops mono muted">2 p.</div></div><div class="strat-row"><div class="strat-driver mono"><span class="muted">P5</span> <span class="team-dot" style="background:#F47600"></span><strong>NOR</strong></div><div class="strat-bar"><div class="stint-seg" style="width:53.45%;background:#D92D20;color:#FFFFFF" title="Blando: v.1-31 (31 vueltas)">B · 31v</div><div class="stint-seg" style="width:46.55%;background:#C99300;color:#14161A" title="Medio: v.32-58 (27 vueltas)">M · 27v</div></div><div class="strat-stops mono muted">1 p.</div></div><div class="strat-row"><div class="strat-driver mono"><span class="muted">P6</span> <span class="team-dot" style="background:#ED1131"></span><strong>HAM</strong></div><div class="strat-bar"><div class="stint-seg" style="width:27.59%;background:#D92D20;color:#FFFFFF" title="Blando: v.1-16 (16 vueltas)">B · 16v</div><div class="stint-seg" style="width:34.48%;background:#C99300;color:#14161A" title="Medio: v.17-36 (20 vueltas)">M · 20v</div><div class="stint-seg" style="width:37.93%;background:#D92D20;color:#FFFFFF" title="Blando: v.37-58 (22 vueltas)">B · 22v</div></div><div class="strat-stops mono muted">2 p.</div></div><div class="strat-row"><div class="strat-driver mono"><span class="muted">P7</span> <span class="team-dot" style="background:#ED1131"></span><strong>LEC</strong></div><div class="strat-bar"><div class="stint-seg" style="width:36.21%;background:#D92D20;color:#FFFFFF" title="Blando: v.1-21 (21 vueltas)">B · 21v</div><div class="stint-seg" style="width:29.31%;background:#C99300;color:#14161A" title="Medio: v.22-38 (17 vueltas)">M · 17v</div><div class="stint-seg" style="width:34.48%;background:#D92D20;color:#FFFFFF" title="Blando: v.39-58 (20 vueltas)">B · 20v</div></div><div class="strat-stops mono muted">2 p.</div></div><div class="strat-row"><div class="strat-driver mono"><span class="muted">P8</span> <span class="team-dot" style="background:#4781D7"></span><strong>HAD</strong></div><div class="strat-bar"><div class="stint-seg" style="width:25.86%;background:#D92D20;color:#FFFFFF" title="Blando: v.1-15 (15 vueltas)">B · 15v</div><div class="stint-seg" style="width:34.48%;background:#C99300;color:#14161A" title="Medio: v.16-35 (20 vueltas)">M · 20v</div><div class="stint-seg" style="width:39.66%;background:#D92D20;color:#FFFFFF" title="Blando: v.36-58 (23 vueltas)">B · 23v</div></div><div class="strat-stops mono muted">2 p.</div></div><div class="strat-row"><div class="strat-driver mono"><span class="muted">P9</span> <span class="team-dot" style="background:#00A1E8"></span><strong>GAS</strong></div><div class="strat-bar"><div class="stint-seg" style="width:27.59%;background:#D92D20;color:#FFFFFF" title="Blando: v.1-16 (16 vueltas)">B · 16v</div><div class="stint-seg" style="width:72.41%;background:#C99300;color:#14161A" title="Medio: v.17-58 (42 vueltas)">M · 42v</div></div><div class="strat-stops mono muted">1 p.</div></div><div class="strat-row"><div class="strat-driver mono"><span class="muted">P10</span> <span class="team-dot" style="background:#9C9FA2"></span><strong>BEA</strong></div><div class="strat-bar"><div class="stint-seg" style="width:36.21%;background:#D92D20;color:#FFFFFF" title="Blando: v.1-21 (21 vueltas)">B · 21v</div><div class="stint-seg" style="width:29.31%;background:#C99300;color:#14161A" title="Medio: v.22-38 (17 vueltas)">M · 17v</div><div class="stint-seg" style="width:34.48%;background:#D92D20;color:#FFFFFF" title="Blando: v.39-58 (20 vueltas)">B · 20v</div></div><div class="strat-stops mono muted">2 p.</div></div><div class="strat-row"><div class="strat-driver mono"><span class="muted">P11</span> <span class="team-dot" style="background:#00A1E8"></span><strong>COL</strong></div><div class="strat-bar"><div class="stint-seg" style="width:24.14%;background:#C99300;color:#14161A" title="Medio: v.1-14 (14 vueltas)">M · 14v</div><div class="stint-seg" style="width:34.48%;background:#4B525C;color:#FFFFFF" title="Duro: v.15-34 (20 vueltas)">D · 20v</div><div class="stint-seg" style="width:41.38%;background:#D92D20;color:#FFFFFF" title="Blando: v.35-58 (24 vueltas)">B · 24v</div></div><div class="strat-stops mono muted">2 p.</div></div><div class="strat-row"><div class="strat-driver mono"><span class="muted">P12</span> <span class="team-dot" style="background:#F50537"></span><strong>HUL</strong></div><div class="strat-bar"><div class="stint-seg" style="width:34.48%;background:#D92D20;color:#FFFFFF" title="Blando: v.1-20 (20 vueltas)">B · 20v</div><div class="stint-seg" style="width:31.03%;background:#C99300;color:#14161A" title="Medio: v.21-38 (18 vueltas)">M · 18v</div><div class="stint-seg" style="width:34.48%;background:#D92D20;color:#FFFFFF" title="Blando: v.39-58 (20 vueltas)">B · 20v</div></div><div class="strat-stops mono muted">2 p.</div></div><div class="strat-row"><div class="strat-driver mono"><span class="muted">P13</span> <span class="team-dot" style="background:#6C98FF"></span><strong>LAW</strong></div><div class="strat-bar"><div class="stint-seg" style="width:2.00%;background:#D92D20;color:#FFFFFF" title="Blando: v.1-1 (1 vueltas)">B</div><div class="stint-seg" style="width:98.28%;background:#C99300;color:#14161A" title="Medio: v.2-58 (57 vueltas)">M · 57v</div></div><div class="strat-stops mono muted">1 p.</div></div><div class="strat-row"><div class="strat-driver mono"><span class="muted">P14</span> <span class="team-dot" style="background:#1868DB"></span><strong>SAI</strong></div><div class="strat-bar"><div class="stint-seg" style="width:31.03%;background:#D92D20;color:#FFFFFF" title="Blando: v.1-18 (18 vueltas)">B · 18v</div><div class="stint-seg" style="width:27.59%;background:#C99300;color:#14161A" title="Medio: v.19-34 (16 vueltas)">M · 16v</div><div class="stint-seg" style="width:39.66%;background:#D92D20;color:#FFFFFF" title="Blando: v.35-57 (23 vueltas)">B · 23v</div></div><div class="strat-stops mono muted">2 p.</div></div><div class="strat-row"><div class="strat-driver mono"><span class="muted">P15</span> <span class="team-dot" style="background:#9C9FA2"></span><strong>CAM</strong></div><div class="strat-bar"><div class="stint-seg" style="width:41.38%;background:#D92D20;color:#FFFFFF" title="Blando: v.1-24 (24 vueltas)">B · 24v</div><div class="stint-seg" style="width:29.31%;background:#C99300;color:#14161A" title="Medio: v.25-41 (17 vueltas)">M · 17v</div><div class="stint-seg" style="width:27.59%;background:#D92D20;color:#FFFFFF" title="Blando: v.42-57 (16 vueltas)">B · 16v</div></div><div class="strat-stops mono muted">2 p.</div></div><div class="strat-row"><div class="strat-driver mono"><span class="muted">P16</span> <span class="team-dot" style="background:#229971"></span><strong>ALO</strong></div><div class="strat-bar"><div class="stint-seg" style="width:25.86%;background:#D92D20;color:#FFFFFF" title="Blando: v.1-15 (15 vueltas)">B · 15v</div><div class="stint-seg" style="width:37.93%;background:#C99300;color:#14161A" title="Medio: v.16-37 (22 vueltas)">M · 22v</div><div class="stint-seg" style="width:34.48%;background:#D92D20;color:#FFFFFF" title="Blando: v.38-57 (20 vueltas)">B · 20v</div></div><div class="strat-stops mono muted">2 p.</div></div><div class="strat-row"><div class="strat-driver mono"><span class="muted">P17</span> <span class="team-dot" style="background:#1868DB"></span><strong>ALB</strong></div><div class="strat-bar"><div class="stint-seg" style="width:25.86%;background:#C99300;color:#14161A" title="Medio: v.1-15 (15 vueltas)">M · 15v</div><div class="stint-seg" style="width:46.55%;background:#D92D20;color:#FFFFFF" title="Blando: v.16-42 (27 vueltas)">B · 27v</div><div class="stint-seg" style="width:25.86%;background:#D92D20;color:#FFFFFF" title="Blando: v.43-57 (15 vueltas)">B · 15v</div></div><div class="strat-stops mono muted">2 p.</div></div><div class="strat-row"><div class="strat-driver mono"><span class="muted">P18</span> <span class="team-dot" style="background:#229971"></span><strong>STR</strong></div><div class="strat-bar"><div class="stint-seg" style="width:39.66%;background:#D92D20;color:#FFFFFF" title="Blando: v.1-23 (23 vueltas)">B · 23v</div><div class="stint-seg" style="width:22.41%;background:#C99300;color:#14161A" title="Medio: v.24-36 (13 vueltas)">M · 13v</div><div class="stint-seg" style="width:36.21%;background:#D92D20;color:#FFFFFF" title="Blando: v.37-57 (21 vueltas)">B · 21v</div></div><div class="strat-stops mono muted">2 p.</div></div><div class="strat-row"><div class="strat-driver mono"><span class="muted">P19</span> <span class="team-dot" style="background:#909090"></span><strong>PER</strong></div><div class="strat-bar"><div class="stint-seg" style="width:27.59%;background:#C99300;color:#14161A" title="Medio: v.1-16 (16 vueltas)">M · 16v</div><div class="stint-seg" style="width:36.21%;background:#D92D20;color:#FFFFFF" title="Blando: v.17-37 (21 vueltas)">B · 21v</div><div class="stint-seg" style="width:32.76%;background:#D92D20;color:#FFFFFF" title="Blando: v.38-56 (19 vueltas)">B · 19v</div></div><div class="strat-stops mono muted">2 p.</div></div><div class="strat-row"><div class="strat-driver mono"><span class="muted">R</span> <span class="team-dot" style="background:#F50537"></span><strong>BOR</strong></div><div class="strat-bar"><div class="stint-seg" style="width:25.86%;background:#D92D20;color:#FFFFFF" title="Blando: v.1-15 (15 vueltas)">B · 15v</div><div class="stint-seg" style="width:25.86%;background:#C99300;color:#14161A" title="Medio: v.16-30 (15 vueltas)">M · 15v</div><div class="stint-seg" style="width:10.34%;background:#D92D20;color:#FFFFFF" title="Blando: v.31-36 (6 vueltas)">B</div></div><div class="strat-stops mono muted">2 p.</div></div><div class="strat-row"><div class="strat-driver mono"><span class="muted">R</span> <span class="team-dot" style="background:#909090"></span><strong>BOT</strong></div><div class="strat-bar"><div class="stint-seg" style="width:39.66%;background:#C99300;color:#14161A" title="Medio: v.1-23 (23 vueltas)">M · 23v</div></div><div class="strat-stops mono muted">0 p.</div></div><div class="strat-row"><div class="strat-driver mono"><span class="muted">R</span> <span class="team-dot" style="background:#6C98FF"></span><strong>LIN</strong></div><div class="strat-bar"><div class="stint-seg" style="width:2.00%;background:#D92D20;color:#FFFFFF" title="Blando: v.1-1 (1 vueltas)">B</div></div><div class="strat-stops mono muted">0 p.</div></div></div></section><section class="section"><div class="grid-2"><div class="card table-wrap"><div class="subhead">Parada en cajón (s)</div><table><thead><tr><th>#</th><th>Piloto</th><th>V.</th><th class="num-col">Tiempo</th></tr></thead><tbody><tr><td class="mono">1</td><td><span class="team-dot" style="background:#1868DB"></span><strong>ALB</strong> <span class="muted">Williams</span></td><td class="mono muted">v.15</td><td class="mono strong num-col">2.00 s</td></tr><tr><td class="mono">2</td><td><span class="team-dot" style="background:#F47600"></span><strong>NOR</strong> <span class="muted">McLaren</span></td><td class="mono muted">v.31</td><td class="mono strong num-col">2.10 s</td></tr><tr><td class="mono">3</td><td><span class="team-dot" style="background:#ED1131"></span><strong>HAM</strong> <span class="muted">Ferrari</span></td><td class="mono muted">v.16</td><td class="mono strong num-col">2.20 s</td></tr><tr><td class="mono">4</td><td><span class="team-dot" style="background:#6C98FF"></span><strong>LAW</strong> <span class="muted">RB F1 Team</span></td><td class="mono muted">v.22</td><td class="mono strong num-col">2.20 s</td></tr><tr><td class="mono">5</td><td><span class="team-dot" style="background:#F47600"></span><strong>PIA</strong> <span class="muted">McLaren</span></td><td class="mono muted">v.34</td><td class="mono strong num-col">2.20 s</td></tr></tbody></table></div><div class="card table-wrap"><div class="subhead">Mayores remontadas</div><table><thead><tr><th>Piloto</th><th>Movimiento</th><th class="num-col">Gan.</th></tr></thead><tbody><tr><td><span class="team-dot" style="background:#9C9FA2"></span><strong>Oliver Bearman</strong></td><td class="mono muted">P14 -> P10</td><td class="mono pos strong num-col">+4</td></tr><tr><td><span class="team-dot" style="background:#4781D7"></span><strong>Max Verstappen</strong></td><td class="mono muted">P4 -> P1</td><td class="mono pos strong num-col">+3</td></tr><tr><td><span class="team-dot" style="background:#F47600"></span><strong>Oscar Piastri</strong></td><td class="mono muted">P5 -> P2</td><td class="mono pos strong num-col">+3</td></tr><tr><td><span class="team-dot" style="background:#9C9FA2"></span><strong>Rafael Camara</strong></td><td class="mono muted">P18 -> P15</td><td class="mono pos strong num-col">+3</td></tr><tr><td><span class="team-dot" style="background:#229971"></span><strong>Fernando Alonso</strong></td><td class="mono muted">P19 -> P16</td><td class="mono pos strong num-col">+3</td></tr></tbody></table></div></div></section>
+    
+    
+    <section class="section"><h2 class="sec-title">Españoles</h2><div class="grid-2"><div class="card sp-card" style="border-left:4px solid #229971"><div class="sp-head"><span class="dorsal">14</span><div><div class="sp-name">Fernando Alonso</div><div class="sp-team">ALO · Seguimiento español</div></div></div><div class="sp-row"><span class="sp-code">Clasificación</span><span class="sp-pos">P19</span><span class="sp-meta">1:26.513</span></div><div class="sp-row"><span class="sp-code">Carrera</span><span class="sp-pos">P16</span><span class="sp-meta">P19 -&gt; P16 · +28.556</span></div><div class="sp-standing">Mundial: <strong>P18</strong> · 7 pts</div></div><div class="card sp-card" style="border-left:4px solid #1868DB"><div class="sp-head"><span class="dorsal">55</span><div><div class="sp-name">Carlos Sainz</div><div class="sp-team">SAI · Seguimiento español</div></div></div><div class="sp-row"><span class="sp-code">Clasificación</span><span class="sp-pos">P15</span><span class="sp-meta">1:25.801</span></div><div class="sp-row"><span class="sp-code">Carrera</span><span class="sp-pos">P14</span><span class="sp-meta">P15 -&gt; P14 · +25.512</span></div><div class="sp-standing">Mundial: <strong>P16</strong> · 11 pts</div></div></div></section>
+    <section class="section"><h2 class="sec-title">Duelos entre compañeros (Carrera)</h2><div class="grid-2"><div class="duel-row" style="border-left:4px solid #00A1E8"><div class="duel-team">Alpine F1 Team</div><div class="duel-body mono"><span class="duel-win">P9 GAS</span><span class="muted">vs</span><span class="muted">P11 COL</span></div></div><div class="duel-row" style="border-left:4px solid #229971"><div class="duel-team">Aston Martin</div><div class="duel-body mono"><span class="duel-win">P16 ALO</span><span class="muted">vs</span><span class="muted">P18 STR</span></div></div><div class="duel-row" style="border-left:4px solid #F50537"><div class="duel-team">Audi</div><div class="duel-body mono"><span class="duel-win">P12 HUL</span><span class="muted">vs</span><span class="muted">R BOR</span></div></div><div class="duel-row" style="border-left:4px solid #909090"><div class="duel-team">Cadillac F1 Team</div><div class="duel-body mono"><span class="duel-win">P19 PER</span><span class="muted">vs</span><span class="muted">R BOT</span></div></div><div class="duel-row" style="border-left:4px solid #ED1131"><div class="duel-team">Ferrari</div><div class="duel-body mono"><span class="duel-win">P6 HAM</span><span class="muted">vs</span><span class="muted">P7 LEC</span></div></div><div class="duel-row" style="border-left:4px solid #9C9FA2"><div class="duel-team">Haas F1 Team</div><div class="duel-body mono"><span class="duel-win">P10 BEA</span><span class="muted">vs</span><span class="muted">P15 CAM</span></div></div><div class="duel-row" style="border-left:4px solid #F47600"><div class="duel-team">McLaren</div><div class="duel-body mono"><span class="duel-win">P2 PIA</span><span class="muted">vs</span><span class="muted">P5 NOR</span></div></div><div class="duel-row" style="border-left:4px solid #00D7B6"><div class="duel-team">Mercedes</div><div class="duel-body mono"><span class="duel-win">P3 ANT</span><span class="muted">vs</span><span class="muted">P4 RUS</span></div></div><div class="duel-row" style="border-left:4px solid #6C98FF"><div class="duel-team">RB F1 Team</div><div class="duel-body mono"><span class="duel-win">P13 LAW</span><span class="muted">vs</span><span class="muted">R LIN</span></div></div><div class="duel-row" style="border-left:4px solid #4781D7"><div class="duel-team">Red Bull</div><div class="duel-body mono"><span class="duel-win">P1 VER</span><span class="muted">vs</span><span class="muted">P8 HAD</span></div></div><div class="duel-row" style="border-left:4px solid #1868DB"><div class="duel-team">Williams</div><div class="duel-body mono"><span class="duel-win">P14 SAI</span><span class="muted">vs</span><span class="muted">P17 ALB</span></div></div></div></section>
+    
+    <footer>
+      <span>El Acta · Sección Fórmula 1 · Papel asfalto #E6E8EB</span>
+      <span>Datos: Jolpica-F1 y OpenF1 · Vista local de prueba</span>
+    </footer>
+  </main>
+</body>
+</html>

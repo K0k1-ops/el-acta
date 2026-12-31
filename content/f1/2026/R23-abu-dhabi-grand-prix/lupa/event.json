@@ -1,0 +1,1569 @@
+{
+  "sport": "f1",
+  "theme": "f1",
+  "sport_label": "Fórmula 1",
+  "season": 2026,
+  "round": 23,
+  "gp_slug": "R23-abu-dhabi-grand-prix",
+  "event_name": "GP de Abu Dabi",
+  "event_name_raw": "Abu Dhabi Grand Prix",
+  "circuit": "Yas Marina Circuit",
+  "locality": "Abu Dhabi",
+  "country": "UAE",
+  "race_date": "2026-12-06",
+  "is_sprint_weekend": false,
+  "blocks_nav": [
+    {
+      "id": "viernes",
+      "label": "Viernes"
+    },
+    {
+      "id": "sabado",
+      "label": "Sábado"
+    },
+    {
+      "id": "carrera",
+      "label": "Carrera"
+    },
+    {
+      "id": "lupa",
+      "label": "La lupa"
+    }
+  ],
+  "block": "lupa",
+  "block_label": "La lupa del lunes",
+  "kicker": "F1 · R23 · LA LUPA",
+  "headline": "Claves y estrategia del GP de Abu Dabi",
+  "subtitle": "Compuestos, paradas en cajón, remontadas y duelos entre compañeros",
+  "date_label": "Edición post-GP · 2026",
+  "sessions": [],
+  "context_note": "Lectura fría con datos verificados de Jolpica y OpenF1. Sin ruido.",
+  "spanish_focus": [
+    {
+      "name": "Fernando Alonso",
+      "code": "ALO",
+      "number": "14",
+      "entries": [
+        {
+          "session_code": "Q",
+          "session_label": "Clasificación",
+          "position_label": "19",
+          "team": "Aston Martin",
+          "team_color": "#229971",
+          "time_display": "1:26.513",
+          "gap_display": "",
+          "status_display": "Q1",
+          "points": null,
+          "grid": null,
+          "gain": null
+        },
+        {
+          "session_code": "RACE",
+          "session_label": "Carrera",
+          "position_label": "16",
+          "team": "Aston Martin",
+          "team_color": "#229971",
+          "time_display": "+28.556",
+          "gap_display": "+28.556",
+          "status_display": "Lapped",
+          "points": "0",
+          "grid": 19,
+          "gain": 3
+        }
+      ],
+      "standings": {
+        "position": 18,
+        "code": "ALO",
+        "number": "14",
+        "driver_id": "alonso",
+        "name": "Fernando Alonso",
+        "team": "Aston Martin",
+        "team_color": "#229971",
+        "points": "7",
+        "wins": 0
+      }
+    },
+    {
+      "name": "Carlos Sainz",
+      "code": "SAI",
+      "number": "55",
+      "entries": [
+        {
+          "session_code": "Q",
+          "session_label": "Clasificación",
+          "position_label": "15",
+          "team": "Williams",
+          "team_color": "#1868DB",
+          "time_display": "1:25.801",
+          "gap_display": "",
+          "status_display": "Q2",
+          "points": null,
+          "grid": null,
+          "gain": null
+        },
+        {
+          "session_code": "RACE",
+          "session_label": "Carrera",
+          "position_label": "14",
+          "team": "Williams",
+          "team_color": "#1868DB",
+          "time_display": "+25.512",
+          "gap_display": "+25.512",
+          "status_display": "Lapped",
+          "points": "0",
+          "grid": 15,
+          "gain": 1
+        }
+      ],
+      "standings": {
+        "position": 16,
+        "code": "SAI",
+        "number": "55",
+        "driver_id": "sainz",
+        "name": "Carlos Sainz",
+        "team": "Williams",
+        "team_color": "#1868DB",
+        "points": "11",
+        "wins": 0
+      }
+    }
+  ],
+  "teammate_duels": [
+    {
+      "session": "Carrera",
+      "team": "Alpine F1 Team",
+      "team_color": "#00A1E8",
+      "winner_code": "GAS",
+      "winner_name": "Pierre Gasly",
+      "winner_pos": "9",
+      "loser_code": "COL",
+      "loser_name": "Franco Colapinto",
+      "loser_pos": "11",
+      "pos_diff": 2
+    },
+    {
+      "session": "Carrera",
+      "team": "Aston Martin",
+      "team_color": "#229971",
+      "winner_code": "ALO",
+      "winner_name": "Fernando Alonso",
+      "winner_pos": "16",
+      "loser_code": "STR",
+      "loser_name": "Lance Stroll",
+      "loser_pos": "18",
+      "pos_diff": 2
+    },
+    {
+      "session": "Carrera",
+      "team": "Audi",
+      "team_color": "#F50537",
+      "winner_code": "HUL",
+      "winner_name": "Nico Hülkenberg",
+      "winner_pos": "12",
+      "loser_code": "BOR",
+      "loser_name": "Gabriel Bortoleto",
+      "loser_pos": "R",
+      "pos_diff": 8
+    },
+    {
+      "session": "Carrera",
+      "team": "Cadillac F1 Team",
+      "team_color": "#909090",
+      "winner_code": "PER",
+      "winner_name": "Sergio Pérez",
+      "winner_pos": "19",
+      "loser_code": "BOT",
+      "loser_name": "Valtteri Bottas",
+      "loser_pos": "R",
+      "pos_diff": 2
+    },
+    {
+      "session": "Carrera",
+      "team": "Ferrari",
+      "team_color": "#ED1131",
+      "winner_code": "HAM",
+      "winner_name": "Lewis Hamilton",
+      "winner_pos": "6",
+      "loser_code": "LEC",
+      "loser_name": "Charles Leclerc",
+      "loser_pos": "7",
+      "pos_diff": 1
+    },
+    {
+      "session": "Carrera",
+      "team": "Haas F1 Team",
+      "team_color": "#9C9FA2",
+      "winner_code": "BEA",
+      "winner_name": "Oliver Bearman",
+      "winner_pos": "10",
+      "loser_code": "CAM",
+      "loser_name": "Rafael Camara",
+      "loser_pos": "15",
+      "pos_diff": 5
+    },
+    {
+      "session": "Carrera",
+      "team": "McLaren",
+      "team_color": "#F47600",
+      "winner_code": "PIA",
+      "winner_name": "Oscar Piastri",
+      "winner_pos": "2",
+      "loser_code": "NOR",
+      "loser_name": "Lando Norris",
+      "loser_pos": "5",
+      "pos_diff": 3
+    },
+    {
+      "session": "Carrera",
+      "team": "Mercedes",
+      "team_color": "#00D7B6",
+      "winner_code": "ANT",
+      "winner_name": "Andrea Kimi Antonelli",
+      "winner_pos": "3",
+      "loser_code": "RUS",
+      "loser_name": "George Russell",
+      "loser_pos": "4",
+      "pos_diff": 1
+    },
+    {
+      "session": "Carrera",
+      "team": "RB F1 Team",
+      "team_color": "#6C98FF",
+      "winner_code": "LAW",
+      "winner_name": "Liam Lawson",
+      "winner_pos": "13",
+      "loser_code": "LIN",
+      "loser_name": "Arvid Lindblad",
+      "loser_pos": "R",
+      "pos_diff": 9
+    },
+    {
+      "session": "Carrera",
+      "team": "Red Bull",
+      "team_color": "#4781D7",
+      "winner_code": "VER",
+      "winner_name": "Max Verstappen",
+      "winner_pos": "1",
+      "loser_code": "HAD",
+      "loser_name": "Isack Hadjar",
+      "loser_pos": "8",
+      "pos_diff": 7
+    },
+    {
+      "session": "Carrera",
+      "team": "Williams",
+      "team_color": "#1868DB",
+      "winner_code": "SAI",
+      "winner_name": "Carlos Sainz",
+      "winner_pos": "14",
+      "loser_code": "ALB",
+      "loser_name": "Alexander Albon",
+      "loser_pos": "17",
+      "pos_diff": 3
+    }
+  ],
+  "standings": null,
+  "lupa": {
+    "total_laps": 58,
+    "strategies": [
+      {
+        "position": 1,
+        "position_label": "1",
+        "number": "3",
+        "code": "VER",
+        "name": "Max Verstappen",
+        "team": "Red Bull",
+        "team_color": "#4781D7",
+        "stops": 2,
+        "stints": [
+          {
+            "stint": 1,
+            "lap_start": 1,
+            "lap_end": 14,
+            "laps": 14,
+            "compound": "SOFT",
+            "compound_es": "Blando",
+            "color": "#D92D20",
+            "text_color": "#FFFFFF",
+            "tyre_age": 3
+          },
+          {
+            "stint": 2,
+            "lap_start": 15,
+            "lap_end": 34,
+            "laps": 20,
+            "compound": "MEDIUM",
+            "compound_es": "Medio",
+            "color": "#C99300",
+            "text_color": "#14161A",
+            "tyre_age": 0
+          },
+          {
+            "stint": 3,
+            "lap_start": 35,
+            "lap_end": 58,
+            "laps": 24,
+            "compound": "SOFT",
+            "compound_es": "Blando",
+            "color": "#D92D20",
+            "text_color": "#FFFFFF",
+            "tyre_age": 0
+          }
+        ]
+      },
+      {
+        "position": 2,
+        "position_label": "2",
+        "number": "81",
+        "code": "PIA",
+        "name": "Oscar Piastri",
+        "team": "McLaren",
+        "team_color": "#F47600",
+        "stops": 1,
+        "stints": [
+          {
+            "stint": 1,
+            "lap_start": 1,
+            "lap_end": 34,
+            "laps": 34,
+            "compound": "SOFT",
+            "compound_es": "Blando",
+            "color": "#D92D20",
+            "text_color": "#FFFFFF",
+            "tyre_age": 2
+          },
+          {
+            "stint": 2,
+            "lap_start": 35,
+            "lap_end": 58,
+            "laps": 24,
+            "compound": "MEDIUM",
+            "compound_es": "Medio",
+            "color": "#C99300",
+            "text_color": "#14161A",
+            "tyre_age": 0
+          }
+        ]
+      },
+      {
+        "position": 3,
+        "position_label": "3",
+        "number": "12",
+        "code": "ANT",
+        "name": "Andrea Kimi Antonelli",
+        "team": "Mercedes",
+        "team_color": "#00D7B6",
+        "stops": 2,
+        "stints": [
+          {
+            "stint": 1,
+            "lap_start": 1,
+            "lap_end": 15,
+            "laps": 15,
+            "compound": "SOFT",
+            "compound_es": "Blando",
+            "color": "#D92D20",
+            "text_color": "#FFFFFF",
+            "tyre_age": 3
+          },
+          {
+            "stint": 2,
+            "lap_start": 16,
+            "lap_end": 31,
+            "laps": 16,
+            "compound": "MEDIUM",
+            "compound_es": "Medio",
+            "color": "#C99300",
+            "text_color": "#14161A",
+            "tyre_age": 0
+          },
+          {
+            "stint": 3,
+            "lap_start": 32,
+            "lap_end": 58,
+            "laps": 27,
+            "compound": "SOFT",
+            "compound_es": "Blando",
+            "color": "#D92D20",
+            "text_color": "#FFFFFF",
+            "tyre_age": 3
+          }
+        ]
+      },
+      {
+        "position": 4,
+        "position_label": "4",
+        "number": "63",
+        "code": "RUS",
+        "name": "George Russell",
+        "team": "Mercedes",
+        "team_color": "#00D7B6",
+        "stops": 2,
+        "stints": [
+          {
+            "stint": 1,
+            "lap_start": 1,
+            "lap_end": 19,
+            "laps": 19,
+            "compound": "SOFT",
+            "compound_es": "Blando",
+            "color": "#D92D20",
+            "text_color": "#FFFFFF",
+            "tyre_age": 3
+          },
+          {
+            "stint": 2,
+            "lap_start": 20,
+            "lap_end": 32,
+            "laps": 13,
+            "compound": "MEDIUM",
+            "compound_es": "Medio",
+            "color": "#C99300",
+            "text_color": "#14161A",
+            "tyre_age": 0
+          },
+          {
+            "stint": 3,
+            "lap_start": 33,
+            "lap_end": 58,
+            "laps": 26,
+            "compound": "SOFT",
+            "compound_es": "Blando",
+            "color": "#D92D20",
+            "text_color": "#FFFFFF",
+            "tyre_age": 3
+          }
+        ]
+      },
+      {
+        "position": 5,
+        "position_label": "5",
+        "number": "1",
+        "code": "NOR",
+        "name": "Lando Norris",
+        "team": "McLaren",
+        "team_color": "#F47600",
+        "stops": 1,
+        "stints": [
+          {
+            "stint": 1,
+            "lap_start": 1,
+            "lap_end": 31,
+            "laps": 31,
+            "compound": "SOFT",
+            "compound_es": "Blando",
+            "color": "#D92D20",
+            "text_color": "#FFFFFF",
+            "tyre_age": 3
+          },
+          {
+            "stint": 2,
+            "lap_start": 32,
+            "lap_end": 58,
+            "laps": 27,
+            "compound": "MEDIUM",
+            "compound_es": "Medio",
+            "color": "#C99300",
+            "text_color": "#14161A",
+            "tyre_age": 0
+          }
+        ]
+      },
+      {
+        "position": 6,
+        "position_label": "6",
+        "number": "44",
+        "code": "HAM",
+        "name": "Lewis Hamilton",
+        "team": "Ferrari",
+        "team_color": "#ED1131",
+        "stops": 2,
+        "stints": [
+          {
+            "stint": 1,
+            "lap_start": 1,
+            "lap_end": 16,
+            "laps": 16,
+            "compound": "SOFT",
+            "compound_es": "Blando",
+            "color": "#D92D20",
+            "text_color": "#FFFFFF",
+            "tyre_age": 0
+          },
+          {
+            "stint": 2,
+            "lap_start": 17,
+            "lap_end": 36,
+            "laps": 20,
+            "compound": "MEDIUM",
+            "compound_es": "Medio",
+            "color": "#C99300",
+            "text_color": "#14161A",
+            "tyre_age": 0
+          },
+          {
+            "stint": 3,
+            "lap_start": 37,
+            "lap_end": 58,
+            "laps": 22,
+            "compound": "SOFT",
+            "compound_es": "Blando",
+            "color": "#D92D20",
+            "text_color": "#FFFFFF",
+            "tyre_age": 3
+          }
+        ]
+      },
+      {
+        "position": 7,
+        "position_label": "7",
+        "number": "16",
+        "code": "LEC",
+        "name": "Charles Leclerc",
+        "team": "Ferrari",
+        "team_color": "#ED1131",
+        "stops": 2,
+        "stints": [
+          {
+            "stint": 1,
+            "lap_start": 1,
+            "lap_end": 21,
+            "laps": 21,
+            "compound": "SOFT",
+            "compound_es": "Blando",
+            "color": "#D92D20",
+            "text_color": "#FFFFFF",
+            "tyre_age": 0
+          },
+          {
+            "stint": 2,
+            "lap_start": 22,
+            "lap_end": 38,
+            "laps": 17,
+            "compound": "MEDIUM",
+            "compound_es": "Medio",
+            "color": "#C99300",
+            "text_color": "#14161A",
+            "tyre_age": 0
+          },
+          {
+            "stint": 3,
+            "lap_start": 39,
+            "lap_end": 58,
+            "laps": 20,
+            "compound": "SOFT",
+            "compound_es": "Blando",
+            "color": "#D92D20",
+            "text_color": "#FFFFFF",
+            "tyre_age": 3
+          }
+        ]
+      },
+      {
+        "position": 8,
+        "position_label": "8",
+        "number": "6",
+        "code": "HAD",
+        "name": "Isack Hadjar",
+        "team": "Red Bull",
+        "team_color": "#4781D7",
+        "stops": 2,
+        "stints": [
+          {
+            "stint": 1,
+            "lap_start": 1,
+            "lap_end": 15,
+            "laps": 15,
+            "compound": "SOFT",
+            "compound_es": "Blando",
+            "color": "#D92D20",
+            "text_color": "#FFFFFF",
+            "tyre_age": 0
+          },
+          {
+            "stint": 2,
+            "lap_start": 16,
+            "lap_end": 35,
+            "laps": 20,
+            "compound": "MEDIUM",
+            "compound_es": "Medio",
+            "color": "#C99300",
+            "text_color": "#14161A",
+            "tyre_age": 0
+          },
+          {
+            "stint": 3,
+            "lap_start": 36,
+            "lap_end": 58,
+            "laps": 23,
+            "compound": "SOFT",
+            "compound_es": "Blando",
+            "color": "#D92D20",
+            "text_color": "#FFFFFF",
+            "tyre_age": 3
+          }
+        ]
+      },
+      {
+        "position": 9,
+        "position_label": "9",
+        "number": "10",
+        "code": "GAS",
+        "name": "Pierre Gasly",
+        "team": "Alpine F1 Team",
+        "team_color": "#00A1E8",
+        "stops": 1,
+        "stints": [
+          {
+            "stint": 1,
+            "lap_start": 1,
+            "lap_end": 16,
+            "laps": 16,
+            "compound": "SOFT",
+            "compound_es": "Blando",
+            "color": "#D92D20",
+            "text_color": "#FFFFFF",
+            "tyre_age": 0
+          },
+          {
+            "stint": 2,
+            "lap_start": 17,
+            "lap_end": 58,
+            "laps": 42,
+            "compound": "MEDIUM",
+            "compound_es": "Medio",
+            "color": "#C99300",
+            "text_color": "#14161A",
+            "tyre_age": 0
+          }
+        ]
+      },
+      {
+        "position": 10,
+        "position_label": "10",
+        "number": "87",
+        "code": "BEA",
+        "name": "Oliver Bearman",
+        "team": "Haas F1 Team",
+        "team_color": "#9C9FA2",
+        "stops": 2,
+        "stints": [
+          {
+            "stint": 1,
+            "lap_start": 1,
+            "lap_end": 21,
+            "laps": 21,
+            "compound": "SOFT",
+            "compound_es": "Blando",
+            "color": "#D92D20",
+            "text_color": "#FFFFFF",
+            "tyre_age": 0
+          },
+          {
+            "stint": 2,
+            "lap_start": 22,
+            "lap_end": 38,
+            "laps": 17,
+            "compound": "MEDIUM",
+            "compound_es": "Medio",
+            "color": "#C99300",
+            "text_color": "#14161A",
+            "tyre_age": 0
+          },
+          {
+            "stint": 3,
+            "lap_start": 39,
+            "lap_end": 58,
+            "laps": 20,
+            "compound": "SOFT",
+            "compound_es": "Blando",
+            "color": "#D92D20",
+            "text_color": "#FFFFFF",
+            "tyre_age": 0
+          }
+        ]
+      },
+      {
+        "position": 11,
+        "position_label": "11",
+        "number": "43",
+        "code": "COL",
+        "name": "Franco Colapinto",
+        "team": "Alpine F1 Team",
+        "team_color": "#00A1E8",
+        "stops": 2,
+        "stints": [
+          {
+            "stint": 1,
+            "lap_start": 1,
+            "lap_end": 14,
+            "laps": 14,
+            "compound": "MEDIUM",
+            "compound_es": "Medio",
+            "color": "#C99300",
+            "text_color": "#14161A",
+            "tyre_age": 0
+          },
+          {
+            "stint": 2,
+            "lap_start": 15,
+            "lap_end": 34,
+            "laps": 20,
+            "compound": "HARD",
+            "compound_es": "Duro",
+            "color": "#4B525C",
+            "text_color": "#FFFFFF",
+            "tyre_age": 0
+          },
+          {
+            "stint": 3,
+            "lap_start": 35,
+            "lap_end": 58,
+            "laps": 24,
+            "compound": "SOFT",
+            "compound_es": "Blando",
+            "color": "#D92D20",
+            "text_color": "#FFFFFF",
+            "tyre_age": 0
+          }
+        ]
+      },
+      {
+        "position": 12,
+        "position_label": "12",
+        "number": "27",
+        "code": "HUL",
+        "name": "Nico Hülkenberg",
+        "team": "Audi",
+        "team_color": "#F50537",
+        "stops": 2,
+        "stints": [
+          {
+            "stint": 1,
+            "lap_start": 1,
+            "lap_end": 20,
+            "laps": 20,
+            "compound": "SOFT",
+            "compound_es": "Blando",
+            "color": "#D92D20",
+            "text_color": "#FFFFFF",
+            "tyre_age": 0
+          },
+          {
+            "stint": 2,
+            "lap_start": 21,
+            "lap_end": 38,
+            "laps": 18,
+            "compound": "MEDIUM",
+            "compound_es": "Medio",
+            "color": "#C99300",
+            "text_color": "#14161A",
+            "tyre_age": 0
+          },
+          {
+            "stint": 3,
+            "lap_start": 39,
+            "lap_end": 58,
+            "laps": 20,
+            "compound": "SOFT",
+            "compound_es": "Blando",
+            "color": "#D92D20",
+            "text_color": "#FFFFFF",
+            "tyre_age": 3
+          }
+        ]
+      },
+      {
+        "position": 13,
+        "position_label": "13",
+        "number": "30",
+        "code": "LAW",
+        "name": "Liam Lawson",
+        "team": "RB F1 Team",
+        "team_color": "#6C98FF",
+        "stops": 1,
+        "stints": [
+          {
+            "stint": 1,
+            "lap_start": 1,
+            "lap_end": 1,
+            "laps": 1,
+            "compound": "SOFT",
+            "compound_es": "Blando",
+            "color": "#D92D20",
+            "text_color": "#FFFFFF",
+            "tyre_age": 0
+          },
+          {
+            "stint": 2,
+            "lap_start": 2,
+            "lap_end": 58,
+            "laps": 57,
+            "compound": "MEDIUM",
+            "compound_es": "Medio",
+            "color": "#C99300",
+            "text_color": "#14161A",
+            "tyre_age": 0
+          }
+        ]
+      },
+      {
+        "position": 14,
+        "position_label": "14",
+        "number": "55",
+        "code": "SAI",
+        "name": "Carlos Sainz",
+        "team": "Williams",
+        "team_color": "#1868DB",
+        "stops": 2,
+        "stints": [
+          {
+            "stint": 1,
+            "lap_start": 1,
+            "lap_end": 18,
+            "laps": 18,
+            "compound": "SOFT",
+            "compound_es": "Blando",
+            "color": "#D92D20",
+            "text_color": "#FFFFFF",
+            "tyre_age": 0
+          },
+          {
+            "stint": 2,
+            "lap_start": 19,
+            "lap_end": 34,
+            "laps": 16,
+            "compound": "MEDIUM",
+            "compound_es": "Medio",
+            "color": "#C99300",
+            "text_color": "#14161A",
+            "tyre_age": 0
+          },
+          {
+            "stint": 3,
+            "lap_start": 35,
+            "lap_end": 57,
+            "laps": 23,
+            "compound": "SOFT",
+            "compound_es": "Blando",
+            "color": "#D92D20",
+            "text_color": "#FFFFFF",
+            "tyre_age": 0
+          }
+        ]
+      },
+      {
+        "position": 15,
+        "position_label": "15",
+        "number": "51",
+        "code": "CAM",
+        "name": "Rafael Camara",
+        "team": "Haas F1 Team",
+        "team_color": "#9C9FA2",
+        "stops": 2,
+        "stints": [
+          {
+            "stint": 1,
+            "lap_start": 1,
+            "lap_end": 24,
+            "laps": 24,
+            "compound": "SOFT",
+            "compound_es": "Blando",
+            "color": "#D92D20",
+            "text_color": "#FFFFFF",
+            "tyre_age": 0
+          },
+          {
+            "stint": 2,
+            "lap_start": 25,
+            "lap_end": 41,
+            "laps": 17,
+            "compound": "MEDIUM",
+            "compound_es": "Medio",
+            "color": "#C99300",
+            "text_color": "#14161A",
+            "tyre_age": 0
+          },
+          {
+            "stint": 3,
+            "lap_start": 42,
+            "lap_end": 57,
+            "laps": 16,
+            "compound": "SOFT",
+            "compound_es": "Blando",
+            "color": "#D92D20",
+            "text_color": "#FFFFFF",
+            "tyre_age": 0
+          }
+        ]
+      },
+      {
+        "position": 16,
+        "position_label": "16",
+        "number": "14",
+        "code": "ALO",
+        "name": "Fernando Alonso",
+        "team": "Aston Martin",
+        "team_color": "#229971",
+        "stops": 2,
+        "stints": [
+          {
+            "stint": 1,
+            "lap_start": 1,
+            "lap_end": 15,
+            "laps": 15,
+            "compound": "SOFT",
+            "compound_es": "Blando",
+            "color": "#D92D20",
+            "text_color": "#FFFFFF",
+            "tyre_age": 0
+          },
+          {
+            "stint": 2,
+            "lap_start": 16,
+            "lap_end": 37,
+            "laps": 22,
+            "compound": "MEDIUM",
+            "compound_es": "Medio",
+            "color": "#C99300",
+            "text_color": "#14161A",
+            "tyre_age": 0
+          },
+          {
+            "stint": 3,
+            "lap_start": 38,
+            "lap_end": 57,
+            "laps": 20,
+            "compound": "SOFT",
+            "compound_es": "Blando",
+            "color": "#D92D20",
+            "text_color": "#FFFFFF",
+            "tyre_age": 0
+          }
+        ]
+      },
+      {
+        "position": 17,
+        "position_label": "17",
+        "number": "23",
+        "code": "ALB",
+        "name": "Alexander Albon",
+        "team": "Williams",
+        "team_color": "#1868DB",
+        "stops": 2,
+        "stints": [
+          {
+            "stint": 1,
+            "lap_start": 1,
+            "lap_end": 15,
+            "laps": 15,
+            "compound": "MEDIUM",
+            "compound_es": "Medio",
+            "color": "#C99300",
+            "text_color": "#14161A",
+            "tyre_age": 0
+          },
+          {
+            "stint": 2,
+            "lap_start": 16,
+            "lap_end": 42,
+            "laps": 27,
+            "compound": "SOFT",
+            "compound_es": "Blando",
+            "color": "#D92D20",
+            "text_color": "#FFFFFF",
+            "tyre_age": 0
+          },
+          {
+            "stint": 3,
+            "lap_start": 43,
+            "lap_end": 57,
+            "laps": 15,
+            "compound": "SOFT",
+            "compound_es": "Blando",
+            "color": "#D92D20",
+            "text_color": "#FFFFFF",
+            "tyre_age": 0
+          }
+        ]
+      },
+      {
+        "position": 18,
+        "position_label": "18",
+        "number": "18",
+        "code": "STR",
+        "name": "Lance Stroll",
+        "team": "Aston Martin",
+        "team_color": "#229971",
+        "stops": 2,
+        "stints": [
+          {
+            "stint": 1,
+            "lap_start": 1,
+            "lap_end": 23,
+            "laps": 23,
+            "compound": "SOFT",
+            "compound_es": "Blando",
+            "color": "#D92D20",
+            "text_color": "#FFFFFF",
+            "tyre_age": 0
+          },
+          {
+            "stint": 2,
+            "lap_start": 24,
+            "lap_end": 36,
+            "laps": 13,
+            "compound": "MEDIUM",
+            "compound_es": "Medio",
+            "color": "#C99300",
+            "text_color": "#14161A",
+            "tyre_age": 0
+          },
+          {
+            "stint": 3,
+            "lap_start": 37,
+            "lap_end": 57,
+            "laps": 21,
+            "compound": "SOFT",
+            "compound_es": "Blando",
+            "color": "#D92D20",
+            "text_color": "#FFFFFF",
+            "tyre_age": 0
+          }
+        ]
+      },
+      {
+        "position": 19,
+        "position_label": "19",
+        "number": "11",
+        "code": "PER",
+        "name": "Sergio Pérez",
+        "team": "Cadillac F1 Team",
+        "team_color": "#909090",
+        "stops": 2,
+        "stints": [
+          {
+            "stint": 1,
+            "lap_start": 1,
+            "lap_end": 16,
+            "laps": 16,
+            "compound": "MEDIUM",
+            "compound_es": "Medio",
+            "color": "#C99300",
+            "text_color": "#14161A",
+            "tyre_age": 0
+          },
+          {
+            "stint": 2,
+            "lap_start": 17,
+            "lap_end": 37,
+            "laps": 21,
+            "compound": "SOFT",
+            "compound_es": "Blando",
+            "color": "#D92D20",
+            "text_color": "#FFFFFF",
+            "tyre_age": 0
+          },
+          {
+            "stint": 3,
+            "lap_start": 38,
+            "lap_end": 56,
+            "laps": 19,
+            "compound": "SOFT",
+            "compound_es": "Blando",
+            "color": "#D92D20",
+            "text_color": "#FFFFFF",
+            "tyre_age": 0
+          }
+        ]
+      },
+      {
+        "position": 20,
+        "position_label": "R",
+        "number": "5",
+        "code": "BOR",
+        "name": "Gabriel Bortoleto",
+        "team": "Audi",
+        "team_color": "#F50537",
+        "stops": 2,
+        "stints": [
+          {
+            "stint": 1,
+            "lap_start": 1,
+            "lap_end": 15,
+            "laps": 15,
+            "compound": "SOFT",
+            "compound_es": "Blando",
+            "color": "#D92D20",
+            "text_color": "#FFFFFF",
+            "tyre_age": 0
+          },
+          {
+            "stint": 2,
+            "lap_start": 16,
+            "lap_end": 30,
+            "laps": 15,
+            "compound": "MEDIUM",
+            "compound_es": "Medio",
+            "color": "#C99300",
+            "text_color": "#14161A",
+            "tyre_age": 0
+          },
+          {
+            "stint": 3,
+            "lap_start": 31,
+            "lap_end": 36,
+            "laps": 6,
+            "compound": "SOFT",
+            "compound_es": "Blando",
+            "color": "#D92D20",
+            "text_color": "#FFFFFF",
+            "tyre_age": 0
+          }
+        ]
+      },
+      {
+        "position": 21,
+        "position_label": "R",
+        "number": "77",
+        "code": "BOT",
+        "name": "Valtteri Bottas",
+        "team": "Cadillac F1 Team",
+        "team_color": "#909090",
+        "stops": 0,
+        "stints": [
+          {
+            "stint": 1,
+            "lap_start": 1,
+            "lap_end": 23,
+            "laps": 23,
+            "compound": "MEDIUM",
+            "compound_es": "Medio",
+            "color": "#C99300",
+            "text_color": "#14161A",
+            "tyre_age": 0
+          }
+        ]
+      },
+      {
+        "position": 22,
+        "position_label": "R",
+        "number": "41",
+        "code": "LIN",
+        "name": "Arvid Lindblad",
+        "team": "RB F1 Team",
+        "team_color": "#6C98FF",
+        "stops": 0,
+        "stints": [
+          {
+            "stint": 1,
+            "lap_start": 1,
+            "lap_end": 1,
+            "laps": 1,
+            "compound": "SOFT",
+            "compound_es": "Blando",
+            "color": "#D92D20",
+            "text_color": "#FFFFFF",
+            "tyre_age": 0
+          }
+        ]
+      }
+    ],
+    "compound_counts": {
+      "Blando": 36,
+      "Medio": 21,
+      "Duro": 1
+    },
+    "stop_distribution": [
+      {
+        "stops": 0,
+        "drivers": 2
+      },
+      {
+        "stops": 1,
+        "drivers": 4
+      },
+      {
+        "stops": 2,
+        "drivers": 16
+      }
+    ],
+    "pit_metric_label": "Parada en cajón (s)",
+    "fastest_stops": [
+      {
+        "number": "23",
+        "code": "ALB",
+        "name": "Alexander Albon",
+        "team": "Williams",
+        "team_color": "#1868DB",
+        "lap": 15,
+        "duration_sec": 2.0
+      },
+      {
+        "number": "1",
+        "code": "NOR",
+        "name": "Lando Norris",
+        "team": "McLaren",
+        "team_color": "#F47600",
+        "lap": 31,
+        "duration_sec": 2.1
+      },
+      {
+        "number": "44",
+        "code": "HAM",
+        "name": "Lewis Hamilton",
+        "team": "Ferrari",
+        "team_color": "#ED1131",
+        "lap": 16,
+        "duration_sec": 2.2
+      },
+      {
+        "number": "30",
+        "code": "LAW",
+        "name": "Liam Lawson",
+        "team": "RB F1 Team",
+        "team_color": "#6C98FF",
+        "lap": 22,
+        "duration_sec": 2.2
+      },
+      {
+        "number": "81",
+        "code": "PIA",
+        "name": "Oscar Piastri",
+        "team": "McLaren",
+        "team_color": "#F47600",
+        "lap": 34,
+        "duration_sec": 2.2
+      }
+    ],
+    "biggest_gainers": [
+      {
+        "code": "BEA",
+        "name": "Oliver Bearman",
+        "team": "Haas F1 Team",
+        "team_color": "#9C9FA2",
+        "grid": 14,
+        "finish": 10,
+        "gain": 4
+      },
+      {
+        "code": "VER",
+        "name": "Max Verstappen",
+        "team": "Red Bull",
+        "team_color": "#4781D7",
+        "grid": 4,
+        "finish": 1,
+        "gain": 3
+      },
+      {
+        "code": "PIA",
+        "name": "Oscar Piastri",
+        "team": "McLaren",
+        "team_color": "#F47600",
+        "grid": 5,
+        "finish": 2,
+        "gain": 3
+      },
+      {
+        "code": "CAM",
+        "name": "Rafael Camara",
+        "team": "Haas F1 Team",
+        "team_color": "#9C9FA2",
+        "grid": 18,
+        "finish": 15,
+        "gain": 3
+      },
+      {
+        "code": "ALO",
+        "name": "Fernando Alonso",
+        "team": "Aston Martin",
+        "team_color": "#229971",
+        "grid": 19,
+        "finish": 16,
+        "gain": 3
+      }
+    ],
+    "fastest_lap": {
+      "code": "VER",
+      "name": "Max Verstappen",
+      "team": "Red Bull",
+      "time": "1:27.335",
+      "lap": 36
+    },
+    "teammate_duels_race": [
+      {
+        "session": "Carrera",
+        "team": "Alpine F1 Team",
+        "team_color": "#00A1E8",
+        "winner_code": "GAS",
+        "winner_name": "Pierre Gasly",
+        "winner_pos": "9",
+        "loser_code": "COL",
+        "loser_name": "Franco Colapinto",
+        "loser_pos": "11",
+        "pos_diff": 2
+      },
+      {
+        "session": "Carrera",
+        "team": "Aston Martin",
+        "team_color": "#229971",
+        "winner_code": "ALO",
+        "winner_name": "Fernando Alonso",
+        "winner_pos": "16",
+        "loser_code": "STR",
+        "loser_name": "Lance Stroll",
+        "loser_pos": "18",
+        "pos_diff": 2
+      },
+      {
+        "session": "Carrera",
+        "team": "Audi",
+        "team_color": "#F50537",
+        "winner_code": "HUL",
+        "winner_name": "Nico Hülkenberg",
+        "winner_pos": "12",
+        "loser_code": "BOR",
+        "loser_name": "Gabriel Bortoleto",
+        "loser_pos": "R",
+        "pos_diff": 8
+      },
+      {
+        "session": "Carrera",
+        "team": "Cadillac F1 Team",
+        "team_color": "#909090",
+        "winner_code": "PER",
+        "winner_name": "Sergio Pérez",
+        "winner_pos": "19",
+        "loser_code": "BOT",
+        "loser_name": "Valtteri Bottas",
+        "loser_pos": "R",
+        "pos_diff": 2
+      },
+      {
+        "session": "Carrera",
+        "team": "Ferrari",
+        "team_color": "#ED1131",
+        "winner_code": "HAM",
+        "winner_name": "Lewis Hamilton",
+        "winner_pos": "6",
+        "loser_code": "LEC",
+        "loser_name": "Charles Leclerc",
+        "loser_pos": "7",
+        "pos_diff": 1
+      },
+      {
+        "session": "Carrera",
+        "team": "Haas F1 Team",
+        "team_color": "#9C9FA2",
+        "winner_code": "BEA",
+        "winner_name": "Oliver Bearman",
+        "winner_pos": "10",
+        "loser_code": "CAM",
+        "loser_name": "Rafael Camara",
+        "loser_pos": "15",
+        "pos_diff": 5
+      },
+      {
+        "session": "Carrera",
+        "team": "McLaren",
+        "team_color": "#F47600",
+        "winner_code": "PIA",
+        "winner_name": "Oscar Piastri",
+        "winner_pos": "2",
+        "loser_code": "NOR",
+        "loser_name": "Lando Norris",
+        "loser_pos": "5",
+        "pos_diff": 3
+      },
+      {
+        "session": "Carrera",
+        "team": "Mercedes",
+        "team_color": "#00D7B6",
+        "winner_code": "ANT",
+        "winner_name": "Andrea Kimi Antonelli",
+        "winner_pos": "3",
+        "loser_code": "RUS",
+        "loser_name": "George Russell",
+        "loser_pos": "4",
+        "pos_diff": 1
+      },
+      {
+        "session": "Carrera",
+        "team": "RB F1 Team",
+        "team_color": "#6C98FF",
+        "winner_code": "LAW",
+        "winner_name": "Liam Lawson",
+        "winner_pos": "13",
+        "loser_code": "LIN",
+        "loser_name": "Arvid Lindblad",
+        "loser_pos": "R",
+        "pos_diff": 9
+      },
+      {
+        "session": "Carrera",
+        "team": "Red Bull",
+        "team_color": "#4781D7",
+        "winner_code": "VER",
+        "winner_name": "Max Verstappen",
+        "winner_pos": "1",
+        "loser_code": "HAD",
+        "loser_name": "Isack Hadjar",
+        "loser_pos": "8",
+        "pos_diff": 7
+      },
+      {
+        "session": "Carrera",
+        "team": "Williams",
+        "team_color": "#1868DB",
+        "winner_code": "SAI",
+        "winner_name": "Carlos Sainz",
+        "winner_pos": "14",
+        "loser_code": "ALB",
+        "loser_name": "Alexander Albon",
+        "loser_pos": "17",
+        "pos_diff": 3
+      }
+    ],
+    "teammate_duels_qualy": [
+      {
+        "session": "Clasificación",
+        "team": "Alpine F1 Team",
+        "team_color": "#00A1E8",
+        "winner_code": "GAS",
+        "winner_name": "Pierre Gasly",
+        "winner_pos": "11",
+        "loser_code": "COL",
+        "loser_name": "Franco Colapinto",
+        "loser_pos": "13",
+        "pos_diff": 2
+      },
+      {
+        "session": "Clasificación",
+        "team": "Aston Martin",
+        "team_color": "#229971",
+        "winner_code": "ALO",
+        "winner_name": "Fernando Alonso",
+        "winner_pos": "19",
+        "loser_code": "STR",
+        "loser_name": "Lance Stroll",
+        "loser_pos": "20",
+        "pos_diff": 1
+      },
+      {
+        "session": "Clasificación",
+        "team": "Audi",
+        "team_color": "#F50537",
+        "winner_code": "HUL",
+        "winner_name": "Nico Hülkenberg",
+        "winner_pos": "12",
+        "loser_code": "BOR",
+        "loser_name": "Gabriel Bortoleto",
+        "loser_pos": "16",
+        "pos_diff": 4
+      },
+      {
+        "session": "Clasificación",
+        "team": "Cadillac F1 Team",
+        "team_color": "#909090",
+        "winner_code": "BOT",
+        "winner_name": "Valtteri Bottas",
+        "winner_pos": "21",
+        "loser_code": "PER",
+        "loser_name": "Sergio Pérez",
+        "loser_pos": "22",
+        "pos_diff": 1
+      },
+      {
+        "session": "Clasificación",
+        "team": "Ferrari",
+        "team_color": "#ED1131",
+        "winner_code": "HAM",
+        "winner_name": "Lewis Hamilton",
+        "winner_pos": "6",
+        "loser_code": "LEC",
+        "loser_name": "Charles Leclerc",
+        "loser_pos": "8",
+        "pos_diff": 2
+      },
+      {
+        "session": "Clasificación",
+        "team": "Haas F1 Team",
+        "team_color": "#9C9FA2",
+        "winner_code": "BEA",
+        "winner_name": "Oliver Bearman",
+        "winner_pos": "14",
+        "loser_code": "CAM",
+        "loser_name": "Rafael Camara",
+        "loser_pos": "18",
+        "pos_diff": 4
+      },
+      {
+        "session": "Clasificación",
+        "team": "McLaren",
+        "team_color": "#F47600",
+        "winner_code": "PIA",
+        "winner_name": "Oscar Piastri",
+        "winner_pos": "5",
+        "loser_code": "NOR",
+        "loser_name": "Lando Norris",
+        "loser_pos": "7",
+        "pos_diff": 2
+      },
+      {
+        "session": "Clasificación",
+        "team": "Mercedes",
+        "team_color": "#00D7B6",
+        "winner_code": "ANT",
+        "winner_name": "Andrea Kimi Antonelli",
+        "winner_pos": "2",
+        "loser_code": "RUS",
+        "loser_name": "George Russell",
+        "loser_pos": "3",
+        "pos_diff": 1
+      },
+      {
+        "session": "Clasificación",
+        "team": "RB F1 Team",
+        "team_color": "#6C98FF",
+        "winner_code": "LIN",
+        "winner_name": "Arvid Lindblad",
+        "winner_pos": "9",
+        "loser_code": "LAW",
+        "loser_name": "Liam Lawson",
+        "loser_pos": "10",
+        "pos_diff": 1
+      },
+      {
+        "session": "Clasificación",
+        "team": "Red Bull",
+        "team_color": "#4781D7",
+        "winner_code": "HAD",
+        "winner_name": "Isack Hadjar",
+        "winner_pos": "1",
+        "loser_code": "VER",
+        "loser_name": "Max Verstappen",
+        "loser_pos": "4",
+        "pos_diff": 3
+      },
+      {
+        "session": "Clasificación",
+        "team": "Williams",
+        "team_color": "#1868DB",
+        "winner_code": "SAI",
+        "winner_name": "Carlos Sainz",
+        "winner_pos": "15",
+        "loser_code": "ALB",
+        "loser_name": "Alexander Albon",
+        "loser_pos": "17",
+        "pos_diff": 2
+      }
+    ],
+    "insights": [
+      "Max Verstappen (Red Bull) ganó desde la P4 con +1.672 de margen sobre PIA.",
+      "Mayor remontada: Oliver Bearman subió 4 puestos (P14 → P10).",
+      "Mejor parada en cajón: Williams con ALB en 2.00 s (vuelta 15).",
+      "Vuelta rápida oficial: Max Verstappen en 1:27.335 (vuelta 36).",
+      "Clasificados en meta: 19 de 22 pilotos (3 no clasificados/retirados)."
+    ]
+  }
+}
