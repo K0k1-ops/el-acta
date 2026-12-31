@@ -378,6 +378,173 @@ def _render_game_card(g: dict, credits: dict, out_dir: Path) -> str:
     )
 
 
+
+def _render_spanish_section(spanish: dict | None, credits: dict, out_dir: Path) -> str:
+    if not isinstance(spanish, dict) or not spanish.get("players"):
+        return ""
+    mode = str(spanish.get("mode") or "none")
+    badge = str(spanish.get("badge") or "ESPAÑOLES EN LA NBA")
+    hero = spanish.get("hero") if isinstance(spanish.get("hero"), dict) else None
+    players = [p for p in (spanish.get("players") or []) if isinstance(p, dict)]
+    counts = spanish.get("counts") or {}
+    played_n = int(counts.get("played") or 0)
+    total_n = int(counts.get("total") or len(players))
+    note = str(spanish.get("criteria_note") or "")
+
+    def _dec(val) -> str:
+        if val is None:
+            return "—"
+        return f"{float(val):.1f}".replace(".", ",")
+
+    def _pill_colors(scode: str) -> tuple[str, str]:
+        if scode == "injury":
+            return "#F1DFDC", "#9E2A2B"
+        if scode == "dnp":
+            return "#EFE5D2", "#6E5429"
+        if scode == "gleague":
+            return "#DFE7EF", "#253F5B"
+        if scode == "inactive":
+            return "#EFE9DC", "#1A1917"
+        return "#EFE9DC", "#5C564E"
+
+    def _bar_color(scode: str, won: bool | None) -> str:
+        if scode == "played":
+            return "#1F4D3A" if won else "#1A1917"
+        if scode == "injury":
+            return "#9E2A2B"
+        if scode == "dnp":
+            return "#8A6D3B"
+        if scode == "gleague":
+            return "#2F4E6F"
+        if scode == "inactive":
+            return "#5C564E"
+        return "#D6CEBF"
+
+    if hero and mode in ("mvp", "single"):
+        stripe = "#9E2A2B" if mode == "mvp" else "#1A1917"
+        vs_sep = "vs" if hero.get("is_home") else "@"
+        res_txt = "VICTORIA" if hero.get("won") else "DERROTA"
+        res_col = "#1F4D3A" if hero.get("won") else "#9E2A2B"
+        pm = int(hero.get("plus_minus") or 0)
+        pm_s = f"+{pm}" if pm > 0 else str(pm)
+        av_hero = _avatar_html(
+            int(hero.get("person_id") or 0),
+            str(hero.get("name") or ""),
+            str(hero.get("team") or ""),
+            str(hero.get("jersey") or ""),
+            credits,
+            out_dir,
+            "sp-hero-av",
+        )
+        hero_html = f"""
+        <div class="sp-hero" style="border-top:4px solid {stripe};">
+          <div class="sp-hero-av-wrap">{av_hero}</div>
+          <div class="sp-hero-body">
+            <div class="sp-hero-top">
+              <span class="sp-badge" style="background:{stripe};color:#FBF9F4;">{_esc(badge)}</span>
+              <span class="sp-gmsc">GmSc {_esc(_dec(hero.get("game_score")))}</span>
+            </div>
+            <div class="sp-hero-name">{_esc(str(hero.get("name") or ""))}</div>
+            <div class="sp-hero-meta">{_esc(str(hero.get("team") or ""))} #{_esc(str(hero.get("jersey") or ""))} · {_esc(str(hero.get("pos") or ""))} · {vs_sep} {_esc(str(hero.get("opp") or ""))} ({_esc(str(hero.get("score_line") or ""))}) · <strong style="color:{res_col};">{res_txt}</strong></div>
+            <div class="sp-stats-grid">
+              <div><strong>{_esc(str(hero.get("pts", 0)))}</strong><span>PTS</span></div>
+              <div><strong>{_esc(str(hero.get("reb", 0)))}</strong><span>REB</span></div>
+              <div><strong>{_esc(str(hero.get("ast", 0)))}</strong><span>AST</span></div>
+              <div><strong>{_esc(str(hero.get("minutes") or "0:00"))}</strong><span>MIN</span></div>
+              <div><strong>{_esc(str(hero.get("fg") or "0/0"))}</strong><span>TC</span></div>
+            </div>
+            <div class="sp-hero-sec">3P {_esc(str(hero.get("tp") or "0/0"))} · TL {_esc(str(hero.get("ft") or "0/0"))} · ROB {_esc(str(hero.get("stl", 0)))} · TAP {_esc(str(hero.get("blk", 0)))} · PÉR {_esc(str(hero.get("tov", 0)))} · +/- {_esc(pm_s)}</div>
+          </div>
+        </div>"""
+        rest = [p for p in players if not (p.get("person_id") == hero.get("person_id") and p.get("name") == hero.get("name"))]
+    else:
+        summary = str(spanish.get("summary_line") or f"0/{total_n} con minutos en esta jornada")
+        hero_html = f"""
+        <div class="sp-none">
+          <span class="sp-badge" style="background:#EFE9DC;color:#5C564E;">{_esc(badge)}</span>
+          <div class="sp-hero-name" style="margin-top:8px;">Noche sin españoles en pista</div>
+          <div class="sp-hero-meta">{_esc(summary)}</div>
+        </div>"""
+        rest = players
+
+    rows_html = []
+    for p in rest:
+        scode = str(p.get("status_code") or "no_game")
+        bc = _bar_color(scode, p.get("won"))
+        av_row = _avatar_html(
+            int(p.get("person_id") or 0),
+            str(p.get("name") or ""),
+            str(p.get("team") or ""),
+            str(p.get("jersey") or ""),
+            credits,
+            out_dir,
+            "sp-row-av",
+        )
+        if p.get("played"):
+            vs_sep = "vs" if p.get("is_home") else "@"
+            res_char = "G" if p.get("won") else "P"
+            pm = int(p.get("plus_minus") or 0)
+            pm_s = f"+{pm}" if pm > 0 else str(pm)
+            sub = f"{res_char} {vs_sep} {p.get('opp', '')} ({p.get('score_line', '')}) · TC {p.get('fg', '0/0')} · 3P {p.get('tp', '0/0')} · +/- {pm_s}"
+            right = (
+                f'<div class="sp-row-stat"><strong>{_esc(str(p.get("pts", 0)))} PTS · {_esc(str(p.get("reb", 0)))} REB · {_esc(str(p.get("ast", 0)))} AST</strong>'
+                f'<span>GmSc {_esc(_dec(p.get("game_score")))} · {_esc(str(p.get("minutes", "0:00")))} min</span></div>'
+            )
+        else:
+            pbg, pfg = _pill_colors(scode)
+            sub = str(p.get("status_detail") or "")
+            if p.get("opp") and p.get("score_line"):
+                vs_sep = "vs" if p.get("is_home") else "@"
+                sub = f"{vs_sep} {p.get('opp')} ({p.get('score_line')}) · {sub}" if sub else f"{vs_sep} {p.get('opp')} ({p.get('score_line')})"
+            right = f'<span class="sp-pill" style="background:{pbg};color:{pfg};">{_esc(str(p.get("status_label") or "SIN PARTIDO"))}</span>'
+        rows_html.append(f"""
+        <div class="sp-row" style="border-left:4px solid {bc};">
+          <div class="sp-row-av-wrap">{av_row}</div>
+          <div class="sp-row-main">
+            <div class="sp-row-name">{_esc(str(p.get("name") or ""))} <span>· {_esc(str(p.get("team") or ""))} #{_esc(str(p.get("jersey") or ""))}</span></div>
+            <div class="sp-row-sub">{_esc(sub)}</div>
+          </div>
+          {right}
+        </div>""")
+
+    return f"""
+    <section class="block" id="espanoles">
+      <style>
+        .sp-hero,.sp-none,.sp-row {{ background:#FBF9F4; border:1px solid #D6CEBF; }}
+        .sp-hero {{ display:flex; gap:18px; padding:18px; margin-bottom:12px; align-items:center; flex-wrap:wrap; }}
+        .sp-none {{ text-align:center; padding:20px 16px; margin-bottom:12px; border-top:4px solid #5C564E; }}
+        .sp-hero-av-wrap {{ width:84px; height:84px; flex:0 0 84px; border-radius:50%; overflow:hidden; border:2px solid #D6CEBF; background:#EFE9DC; }}
+        .sp-row-av-wrap {{ width:46px; height:46px; flex:0 0 46px; border-radius:50%; overflow:hidden; border:1px solid #D6CEBF; background:#EFE9DC; }}
+        .sp-hero-av-wrap > *, .sp-row-av-wrap > * {{ width:100%; height:100%; object-fit:cover; display:flex; align-items:center; justify-content:center; border-radius:50%; }}
+        .sp-hero-body {{ flex:1; min-width:240px; }}
+        .sp-hero-top {{ display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:6px; }}
+        .sp-badge {{ font-size:0.72rem; font-weight:700; letter-spacing:0.06em; padding:4px 10px; border-radius:4px; font-family:ui-monospace,monospace; }}
+        .sp-gmsc {{ font-size:0.78rem; font-weight:700; background:#EFE9DC; color:#1A1917; padding:3px 9px; border-radius:4px; font-family:ui-monospace,monospace; }}
+        .sp-hero-name {{ font-family:Georgia,serif; font-size:1.5rem; font-weight:700; color:#1A1917; line-height:1.15; }}
+        .sp-hero-meta {{ font-size:0.86rem; color:#5C564E; margin-top:4px; }}
+        .sp-stats-grid {{ display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:8px; margin-top:12px; }}
+        .sp-stats-grid > div {{ background:#EFE9DC; border:1px solid #D6CEBF; padding:8px 4px; text-align:center; }}
+        .sp-stats-grid strong {{ display:block; font-family:Georgia,serif; font-size:1.15rem; color:#1A1917; }}
+        .sp-stats-grid span {{ font-size:0.7rem; color:#5C564E; font-weight:700; font-family:ui-monospace,monospace; }}
+        .sp-hero-sec {{ margin-top:8px; font-size:0.78rem; color:#5C564E; font-family:ui-monospace,monospace; }}
+        .sp-list {{ display:flex; flex-direction:column; gap:8px; }}
+        .sp-row {{ display:flex; align-items:center; gap:12px; padding:10px 14px; flex-wrap:wrap; }}
+        .sp-row-main {{ flex:1; min-width:200px; }}
+        .sp-row-name {{ font-family:Georgia,serif; font-weight:700; font-size:1.02rem; color:#1A1917; }}
+        .sp-row-name span {{ font-family:ui-monospace,monospace; font-size:0.78rem; color:#5C564E; font-weight:400; }}
+        .sp-row-sub {{ font-size:0.82rem; color:#5C564E; margin-top:2px; }}
+        .sp-row-stat {{ text-align:right; }}
+        .sp-row-stat strong {{ display:block; font-size:0.9rem; color:#1A1917; }}
+        .sp-row-stat span {{ font-size:0.74rem; color:#5C564E; font-family:ui-monospace,monospace; }}
+        .sp-pill {{ font-size:0.72rem; font-weight:700; padding:4px 10px; border-radius:4px; font-family:ui-monospace,monospace; letter-spacing:0.04em; }}
+      </style>
+      <div class="section-kicker">Españoles en la NBA · {played_n}/{total_n} en pista</div>
+      {hero_html}
+      <div class="sp-list">{"".join(rows_html)}</div>
+      <p class="footnote" style="margin-top:8px;">{_esc(note)}</p>
+    </section>"""
+
+
 def render_nba_edition(edition: dict, out_dir: Path) -> Path:
     out_dir.mkdir(parents=True, exist_ok=True)
     credits = _load_credits()
@@ -472,6 +639,7 @@ def render_nba_edition(edition: dict, out_dir: Path) -> Path:
     court_html = _render_court(quinteto, mvp["person_id"] if mvp else None, credits, out_dir)
     signals_html = _render_signals(signals, credits, out_dir)
     games_html = "\n".join(_render_game_card(g, credits, out_dir) for g in games)
+    spanish_section = _render_spanish_section(edition.get("spanish"), credits, out_dir)
 
     # Agenda cuadrada
     up_cols = "cols-3" if (len(upcoming) >= 5 and len(upcoming) != 4) else "cols-2"
@@ -1196,6 +1364,8 @@ def render_nba_edition(edition: dict, out_dir: Path) -> Path:
         {games_html}
       </div>
     </section>
+
+    {spanish_section}
 
     <section class="block">
       <div class="section-kicker">Pulso de la liga (Top 10 · Play-In)</div>

@@ -1,0 +1,46 @@
+{
+  "updated_at": "2026-12-31",
+  "note": "Jugadores españoles seguidos en El Acta. Equipo y dorsal se actualizan desde el box score cuando juegan.",
+  "players": [
+    {
+      "person_id": 1630583,
+      "espn_id": "4593125",
+      "name": "Santi Aldama",
+      "team": "DAL",
+      "jersey": "34",
+      "pos": "F"
+    },
+    {
+      "person_id": 1643547,
+      "espn_id": "5279129",
+      "name": "Sergio de Larrea",
+      "team": "DAL",
+      "jersey": "55",
+      "pos": "F"
+    },
+    {
+      "person_id": 1642864,
+      "espn_id": "5175647",
+      "name": "Hugo González",
+      "team": "BOS",
+      "jersey": "28",
+      "pos": "G"
+    },
+    {
+      "person_id": 1643530,
+      "espn_id": "5174983",
+      "name": "Aday Mara",
+      "team": "OKC",
+      "jersey": "15",
+      "pos": "C"
+    },
+    {
+      "person_id": 1642394,
+      "espn_id": "5075626",
+      "name": "Baba Miller",
+      "team": "LAC",
+      "jersey": "18",
+      "pos": "F"
+    }
+  ]
+}

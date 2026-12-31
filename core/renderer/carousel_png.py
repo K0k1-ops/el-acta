@@ -863,6 +863,253 @@ def _render_standings_and_agenda(edition: dict, idx: int, total: int) -> Image.I
     return img
 
 
+
+def _fmt_es_dec(val: float | int | None, decimals: int = 1) -> str:
+    if val is None:
+        return "—"
+    return f"{float(val):.{decimals}f}".replace(".", ",")
+
+
+def _spanish_status_style(status_code: str, won: bool | None = None) -> tuple[str, str, str]:
+    if status_code == "played":
+        bar = _hex("positive") if won else _hex("ink")
+        return bar, bar, _hex("paper")
+    if status_code == "injury":
+        return _hex("accent"), "#F1DFDC", _hex("accent")
+    if status_code == "dnp":
+        return "#8A6D3B", "#EFE5D2", "#6E5429"
+    if status_code == "gleague":
+        return "#2F4E6F", "#DFE7EF", "#253F5B"
+    if status_code == "inactive":
+        return _hex("muted"), _hex("surface"), _hex("ink")
+    return _hex("rule"), _hex("surface"), _hex("muted")
+
+
+def _draw_pill_box(
+    draw: ImageDraw.ImageDraw,
+    x: int,
+    y: int,
+    text: str,
+    font,
+    bg: str,
+    fg: str,
+    pad_x: int = 16,
+    h: int = 34,
+    radius: int = 6,
+    align_right: bool = False,
+) -> int:
+    tw = int(draw.textlength(text, font=font))
+    pw = tw + pad_x * 2
+    x0 = x - pw if align_right else x
+    draw.rounded_rectangle((x0, y, x0 + pw, y + h), radius=radius, fill=bg)
+    bbox = draw.textbbox((0, 0), text, font=font)
+    th = bbox[3] - bbox[1]
+    ty = y + (h - th) // 2 - bbox[1]
+    draw.text((x0 + pad_x, ty), text, font=font, fill=fg)
+    return pw
+
+
+def _render_spanish(edition: dict, credits: dict, idx: int, total: int) -> Image.Image:
+    img, draw = _base_slide(edition, idx, total)
+    sp = edition.get("spanish") or {}
+    mode = str(sp.get("mode") or "none")
+    badge = str(sp.get("badge") or "ESPAÑOLES EN LA NBA")
+    players = [p for p in (sp.get("players") or []) if isinstance(p, dict)]
+    hero = sp.get("hero") if isinstance(sp.get("hero"), dict) else None
+    counts = sp.get("counts") or {}
+    played_n = int(counts.get("played") or 0)
+    total_n = int(counts.get("total") or len(players))
+
+    f_kicker = _get_font("mono_bold", 20)
+    f_title = _get_font("serif_bold", 44)
+    f_badge = _get_font("mono_bold", 17)
+    f_gmsc = _get_font("mono_bold", 18)
+
+    kicker_txt = f"ESPAÑOLES EN LA NBA  ·  {played_n}/{total_n} EN PISTA"
+    draw.text((MARGIN, 118), kicker_txt, font=f_kicker, fill=_hex("accent"))
+    draw.text((MARGIN, 146), "Los españoles de la noche", font=f_title, fill=_hex("ink"))
+    draw.line((MARGIN, 204, W - MARGIN, 204), fill=_hex("ink"), width=2)
+
+    if hero and mode in ("mvp", "single"):
+        hy0, hy1 = 224, 562
+        top_stripe = _hex("accent") if mode == "mvp" else _hex("ink")
+        draw.rectangle((MARGIN, hy0, W - MARGIN, hy1), fill=_hex("card"), outline=_hex("rule"), width=2)
+        draw.rectangle((MARGIN, hy0, W - MARGIN, hy0 + 6), fill=top_stripe)
+
+        pbox = (MARGIN + 24, hy0 + 24, MARGIN + 24 + 216, hy1 - 24)
+        _paste_portrait_frame(
+            img,
+            pbox,
+            int(hero.get("person_id") or 0),
+            str(hero.get("team") or ""),
+            str(hero.get("jersey") or ""),
+            credits,
+            name=str(hero.get("name") or ""),
+        )
+        draw = ImageDraw.Draw(img)
+
+        rx0 = pbox[2] + 28
+        rx1 = W - MARGIN - 24
+        rw = rx1 - rx0
+
+        _draw_pill_box(draw, rx0, hy0 + 26, badge, f_badge, top_stripe, _hex("paper"), pad_x=14, h=34)
+        gm_txt = f"GmSc {_fmt_es_dec(hero.get('game_score'))}"
+        _draw_pill_box(draw, rx1, hy0 + 26, gm_txt, f_gmsc, _hex("surface"), _hex("ink"), pad_x=12, h=34, align_right=True)
+
+        f_hero_name = _get_font("serif_bold", 42)
+        h_name = _fit_text(draw, str(hero.get("name") or ""), f_hero_name, rw)
+        draw.text((rx0, hy0 + 74), h_name, font=f_hero_name, fill=_hex("ink"))
+
+        team = str(hero.get("team") or "")
+        jersey = str(hero.get("jersey") or "")
+        pos = str(hero.get("pos") or "")
+        opp = str(hero.get("opp") or "")
+        vs_sep = "vs" if hero.get("is_home") else "@"
+        score_line = str(hero.get("score_line") or "")
+        won = bool(hero.get("won"))
+        res_word = "VICTORIA" if won else "DERROTA"
+        res_color = _hex("positive") if won else _hex("accent")
+
+        f_meta = _get_font("sans_bold", 21)
+        left_meta = f"{team}" + (f" #{jersey}" if jersey else "") + (f" · {pos}" if pos else "") + f"   |   {vs_sep} {opp} ({score_line}) · "
+        if draw.textlength(left_meta + res_word, font=f_meta) <= rw:
+            draw.text((rx0, hy0 + 130), left_meta, font=f_meta, fill=_hex("muted"))
+            lw = draw.textlength(left_meta, font=f_meta)
+            draw.text((rx0 + lw, hy0 + 130), res_word, font=f_meta, fill=res_color)
+        else:
+            f_meta_sm = _get_font("sans_bold", 19)
+            draw.text((rx0, hy0 + 131), _fit_text(draw, left_meta + res_word, f_meta_sm, rw), font=f_meta_sm, fill=_hex("muted"))
+
+        tiles = [
+            (str(hero.get("pts", 0)), "PTS"),
+            (str(hero.get("reb", 0)), "REB"),
+            (str(hero.get("ast", 0)), "AST"),
+            (str(hero.get("minutes") or "0:00"), "MIN"),
+            (str(hero.get("fg") or "0/0"), "TC"),
+        ]
+        gap = 10
+        tile_w = (rw - gap * 4) // 5
+        ty0, ty1 = hy0 + 174, hy0 + 266
+        f_tval = _get_font("serif_bold", 34)
+        f_tval_sm = _get_font("serif_bold", 28)
+        f_tlbl = _get_font("mono_bold", 16)
+        for ti, (val_s, lbl_s) in enumerate(tiles):
+            tx0 = rx0 + ti * (tile_w + gap)
+            tx1 = tx0 + tile_w
+            draw.rectangle((tx0, ty0, tx1, ty1), fill=_hex("surface"), outline=_hex("rule"), width=1)
+            fv = f_tval if len(val_s) <= 3 else f_tval_sm
+            _draw_centered(draw, (tx0 + tx1) // 2, ty0 + 14 if fv == f_tval else ty0 + 18, val_s, fv, _hex("ink"))
+            _draw_centered(draw, (tx0 + tx1) // 2, ty1 - 27, lbl_s, f_tlbl, _hex("muted"))
+
+        pm = int(hero.get("plus_minus") or 0)
+        pm_s = f"+{pm}" if pm > 0 else str(pm)
+        sec_line = (
+            f"3P {hero.get('tp', '0/0')} · TL {hero.get('ft', '0/0')} · "
+            f"ROB {hero.get('stl', 0)} · TAP {hero.get('blk', 0)} · "
+            f"PÉR {hero.get('tov', 0)} · +/- {pm_s}"
+        )
+        f_sec = _get_font("mono", 18)
+        draw.text((rx0, hy0 + 286), _fit_text(draw, sec_line, f_sec, rw), font=f_sec, fill=_hex("muted"))
+
+        rest = [p for p in players if not (p.get("person_id") == hero.get("person_id") and p.get("name") == hero.get("name"))]
+        list_kicker = "RESTO DE ESPAÑOLES"
+        list_kicker_y = hy1 + 28
+        list_y0 = list_kicker_y + 36
+    else:
+        ny0, ny1 = 224, 434
+        draw.rectangle((MARGIN, ny0, W - MARGIN, ny1), fill=_hex("card"), outline=_hex("rule"), width=2)
+        draw.rectangle((MARGIN, ny0, W - MARGIN, ny0 + 6), fill=_hex("muted"))
+        pw = int(draw.textlength(badge, font=f_badge)) + 28
+        _draw_pill_box(draw, (W - pw) // 2, ny0 + 36, badge, f_badge, _hex("surface"), _hex("muted"), pad_x=14, h=34)
+        f_none_h = _get_font("serif_bold", 38)
+        _draw_centered(draw, W // 2, ny0 + 92, "Noche sin españoles en pista", f_none_h, _hex("ink"))
+        summary_line = str(sp.get("summary_line") or f"0/{total_n} con minutos en esta jornada")
+        f_none_s = _get_font("sans", 22)
+        _draw_centered(draw, W // 2, ny0 + 152, _fit_text(draw, summary_line, f_none_s, INNER_W - 80), f_none_s, _hex("muted"))
+
+        rest = players
+        list_kicker = f"ESTADO DE LOS {len(rest)} ESPAÑOLES"
+        list_kicker_y = ny1 + 30
+        list_y0 = list_kicker_y + 36
+
+    draw.text((MARGIN, list_kicker_y), list_kicker, font=_get_font("mono_bold", 18), fill=_hex("muted"))
+
+    n = len(rest)
+    if n > 0:
+        rgap = 16
+        avail = 1202 - list_y0
+        row_h = min(126 if hero else 124, max(76, (avail - rgap * (n - 1)) // n))
+        av_size = min(78, max(54, row_h - 30))
+        f_rname = _get_font("serif_bold", 28 if row_h >= 100 else 24)
+        f_rteam = _get_font("mono", 18 if row_h >= 100 else 16)
+        f_rsub = _get_font("sans", 19 if row_h >= 100 else 17)
+        f_rstat = _get_font("sans_bold", 24 if row_h >= 100 else 21)
+        f_rgm = _get_font("mono_bold", 17 if row_h >= 100 else 15)
+        f_rpill = _get_font("mono_bold", 17 if row_h >= 100 else 15)
+
+        for ri, p in enumerate(rest):
+            ry0 = list_y0 + ri * (row_h + rgap)
+            ry1 = ry0 + row_h
+            cy = (ry0 + ry1) // 2
+            scode = str(p.get("status_code") or "no_game")
+            bar_c, pill_bg, pill_fg = _spanish_status_style(scode, p.get("won"))
+
+            draw.rectangle((MARGIN, ry0, W - MARGIN, ry1), fill=_hex("card"), outline=_hex("rule"), width=2)
+            draw.rectangle((MARGIN, ry0, MARGIN + 6, ry1), fill=bar_c)
+
+            av = _make_avatar(
+                int(p.get("person_id") or 0),
+                str(p.get("jersey") or ""),
+                av_size,
+                bar_c,
+                3,
+                credits,
+                team=str(p.get("team") or ""),
+                name=str(p.get("name") or ""),
+            )
+            img.paste(av, (MARGIN + 22, cy - av_size // 2), av)
+            draw = ImageDraw.Draw(img)
+
+            tx = MARGIN + 22 + av_size + 20
+            right_edge = W - MARGIN - 24
+
+            if p.get("played"):
+                stat_txt = f"{p.get('pts', 0)} PTS · {p.get('reb', 0)} REB · {p.get('ast', 0)} AST"
+                gm_txt = f"GmSc {_fmt_es_dec(p.get('game_score'))} · {p.get('minutes', '0:00')} min"
+                sw = int(max(draw.textlength(stat_txt, font=f_rstat), draw.textlength(gm_txt, font=f_rgm)))
+                draw.text((right_edge - draw.textlength(stat_txt, font=f_rstat), cy - 28), stat_txt, font=f_rstat, fill=_hex("ink"))
+                draw.text((right_edge - draw.textlength(gm_txt, font=f_rgm), cy + 6), gm_txt, font=f_rgm, fill=_hex("muted"))
+                text_max_w = max(180, (right_edge - sw - 22) - tx)
+
+                vs_sep = "vs" if p.get("is_home") else "@"
+                res_char = "G" if p.get("won") else "P"
+                pm = int(p.get("plus_minus") or 0)
+                pm_s = f"+{pm}" if pm > 0 else str(pm)
+                sub_txt = f"{res_char} {vs_sep} {p.get('opp', '')} ({p.get('score_line', '')}) · TC {p.get('fg', '0/0')} · 3P {p.get('tp', '0/0')} · +/- {pm_s}"
+            else:
+                plabel = str(p.get("status_label") or "SIN PARTIDO")
+                pw = _draw_pill_box(draw, right_edge, cy - 17, plabel, f_rpill, pill_bg, pill_fg, pad_x=14, h=34, align_right=True)
+                text_max_w = max(180, (right_edge - pw - 20) - tx)
+                sub_txt = str(p.get("status_detail") or "")
+                if p.get("opp") and p.get("score_line"):
+                    vs_sep = "vs" if p.get("is_home") else "@"
+                    sub_txt = f"{vs_sep} {p.get('opp')} ({p.get('score_line')}) · {sub_txt}" if sub_txt else f"{vs_sep} {p.get('opp')} ({p.get('score_line')})"
+
+            pname = _fit_text(draw, str(p.get("name") or ""), f_rname, text_max_w)
+            draw.text((tx, cy - 30), pname, font=f_rname, fill=_hex("ink"))
+            nw = draw.textlength(pname, font=f_rname)
+            t_tag = f"  ·  {p.get('team', '')}" + (f" #{p.get('jersey')}" if p.get("jersey") else "")
+            if nw + draw.textlength(t_tag, font=f_rteam) <= text_max_w:
+                draw.text((tx + nw, cy - 22), t_tag, font=f_rteam, fill=_hex("muted"))
+
+            draw.text((tx, cy + 8), _fit_text(draw, sub_txt, f_rsub, text_max_w), font=f_rsub, fill=_hex("muted"))
+
+    note = str(sp.get("criteria_note") or "Criterio: Game Score (Hollinger) sobre box score oficial; desempate por victoria, puntos y minutos.")
+    f_note = _get_font("sans", 17)
+    draw.text((MARGIN, 1222), _fit_text(draw, note, f_note, INNER_W), font=f_note, fill=_hex("muted"))
+    return img
+
+
 def render_carousel(edition: dict, out_dir: Path) -> list[Path]:
     social_dir = out_dir / "social"
     social_dir.mkdir(parents=True, exist_ok=True)
@@ -875,7 +1122,9 @@ def render_carousel(edition: dict, out_dir: Path) -> list[Path]:
     max_per_slide = 5
     game_chunks = [games[i:i + max_per_slide] for i in range(0, len(games), max_per_slide)] or [[]]
 
-    total = 4 + len(game_chunks) + 1  # portada + mvp + quinteto + líderes + marcadores(1+) + tabla/agenda
+    has_spanish = bool((edition.get("spanish") or {}).get("players"))
+    esp_idx = 4 + len(game_chunks) + 1
+    total = esp_idx + (1 if has_spanish else 0)  # españoles penúltima + tabla/agenda al cierre
     saved: list[tuple[str, str, Path]] = []
 
     slide_specs: list[tuple[str, str, callable]] = [
@@ -898,6 +1147,13 @@ def render_carousel(edition: dict, out_dir: Path) -> list[Path]:
         from datetime import datetime as _dt
         from zoneinfo import ZoneInfo as _ZI
         _ag_tz = _dt.now(_ZI("Europe/Madrid")).strftime("%Z") or "CET"
+    if has_spanish:
+        _sp_head = str((edition.get("spanish") or {}).get("headline") or "Españoles en la NBA")
+        slide_specs.append((
+            f"slide_{esp_idx:02d}_espanoles.png",
+            _sp_head,
+            lambda i: _render_spanish(edition, credits, i, total),
+        ))
     slide_specs.append((
         f"slide_{total:02d}_tabla_agenda.png",
         f"Clasificación Top 10 y Agenda {_ag_tz}",

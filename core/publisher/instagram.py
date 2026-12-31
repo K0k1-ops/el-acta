@@ -188,6 +188,38 @@ def build_caption_from_daily(edition_path: Path, target_date: str) -> str:
         for item in anomalies[:3]:
             lines.append(f"- {item}")
 
+    spanish = edition.get("spanish") if isinstance(edition.get("spanish"), dict) else {}
+    sp_players = [p for p in (spanish.get("players") or []) if isinstance(p, dict)]
+    if sp_players:
+        sp_mode = str(spanish.get("mode") or "none")
+        sp_hero = spanish.get("hero") if isinstance(spanish.get("hero"), dict) else {}
+        lines.extend(["", "Españoles en la NBA:"])
+        if sp_mode in ("mvp", "single") and sp_hero:
+            tag = "MVP español" if sp_mode == "mvp" else "Único en pista"
+            h_name = _clean_single_line(sp_hero.get("name") or "")
+            h_gm = f"{float(sp_hero.get('game_score') or 0):.1f}".replace(".", ",")
+            lines.append(
+                f"- {tag}: {h_name} ({sp_hero.get('team', '')}) · "
+                f"{sp_hero.get('pts', 0)} PTS · {sp_hero.get('reb', 0)} REB · {sp_hero.get('ast', 0)} AST "
+                f"({sp_hero.get('minutes', '0:00')} min, GmSc {h_gm})"
+            )
+            others = [p for p in sp_players if not (p.get("person_id") == sp_hero.get("person_id") and p.get("name") == sp_hero.get("name"))]
+            for op in [p for p in others if p.get("played")]:
+                lines.append(
+                    f"- {_clean_single_line(op.get('name') or '')} ({op.get('team', '')}): "
+                    f"{op.get('pts', 0)} PTS · {op.get('reb', 0)} REB · {op.get('ast', 0)} AST"
+                )
+            other_abs = [p for p in others if not p.get("played")]
+            if other_abs:
+                abs_txt = ", ".join(
+                    f"{_clean_single_line(p.get('short_name') or p.get('name') or '')} ({str(p.get('status_label') or '').lower()})"
+                    for p in other_abs
+                )
+                lines.append(f"- Sin minutos: {abs_txt}")
+        else:
+            sp_sum = _clean_single_line(spanish.get("summary_line") or "sin jugadores en pista")
+            lines.append(f"- Noche sin españoles en pista ({sp_sum}).")
+
     base = _site_base()
     web_url = f"Edición completa: {base}/nba/{slate_date}/index.html" if base else None
     return _finalize_caption("\n".join(lines), web_url)

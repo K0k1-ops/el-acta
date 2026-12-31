@@ -10,6 +10,7 @@ from core.config import CONTENT_DIR, PHOTO_MODE, TIMEZONE_ES
 from core.renderer.briefing_html import render_nba_edition
 from core.renderer.carousel_png import render_carousel
 from sports.nba.editorial import generate_and_check_editorial
+from sports.nba.espanoles import build_spanish_report
 from sports.nba.fetch_media import ensure_nba_headshots, ensure_photos_for_players
 from sports.nba.ingest import (
     compute_standings,
@@ -66,6 +67,7 @@ def main() -> int:
     signals = build_signals(games_summary, performances)
     anomalies = detect_anomalies(games_summary, performances)
     upcoming = get_upcoming_games_cet(schedule, target)
+    spanish = build_spanish_report(boxscores, games_summary, target.isoformat())
 
     if not args.no_media and PHOTO_MODE != "dorsal":
         print(f"\n--- RETRATOS ({PHOTO_MODE}) ---")
@@ -87,6 +89,13 @@ def main() -> int:
                     "name": s.get("title"),
                     "team": s.get("team", ""),
                 })
+        for sp in spanish.get("players", []):
+            featured.append({
+                "person_id": sp.get("person_id"),
+                "name": sp.get("name"),
+                "team": sp.get("team", ""),
+                "jersey": sp.get("jersey", ""),
+            })
         try:
             if PHOTO_MODE == "dorsal":
                 fstats = {"skipped": len(featured)}
@@ -112,6 +121,7 @@ def main() -> int:
         "standings": standings,
         "upcoming_cet": upcoming,
         "top_performances": performances[:15],
+        "spanish": spanish,
     }
 
     out_dir = CONTENT_DIR / "nba" / target.isoformat()
@@ -119,6 +129,8 @@ def main() -> int:
     json_path = out_dir / "edition.json"
     json_path.write_text(json.dumps(edition, ensure_ascii=False, indent=2), encoding="utf-8")
     html_path = render_nba_edition(edition, out_dir)
+
+    print(f"\n--- ESPAÑOLES NBA ---\n  {spanish['headline']} ({spanish['summary_line']})")
 
     # Bloque 2: Textos editoriales + verificador numérico + linter anti-IA
     qa = generate_and_check_editorial(edition, out_dir)
