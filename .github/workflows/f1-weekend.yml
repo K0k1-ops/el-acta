@@ -256,8 +256,10 @@ jobs:
             "${PUBLIC_SITE_URL}/f1/${{ steps.gate.outputs.season }}/${{ steps.run_f1.outputs.f1_gp_slug }}/index.html"; do
             OK=0
             for i in 1 2 3 4 5; do
-              CODE=$(curl -s -o /dev/null -w "%{http_code}" "$URL" || true)
-              echo "Intento $i $URL -> HTTP $CODE"
+              OUT=$(curl -sL -o /dev/null -w "%{http_code} %{url_effective}" "$URL" || true)
+              CODE="${OUT%% *}"
+              FINAL_URL="${OUT#* }"
+              echo "Intento $i $URL -> HTTP $CODE ($FINAL_URL)"
               if [ "$CODE" = "200" ]; then OK=1; break; fi
               sleep 6
             done
