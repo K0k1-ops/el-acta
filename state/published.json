@@ -51,7 +51,7 @@
     "2026-12-30": {
       "backend": "cloudflare_workers",
       "project": "el-acta",
-      "deployed_at": "2026-12-31T19:03:01.695874+01:00"
+      "deployed_at": "2026-12-31T19:08:17.944414+01:00"
     }
   },
   "youtube": {
@@ -159,6 +159,17 @@
         "file": "content/nba/2026-12-30/lupa/lupa_9x16.mp4",
         "uploaded_at": "2026-12-31T13:08:53.081236+01:00"
       }
+    ],
+    "2026-12-31": [
+      {
+        "slot": "previa",
+        "video_id": "C4NXDsY71z0",
+        "url": "https://youtube.com/shorts/C4NXDsY71z0",
+        "privacy": "public",
+        "title": "Previa NBA 31/12 (9 partidos): DEN @ MIN · 22:00 CET | El Acta #Shorts",
+        "file": "content/nba/_previews/2026-12-31/previa_9x16.mp4",
+        "uploaded_at": "2026-12-31T19:08:26.593413+01:00"
+      }
     ]
   },
   "slots": {
@@ -175,6 +186,13 @@
           "chat_id": "2019064943",
           "mode": "card+buttons",
           "sent_at": "2026-12-30T19:08:07.763112+01:00"
+        }
+      ],
+      "2026-12-31": [
+        {
+          "chat_id": "2019064943",
+          "mode": "card+buttons",
+          "sent_at": "2026-12-31T19:08:24.614070+01:00"
         }
       ]
     },
@@ -315,6 +333,23 @@
           "https://el-acta.eric-mudarra.workers.dev/nba/2026-12-30/lupa/carousel/slide_03.jpg"
         ],
         "uploaded_at": "2026-12-31T13:09:21.094800+01:00"
+      }
+    ],
+    "2026-12-31": [
+      {
+        "slot": "previa",
+        "media_type": "CAROUSEL",
+        "media_id": "18140000986784948",
+        "creation_id": "17927896281254964",
+        "permalink": "https://www.instagram.com/p/Dhn1g6ilE7d/",
+        "slide_count": 4,
+        "slide_urls": [
+          "https://el-acta.eric-mudarra.workers.dev/nba/previa/2026-12-31/carousel/slide_01.jpg",
+          "https://el-acta.eric-mudarra.workers.dev/nba/previa/2026-12-31/carousel/slide_02.jpg",
+          "https://el-acta.eric-mudarra.workers.dev/nba/previa/2026-12-31/carousel/slide_03.jpg",
+          "https://el-acta.eric-mudarra.workers.dev/nba/previa/2026-12-31/carousel/slide_04.jpg"
+        ],
+        "uploaded_at": "2026-12-31T19:08:52.463803+01:00"
       }
     ]
   }

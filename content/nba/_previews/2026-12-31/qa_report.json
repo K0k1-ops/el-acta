@@ -1,0 +1,20 @@
+{
+  "slot": "previa",
+  "slate_date": "2026-12-31",
+  "has_games": true,
+  "all_passed": true,
+  "lint": {
+    "label": "previa",
+    "passed": true,
+    "score": 100,
+    "errors": [],
+    "warnings": []
+  },
+  "verify": {
+    "label": "previa",
+    "passed": true,
+    "checked_tokens": 26,
+    "errors": []
+  },
+  "issues": []
+}

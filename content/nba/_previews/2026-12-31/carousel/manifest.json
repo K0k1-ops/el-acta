@@ -1,0 +1,13 @@
+{
+  "slot": "previa",
+  "date": "2026-12-31",
+  "format": "carousel_4x5",
+  "width": 1080,
+  "height": 1350,
+  "slides": [
+    "slide_01.jpg",
+    "slide_02.jpg",
+    "slide_03.jpg",
+    "slide_04.jpg"
+  ]
+}
