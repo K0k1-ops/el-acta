@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
     inputs:
       date:
-        description: "Fecha YYYY-MM-DD de edition.json (vacío = última edición disponible)"
+        description: "Fecha NBA YYYY-MM-DD de edition.json (vacío = ayer ET; se omite si no hubo partidos)"
         required: false
         type: string
       mode:
@@ -84,14 +84,21 @@ jobs:
             private|unlisted|public) ;;
             *) YT_PRIVACY="private" ;;
           esac
-          LATEST_DATE=$(find content/nba -maxdepth 1 -type d -regextype posix-extended -regex '.*/[0-9]{4}-[0-9]{2}-[0-9]{2}' -exec test -f '{}/index.html' \; -exec test -f '{}/edition.json' \; -printf '%f\n' | sort -r | head -n 1)
           if [ -z "$TARGET_DATE" ]; then
-            TARGET_DATE="$LATEST_DATE"
+            TARGET_DATE=$(TZ=America/New_York date -d "yesterday" +%Y-%m-%d)
           fi
           if [ -z "$TARGET_DATE" ] || ! echo "$TARGET_DATE" | grep -Eq '^[0-9]{4}-[0-9]{2}-[0-9]{2}$'; then
-            echo "Fecha inválida o sin ediciones disponibles: '$TARGET_DATE'"
+            echo "Fecha inválida: '$TARGET_DATE'"
             exit 1
           fi
+          if [ ! -f "content/nba/$TARGET_DATE/edition.json" ]; then
+            MSG="SKIP: no hubo partidos NBA en $TARGET_DATE (no existe content/nba/$TARGET_DATE/edition.json); se omite El Mapa NBA para no repetir una edición anterior."
+            echo "$MSG"
+            [ -n "${GITHUB_STEP_SUMMARY:-}" ] && echo "$MSG" >> "$GITHUB_STEP_SUMMARY"
+            echo "should_run=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          LATEST_DATE=$(find content/nba -maxdepth 1 -type d -regextype posix-extended -regex '.*/[0-9]{4}-[0-9]{2}-[0-9]{2}' -exec test -f '{}/index.html' \; -exec test -f '{}/edition.json' \; -printf '%f\n' | sort -r | head -n 1)
           echo "should_run=true" >> "$GITHUB_OUTPUT"
           echo "mode=$MODE" >> "$GITHUB_OUTPUT"
           echo "force=$FORCE" >> "$GITHUB_OUTPUT"

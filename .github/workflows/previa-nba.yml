@@ -128,6 +128,11 @@ jobs:
           HAS_GAMES=$(python -c "import json; d=json.load(open('content/nba/_previews/$T/qa_report.json')); print('true' if d.get('has_games') is True else 'false')")
           echo "has_games=$HAS_GAMES" >> "$GITHUB_OUTPUT"
           echo "has_games=$HAS_GAMES"
+          if [ "$HAS_GAMES" != "true" ]; then
+            MSG="SKIP: sin partidos NBA programados para fecha ET $T; se omite La previa."
+            echo "$MSG"
+            [ -n "${GITHUB_STEP_SUMMARY:-}" ] && echo "$MSG" >> "$GITHUB_STEP_SUMMARY"
+          fi
 
       - name: Generar vídeo propio 9:16 de La previa
         if: steps.gate.outputs.should_run == 'true' && steps.previa_meta.outputs.has_games == 'true'

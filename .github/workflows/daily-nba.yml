@@ -122,6 +122,7 @@ jobs:
           node-version: "22"
 
       - name: Generar edición NBA y pasar QA gate
+        id: daily_gen
         if: steps.gate.outputs.should_run == 'true'
         run: |
           T="${{ steps.gate.outputs.target_date }}"
@@ -130,9 +131,17 @@ jobs:
           else
             python sports/nba/run_daily.py --date "$T"
           fi
+          if [ -f "content/nba/$T/edition.json" ]; then
+            echo "has_edition=true" >> "$GITHUB_OUTPUT"
+          else
+            MSG="SKIP: sin partidos NBA en $T (no se generó content/nba/$T/edition.json); se omiten QA, vídeo, carrusel, histórico, despliegue y publicaciones."
+            echo "$MSG"
+            [ -n "${GITHUB_STEP_SUMMARY:-}" ] && echo "$MSG" >> "$GITHUB_STEP_SUMMARY"
+            echo "has_edition=false" >> "$GITHUB_OUTPUT"
+          fi
 
       - name: Verificar qa_report.json
-        if: steps.gate.outputs.should_run == 'true' && steps.gate.outputs.mode != 'youtube-test'
+        if: steps.gate.outputs.should_run == 'true' && steps.daily_gen.outputs.has_edition == 'true' && steps.gate.outputs.mode != 'youtube-test'
         env:
           TARGET: ${{ steps.gate.outputs.target_date }}
         run: |
@@ -148,7 +157,7 @@ jobs:
           PY
 
       - name: Generar vídeo resumen 9:16 (6 láminas)
-        if: steps.gate.outputs.should_run == 'true'
+        if: steps.gate.outputs.should_run == 'true' && steps.daily_gen.outputs.has_edition == 'true'
         run: |
           T="${{ steps.gate.outputs.target_date }}"
           if [ "${{ steps.gate.outputs.mode }}" = "youtube-test" ] && [ -f "content/nba/$T/social/reel_9x16.mp4" ]; then
@@ -158,12 +167,12 @@ jobs:
           fi
 
       - name: Generar carrusel 4:5 (JPEG)
-        if: steps.gate.outputs.should_run == 'true' && steps.gate.outputs.mode != 'youtube-test'
+        if: steps.gate.outputs.should_run == 'true' && steps.daily_gen.outputs.has_edition == 'true' && steps.gate.outputs.mode != 'youtube-test'
         run: |
           python -m core.renderer.carousel_4x5 --slot daily --date "${{ steps.gate.outputs.target_date }}"
 
       - name: Evaluar y generar carrusel HISTÓRICO / ANOMALÍA
-        if: steps.gate.outputs.should_run == 'true' && steps.gate.outputs.mode != 'youtube-test'
+        if: steps.gate.outputs.should_run == 'true' && steps.daily_gen.outputs.has_edition == 'true' && steps.gate.outputs.mode != 'youtube-test'
         continue-on-error: true
         run: |
           T="${{ steps.gate.outputs.target_date }}"
@@ -176,7 +185,7 @@ jobs:
           fi
 
       - name: Prueba en seco (mode=probe)
-        if: steps.gate.outputs.should_run == 'true' && steps.gate.outputs.mode == 'probe'
+        if: steps.gate.outputs.should_run == 'true' && steps.daily_gen.outputs.has_edition == 'true' && steps.gate.outputs.mode == 'probe'
         run: |
           python -m core.publisher.publish \
             --date "${{ steps.gate.outputs.target_date }}" \
@@ -190,7 +199,7 @@ jobs:
             --dry-run
 
       - name: Construir dist/ y desplegar en Cloudflare primero (mode=live)
-        if: steps.gate.outputs.should_run == 'true' && steps.gate.outputs.mode == 'live'
+        if: steps.gate.outputs.should_run == 'true' && steps.daily_gen.outputs.has_edition == 'true' && steps.gate.outputs.mode == 'live'
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
@@ -203,7 +212,7 @@ jobs:
             --deploy cloudflare_workers
 
       - name: Confirmar HTTP 200 en la web antes de avisar por Telegram
-        if: steps.gate.outputs.should_run == 'true' && steps.gate.outputs.mode == 'live'
+        if: steps.gate.outputs.should_run == 'true' && steps.daily_gen.outputs.has_edition == 'true' && steps.gate.outputs.mode == 'live'
         run: |
           URL="${PUBLIC_SITE_URL}/nba/${{ steps.gate.outputs.target_date }}/index.html"
           for i in 1 2 3 4 5; do
@@ -218,7 +227,7 @@ jobs:
           exit 1
 
       - name: Enviar tarjeta con botones a Telegram (mode=live)
-        if: steps.gate.outputs.should_run == 'true' && steps.gate.outputs.mode == 'live'
+        if: steps.gate.outputs.should_run == 'true' && steps.daily_gen.outputs.has_edition == 'true' && steps.gate.outputs.mode == 'live'
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
@@ -236,7 +245,7 @@ jobs:
 
       - name: Subir resumen 9:16 a YouTube Shorts
         id: youtube_upload
-        if: steps.gate.outputs.should_run == 'true' && (steps.gate.outputs.mode == 'live' || steps.gate.outputs.mode == 'youtube-test') && steps.gate.outputs.yt_enabled == 'true'
+        if: steps.gate.outputs.should_run == 'true' && steps.daily_gen.outputs.has_edition == 'true' && (steps.gate.outputs.mode == 'live' || steps.gate.outputs.mode == 'youtube-test') && steps.gate.outputs.yt_enabled == 'true'
         continue-on-error: true
         env:
           YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
@@ -270,7 +279,7 @@ jobs:
 
       - name: Subir vídeo 9:16 a TikTok
         id: tiktok_upload
-        if: steps.gate.outputs.should_run == 'true' && steps.gate.outputs.mode == 'live'
+        if: steps.gate.outputs.should_run == 'true' && steps.daily_gen.outputs.has_edition == 'true' && steps.gate.outputs.mode == 'live'
         continue-on-error: true
         env:
           TIKTOK_CLIENT_KEY: ${{ secrets.TIKTOK_CLIENT_KEY }}
@@ -307,7 +316,7 @@ jobs:
 
       - name: Generar y enviar Historias IG 9:16 a Telegram privado
         id: stories_daily
-        if: steps.gate.outputs.should_run == 'true' && steps.gate.outputs.mode == 'live'
+        if: steps.gate.outputs.should_run == 'true' && steps.daily_gen.outputs.has_edition == 'true' && steps.gate.outputs.mode == 'live'
         continue-on-error: true
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
@@ -322,7 +331,7 @@ jobs:
 
       - name: Enviar carrusel 4:5 de TikTok a Telegram privado
         id: tiktok_telegram
-        if: steps.gate.outputs.should_run == 'true' && steps.gate.outputs.mode == 'live'
+        if: steps.gate.outputs.should_run == 'true' && steps.daily_gen.outputs.has_edition == 'true' && steps.gate.outputs.mode == 'live'
         continue-on-error: true
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
@@ -357,7 +366,7 @@ jobs:
 
       - name: Subir carrusel 4:5 a Instagram
         id: instagram_upload
-        if: steps.gate.outputs.should_run == 'true' && steps.gate.outputs.mode == 'live'
+        if: steps.gate.outputs.should_run == 'true' && steps.daily_gen.outputs.has_edition == 'true' && steps.gate.outputs.mode == 'live'
         continue-on-error: true
         env:
           IG_ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}
@@ -399,7 +408,7 @@ jobs:
 
       - name: Enviar carrusel HISTÓRICO / ANOMALÍA a Telegram privado
         id: tiktok_telegram_historico
-        if: steps.gate.outputs.should_run == 'true' && steps.gate.outputs.mode == 'live'
+        if: steps.gate.outputs.should_run == 'true' && steps.daily_gen.outputs.has_edition == 'true' && steps.gate.outputs.mode == 'live'
         continue-on-error: true
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
@@ -433,7 +442,7 @@ jobs:
 
       - name: Subir carrusel HISTÓRICO / ANOMALÍA a Instagram
         id: instagram_historico
-        if: steps.gate.outputs.should_run == 'true' && steps.gate.outputs.mode == 'live'
+        if: steps.gate.outputs.should_run == 'true' && steps.daily_gen.outputs.has_edition == 'true' && steps.gate.outputs.mode == 'live'
         continue-on-error: true
         env:
           IG_ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}
@@ -495,7 +504,7 @@ jobs:
             --reason "Fallo subiendo el carrusel HISTÓRICO/ANOMALÍA a Instagram."
 
       - name: Guardar edición y estado en el repositorio
-        if: steps.gate.outputs.should_run == 'true' && (steps.gate.outputs.mode == 'live' || steps.gate.outputs.mode == 'youtube-test')
+        if: steps.gate.outputs.should_run == 'true' && steps.daily_gen.outputs.has_edition == 'true' && (steps.gate.outputs.mode == 'live' || steps.gate.outputs.mode == 'youtube-test')
         run: |
           git config user.name "el-acta-bot"
           git config user.email "el-acta-bot@users.noreply.github.com"
