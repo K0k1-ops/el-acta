@@ -1,0 +1,36 @@
+{
+  "score": 94.5,
+  "kind": "tight_game",
+  "kicker": "LA LUPA · FINAL AJUSTADO",
+  "title": "HOU @ GSW",
+  "subtitle": "Marcador final 105-106 · Gana GSW",
+  "hero": "1",
+  "hero_sub": "punto de margen",
+  "metrics": [
+    {
+      "label": "TC HOU",
+      "value": "40,9%"
+    },
+    {
+      "label": "TC GSW",
+      "value": "40,7%"
+    },
+    {
+      "label": "J. Smith Jr.",
+      "value": "28"
+    },
+    {
+      "label": "B. Podziemski",
+      "value": "26"
+    }
+  ],
+  "note": "Duelo resuelto por 1 puntos: HOU 105-106 GSW. HOU tiró 40,9% y GSW 40,7% en tiros de campo.",
+  "short_line": "J. Smith Jr. anotó 28 puntos y B. Podziemski sumó 26 puntos.",
+  "person_id": 1641764,
+  "team": "GSW",
+  "jersey": "2",
+  "bar_pct": 40.7,
+  "bar_label": "Acierto TC ganador (GSW): 40,7%",
+  "date_es": "30/12/2026",
+  "slate_date": "2026-12-30"
+}

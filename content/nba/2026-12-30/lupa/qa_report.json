@@ -1,0 +1,19 @@
+{
+  "slot": "lupa",
+  "slate_date": "2026-12-30",
+  "all_passed": true,
+  "lint": {
+    "label": "lupa",
+    "passed": true,
+    "score": 100,
+    "errors": [],
+    "warnings": []
+  },
+  "verify": {
+    "label": "lupa",
+    "passed": true,
+    "checked_tokens": 7,
+    "errors": []
+  },
+  "issues": []
+}

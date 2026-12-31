@@ -51,7 +51,7 @@
     "2026-12-30": {
       "backend": "cloudflare_workers",
       "project": "el-acta",
-      "deployed_at": "2026-12-31T10:08:39.462067+01:00"
+      "deployed_at": "2026-12-31T13:08:44.593130+01:00"
     }
   },
   "youtube": {
@@ -149,6 +149,15 @@
         "title": "El Mapa NBA 30 dic 2026: ataque vs defensa | El Acta #Shorts",
         "file": "content/nba/_mapa/2026-12-30/mapa_9x16.mp4",
         "uploaded_at": "2026-12-31T10:08:46.936341+01:00"
+      },
+      {
+        "slot": "lupa",
+        "video_id": "qJX3KdStLC0",
+        "url": "https://youtube.com/shorts/qJX3KdStLC0",
+        "privacy": "public",
+        "title": "HOU @ GSW: 1 punto de margen | La lupa · El Acta #Shorts",
+        "file": "content/nba/2026-12-30/lupa/lupa_9x16.mp4",
+        "uploaded_at": "2026-12-31T13:08:53.081236+01:00"
       }
     ]
   },
@@ -175,6 +184,13 @@
           "chat_id": "2019064943",
           "mode": "card+buttons",
           "sent_at": "2026-12-30T13:37:44.037488+01:00"
+        }
+      ],
+      "2026-12-30": [
+        {
+          "chat_id": "2019064943",
+          "mode": "card+buttons",
+          "sent_at": "2026-12-31T13:08:50.969269+01:00"
         }
       ]
     }
@@ -285,6 +301,20 @@
           "https://el-acta.eric-mudarra.workers.dev/nba/mapa/2026-12-30/carousel/slide_05.jpg"
         ],
         "uploaded_at": "2026-12-31T10:09:40.960825+01:00"
+      },
+      {
+        "slot": "lupa",
+        "media_type": "CAROUSEL",
+        "media_id": "17998422218851850",
+        "creation_id": "17927798430254964",
+        "permalink": "https://www.instagram.com/p/DhnMX59Pkms/",
+        "slide_count": 3,
+        "slide_urls": [
+          "https://el-acta.eric-mudarra.workers.dev/nba/2026-12-30/lupa/carousel/slide_01.jpg",
+          "https://el-acta.eric-mudarra.workers.dev/nba/2026-12-30/lupa/carousel/slide_02.jpg",
+          "https://el-acta.eric-mudarra.workers.dev/nba/2026-12-30/lupa/carousel/slide_03.jpg"
+        ],
+        "uploaded_at": "2026-12-31T13:09:21.094800+01:00"
       }
     ]
   }
