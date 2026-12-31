@@ -28,6 +28,13 @@
         "mode": "card+buttons",
         "sent_at": "2026-12-30T08:01:15.868165+01:00"
       }
+    ],
+    "2026-12-30": [
+      {
+        "chat_id": "2019064943",
+        "mode": "card+buttons",
+        "sent_at": "2026-12-31T07:47:05.035272+01:00"
+      }
     ]
   },
   "deploys": {
@@ -40,6 +47,11 @@
       "backend": "cloudflare_workers",
       "project": "el-acta",
       "deployed_at": "2026-12-30T23:17:52.972281+01:00"
+    },
+    "2026-12-30": {
+      "backend": "cloudflare_workers",
+      "project": "el-acta",
+      "deployed_at": "2026-12-31T07:47:03.825894+01:00"
     }
   },
   "youtube": {
@@ -119,6 +131,15 @@
         "title": "Previa NBA 31/12 (6 partidos): BOS @ CHI · 02:00 CET | El Acta #Shorts",
         "file": "content/nba/_previews/2026-12-30/previa_9x16.mp4",
         "uploaded_at": "2026-12-30T19:08:09.814863+01:00"
+      },
+      {
+        "slot": "daily",
+        "video_id": "ksmJVucfC38",
+        "url": "https://youtube.com/shorts/ksmJVucfC38",
+        "privacy": "public",
+        "title": "Resumen NBA 30/12/2026: MVP M. Bridges (33 PTS) | El Acta #Shorts",
+        "file": "content/nba/2026-12-30/social/reel_9x16.mp4",
+        "uploaded_at": "2026-12-31T07:47:06.948777+01:00"
       }
     ]
   },
@@ -221,6 +242,24 @@
           "https://el-acta.eric-mudarra.workers.dev/nba/previa/2026-12-30/carousel/slide_04.jpg"
         ],
         "uploaded_at": "2026-12-30T19:08:41.841607+01:00"
+      },
+      {
+        "slot": "daily",
+        "media_type": "CAROUSEL",
+        "media_id": "17956974933056821",
+        "creation_id": "17927739144254964",
+        "permalink": "https://www.instagram.com/p/Dhmnk6VQAL4/",
+        "slide_count": 7,
+        "slide_urls": [
+          "https://el-acta.eric-mudarra.workers.dev/nba/2026-12-30/social/carousel/slide_01.jpg",
+          "https://el-acta.eric-mudarra.workers.dev/nba/2026-12-30/social/carousel/slide_02.jpg",
+          "https://el-acta.eric-mudarra.workers.dev/nba/2026-12-30/social/carousel/slide_03.jpg",
+          "https://el-acta.eric-mudarra.workers.dev/nba/2026-12-30/social/carousel/slide_04.jpg",
+          "https://el-acta.eric-mudarra.workers.dev/nba/2026-12-30/social/carousel/slide_05.jpg",
+          "https://el-acta.eric-mudarra.workers.dev/nba/2026-12-30/social/carousel/slide_06.jpg",
+          "https://el-acta.eric-mudarra.workers.dev/nba/2026-12-30/social/carousel/slide_07.jpg"
+        ],
+        "uploaded_at": "2026-12-31T07:47:50.112266+01:00"
       }
     ]
   }
