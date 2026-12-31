@@ -1221,6 +1221,20 @@ def build_site(nba_root: Path | None = None, out_dir: Path | None = None, noinde
             (dst_p / "index.html").write_text(_render_parte_page(p_date, p_data, snames, noindex=noindex), encoding="utf-8")
         shutil.copytree(pm_root / parte_found[0][0], pm_root / "ultima", dirs_exist_ok=True)
 
+    # Sección F1 aislada: solo si existe carpeta hermana f1/ y sin romper NBA ante errores
+    f1_info = None
+    f1_headers = ""
+    f1_root = (nba_root.parent / "f1") if nba_root is not None else (ROOT / "content" / "f1")
+    if f1_root.is_dir():
+        try:
+            from core.publisher.f1_site import F1_CACHE_HEADERS, build_f1_section
+            f1_res = build_f1_section(dist, f1_root=f1_root, noindex=noindex)
+            if f1_res.get("blocks_count", 0) > 0:
+                f1_info = f1_res
+                f1_headers = F1_CACHE_HEADERS
+        except Exception as exc:
+            print(f"[WARN] Sección F1 omitida en build_site para proteger NBA: {exc}")
+
     latest_lupa = next((em["lupa"] for em in editions_meta if em.get("lupa")), None)
     latest_previa = previews_meta[0] if previews_meta else None
 
@@ -1292,7 +1306,7 @@ def build_site(nba_root: Path | None = None, out_dir: Path | None = None, noinde
 /nba/previa/*/*.mp4
   Cache-Control: public, max-age=86400
 """
-    (dist / "_headers").write_text(headers, encoding="utf-8")
+    (dist / "_headers").write_text(headers + f1_headers, encoding="utf-8")
 
     robots = "User-agent: *\nDisallow: /\n" if noindex else "User-agent: *\nAllow: /\n"
     (dist / "robots.txt").write_text(robots, encoding="utf-8")
@@ -1311,4 +1325,5 @@ def build_site(nba_root: Path | None = None, out_dir: Path | None = None, noinde
         "feed_items": feed_items,
         "total_mb": round(total_bytes / (1024 * 1024), 2),
         "noindex": noindex,
+        **({"f1": f1_info} if f1_info else {}),
     }

@@ -1,0 +1,272 @@
+name: El Acta — Fórmula 1 (fin de semana)
+
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "probe = prueba en seco (sin desplegar ni commitear) | live = genera, despliega web y guarda estado"
+        required: false
+        default: "probe"
+        type: choice
+        options:
+          - probe
+          - live
+      season:
+        description: "Temporada (vacío = año de la fecha UTC)"
+        required: false
+        type: string
+      round:
+        description: "Ronda explícita para replay (vacío = modo auto)"
+        required: false
+        type: string
+      blocks:
+        description: "Bloques separados por coma"
+        required: false
+        default: "viernes,sabado,carrera,lupa"
+        type: string
+      date:
+        description: "Fecha simulada YYYY-MM-DD (solo útil para probar auto)"
+        required: false
+        type: string
+      force:
+        description: "Regenerar aunque ya figure publicado en state/f1_published.json"
+        required: false
+        default: false
+        type: boolean
+  # Descomentar cuando el primer probe y live queden validados:
+  # schedule:
+  #   - cron: "*/30 * * * 5,6,0,1"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: el-acta-f1-weekend
+  cancel-in-progress: false
+
+env:
+  PYTHONPATH: .
+  PYTHONUNBUFFERED: "1"
+  PUBLIC_SITE_URL: "https://el-acta.eric-mudarra.workers.dev"
+  CLOUDFLARE_PROJECT_NAME: "el-acta"
+  DEPLOY_BACKEND: "cloudflare_workers"
+  SITE_NOINDEX: "1"
+
+jobs:
+  f1_weekend:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Descargar repositorio
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - name: Filtro rápido de calendario F1 (parón invernal = SKIP)
+        id: gate
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          INPUT_MODE: ${{ inputs.mode }}
+          INPUT_SEASON: ${{ inputs.season }}
+          INPUT_ROUND: ${{ inputs.round }}
+          INPUT_BLOCKS: ${{ inputs.blocks }}
+          INPUT_DATE: ${{ inputs.date }}
+          INPUT_FORCE: ${{ inputs.force }}
+        run: |
+          if [ "$EVENT_NAME" = "schedule" ]; then
+            MODE="live"
+            FORCE="false"
+            ROUND=""
+            BLOCKS="viernes,sabado,carrera,lupa"
+            TARGET_DATE="$(date -u +%Y-%m-%d)"
+          else
+            MODE="${INPUT_MODE:-probe}"
+            FORCE="${INPUT_FORCE:-false}"
+            ROUND="${INPUT_ROUND:-}"
+            BLOCKS="${INPUT_BLOCKS:-viernes,sabado,carrera,lupa}"
+            TARGET_DATE="${INPUT_DATE:-$(date -u +%Y-%m-%d)}"
+          fi
+
+          if ! echo "$TARGET_DATE" | grep -Eq '^[0-9]{4}-[0-9]{2}-[0-9]{2}$'; then
+            echo "Fecha inválida: $TARGET_DATE"
+            exit 1
+          fi
+
+          SEASON="${INPUT_SEASON:-${TARGET_DATE:0:4}}"
+          if ! echo "$SEASON" | grep -Eq '^[0-9]{4}$'; then
+            echo "Temporada inválida: $SEASON"
+            exit 1
+          fi
+
+          if [ -n "$ROUND" ]; then
+            RUN_MODE="replay"
+            SHOULD_RUN="true"
+            echo "Replay manual solicitado: temporada $SEASON ronda $ROUND (mode=$MODE)"
+          else
+            RUN_MODE="auto"
+            GATE_OUT=$(python3 - "$SEASON" "$TARGET_DATE" <<'PY'
+          import json
+          import sys
+          from datetime import date, timedelta
+          from pathlib import Path
+
+          season, target_s = sys.argv[1], sys.argv[2]
+          target = date.fromisoformat(target_s)
+          cache = Path("sports/f1/data/calendar_cache.json")
+          if not cache.is_file():
+              print("RUN:sin caché local de calendario; se descargará")
+              raise SystemExit(0)
+          data = json.loads(cache.read_text(encoding="utf-8"))
+          races = (data.get("seasons") or {}).get(season)
+          if not isinstance(races, list) or not races:
+              print(f"RUN:temporada {season} no cacheada todavía; se consultará Jolpica")
+              raise SystemExit(0)
+
+          keys = ("FirstPractice", "SecondPractice", "ThirdPractice", "SprintQualifying", "Sprint", "Qualifying")
+          for r in races:
+              ds = []
+              for k in keys:
+                  s = r.get(k)
+                  if isinstance(s, dict) and s.get("date"):
+                      ds.append(date.fromisoformat(s["date"][:10]))
+              rd = date.fromisoformat(r["date"][:10]) if r.get("date") else None
+              if rd:
+                  ds.append(rd)
+              if not ds:
+                  continue
+              start_d = min(ds)
+              end_d = (rd or max(ds)) + timedelta(days=1)
+              if start_d <= target <= end_d:
+                  print(f"RUN:GP activo R{int(r['round']):02d} {r.get('raceName')} ({start_d}..{end_d})")
+                  raise SystemExit(0)
+          print(f"SKIP: sin Gran Premio activo hoy ({target_s}) en temporada {season} (parón invernal o día sin GP).")
+          PY
+            )
+            echo "$GATE_OUT"
+            if echo "$GATE_OUT" | grep -q '^SKIP:'; then
+              [ -n "${GITHUB_STEP_SUMMARY:-}" ] && echo "$GATE_OUT" >> "$GITHUB_STEP_SUMMARY"
+              SHOULD_RUN="false"
+            else
+              SHOULD_RUN="true"
+            fi
+          fi
+
+          LATEST_NBA=$(find content/nba -maxdepth 1 -type d -regextype posix-extended -regex '.*/[0-9]{4}-[0-9]{2}-[0-9]{2}' -exec test -f '{}/index.html' \; -exec test -f '{}/edition.json' \; -printf '%f\n' | sort -r | head -n 1)
+          echo "should_run=$SHOULD_RUN" >> "$GITHUB_OUTPUT"
+          echo "mode=$MODE" >> "$GITHUB_OUTPUT"
+          echo "run_mode=$RUN_MODE" >> "$GITHUB_OUTPUT"
+          echo "season=$SEASON" >> "$GITHUB_OUTPUT"
+          echo "round=$ROUND" >> "$GITHUB_OUTPUT"
+          echo "blocks=$BLOCKS" >> "$GITHUB_OUTPUT"
+          echo "target_date=$TARGET_DATE" >> "$GITHUB_OUTPUT"
+          echo "force=$FORCE" >> "$GITHUB_OUTPUT"
+          echo "latest_nba=$LATEST_NBA" >> "$GITHUB_OUTPUT"
+
+      - name: Configurar Python
+        if: steps.gate.outputs.should_run == 'true'
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: "pip"
+
+      - name: Instalar fuentes, ffmpeg y dependencias Python
+        if: steps.gate.outputs.should_run == 'true'
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg fonts-liberation fonts-dejavu-core
+          pip install -q -r requirements.txt
+
+      - name: Configurar Node.js (para wrangler)
+        if: steps.gate.outputs.should_run == 'true' && steps.gate.outputs.mode == 'live'
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Ejecutar generación F1
+        id: run_f1
+        if: steps.gate.outputs.should_run == 'true'
+        run: |
+          ARGS=(--mode "${{ steps.gate.outputs.run_mode }}" --season "${{ steps.gate.outputs.season }}" --blocks "${{ steps.gate.outputs.blocks }}" --media --github-output "$GITHUB_OUTPUT")
+          if [ -n "${{ steps.gate.outputs.round }}" ]; then
+            ARGS+=(--round "${{ steps.gate.outputs.round }}")
+          else
+            ARGS+=(--date "${{ steps.gate.outputs.target_date }}")
+          fi
+          if [ "${{ steps.gate.outputs.mode }}" = "probe" ]; then
+            ARGS+=(--dry-run)
+          else
+            ARGS+=(--write-state)
+            if [ "${{ steps.gate.outputs.run_mode }}" = "auto" ]; then
+              ARGS+=(--no-cache)
+            fi
+          fi
+          if [ "${{ steps.gate.outputs.force }}" = "true" ]; then
+            ARGS+=(--force)
+          fi
+          python -m sports.f1.run_weekend "${ARGS[@]}"
+
+      - name: Comprobar build conjunto NBA + F1 (mode=probe)
+        if: steps.gate.outputs.should_run == 'true' && steps.gate.outputs.mode == 'probe'
+        run: |
+          python -c "from pathlib import Path; from core.publisher.site_builder import build_site; info = build_site(); print(info); assert (Path(info['dist']) / 'f1' / 'index.html').is_file(), 'Falta dist/f1/index.html'"
+
+      - name: Desplegar web en Cloudflare (NBA intacto + /f1/)
+        if: steps.gate.outputs.should_run == 'true' && steps.gate.outputs.mode == 'live' && steps.run_f1.outputs.f1_changed == 'true'
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          test -n "$CLOUDFLARE_API_TOKEN" || (echo "Falta secret CLOUDFLARE_API_TOKEN" && exit 1)
+          test -n "$CLOUDFLARE_ACCOUNT_ID" || (echo "Falta secret CLOUDFLARE_ACCOUNT_ID" && exit 1)
+          test -n "${{ steps.gate.outputs.latest_nba }}" || (echo "Sin edición base NBA para desplegar dist/" && exit 1)
+          python -m core.publisher.publish             --date "${{ steps.gate.outputs.latest_nba }}"             --build-site             --deploy cloudflare_workers
+
+      - name: Confirmar HTTP 200 en /f1/
+        if: steps.gate.outputs.should_run == 'true' && steps.gate.outputs.mode == 'live' && steps.run_f1.outputs.f1_changed == 'true'
+        run: |
+          for URL in             "${PUBLIC_SITE_URL}/f1/index.html"             "${PUBLIC_SITE_URL}/f1/${{ steps.gate.outputs.season }}/${{ steps.run_f1.outputs.f1_gp_slug }}/index.html"; do
+            OK=0
+            for i in 1 2 3 4 5; do
+              CODE=$(curl -sL --max-time 15 -o /dev/null -w "%{http_code}" "$URL" || echo "000")
+              echo "Intento $i -> HTTP $CODE ($URL)"
+              if [ "$CODE" = "200" ]; then
+                OK=1
+                break
+              fi
+              sleep 5
+            done
+            test "$OK" -eq 1 || { echo "ERROR: $URL no devolvió 200"; exit 1; }
+          done
+
+      - name: Marcar canal web en state/f1_published.json
+        if: steps.gate.outputs.should_run == 'true' && steps.gate.outputs.mode == 'live' && steps.run_f1.outputs.f1_changed == 'true'
+        run: |
+          python -m core.publisher.f1_state             --mark-web             --season "${{ steps.gate.outputs.season }}"             --gp "${{ steps.run_f1.outputs.f1_gp_slug }}"             --blocks "${{ steps.run_f1.outputs.f1_deploy_blocks }}"             --url "${PUBLIC_SITE_URL}/f1/${{ steps.gate.outputs.season }}/${{ steps.run_f1.outputs.f1_gp_slug }}"
+
+      - name: Guardar content/f1 y state/f1_published.json (sin tocar NBA)
+        if: steps.gate.outputs.should_run == 'true' && steps.gate.outputs.mode == 'live' && steps.run_f1.outputs.f1_changed == 'true'
+        run: |
+          git config user.name "el-acta-bot"
+          git config user.email "el-acta-bot@users.noreply.github.com"
+          test -d content/f1 && git add -A content/f1 || true
+          test -f state/f1_published.json && git add state/f1_published.json || true
+          test -f sports/f1/data/calendar_cache.json && git add sports/f1/data/calendar_cache.json || true
+          if git diff --cached --quiet; then
+            echo "Sin cambios nuevos de F1 que guardar."
+          else
+            git commit -m "f1: ${{ steps.gate.outputs.season }} ${{ steps.run_f1.outputs.f1_gp_slug }} (${{ steps.run_f1.outputs.f1_deploy_blocks }})"
+            for i in 1 2 3; do
+              git pull --rebase --autostash origin main && git push && exit 0
+              sleep 3
+            done
+            echo "ERROR: no se pudo hacer push tras 3 intentos"
+            exit 1
+          fi
+
+      - name: Aviso de fallo de F1 por Telegram
+        if: failure() && steps.gate.outputs.should_run == 'true' && steps.gate.outputs.mode == 'live'
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: |
+          python -m core.publisher.notify_failure             --workflow "f1-weekend"             --date "${{ steps.gate.outputs.target_date }}"             --mode "${{ steps.gate.outputs.mode }}"             --reason "Fallo en generación, build o despliegue de /f1/ (revisar logs de f1-weekend)."

@@ -1,0 +1,20 @@
+{
+  "sport": "f1",
+  "block": "lupa",
+  "gp_slug": "R02-chinese-grand-prix",
+  "season": 2026,
+  "round": 2,
+  "format": "4x5",
+  "width": 1080,
+  "height": 1350,
+  "count": 6,
+  "slide_count": 6,
+  "slides": [
+    "slide_01.jpg",
+    "slide_02.jpg",
+    "slide_03.jpg",
+    "slide_04.jpg",
+    "slide_05.jpg",
+    "slide_06.jpg"
+  ]
+}

@@ -30,3 +30,47 @@ PALETTE = {
     "accent": "#9E2A2B",
     "positive": "#1F4D3A",
 }
+
+
+F1_DIR = ROOT / "sports" / "f1"
+F1_DATA_DIR = F1_DIR / "data"
+
+THEMES = {
+    "nba": {
+        "sport": "nba",
+        "label": "NBA",
+        "paper": "#F6F2E9",
+        "surface": "#EFE9DC",
+        "card": "#FBF9F4",
+        "zone": "#ECE4D2",
+        "zone_alt": "#E1D5BC",
+        "ink": "#1A1917",
+        "muted": "#5C564E",
+        "rule": "#D6CEBF",
+        "accent": "#9E2A2B",
+        "positive": "#1F4D3A",
+        "warn": "#9A6316",
+    },
+    "f1": {
+        "sport": "f1",
+        "label": "Fórmula 1",
+        "paper": "#E6E8EB",
+        "surface": "#DCDFE4",
+        "card": "#F4F5F7",
+        "zone": "#D4D8DE",
+        "zone_alt": "#C8CED6",
+        "ink": "#14161A",
+        "muted": "#4B525C",
+        "rule": "#C4C9D1",
+        "accent": "#B81D24",
+        "positive": "#1B5E4A",
+        "warn": "#8A4F04",
+    },
+}
+
+
+def get_theme(sport: str) -> dict[str, str]:
+    key = (sport or "").strip().lower()
+    if key not in THEMES:
+        raise KeyError(f"Tema desconocido para deporte: {sport!r}")
+    return dict(THEMES[key])

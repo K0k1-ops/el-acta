@@ -1,0 +1,358 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="robots" content="noindex,nofollow" />
+  <title>Andrea Kimi Antonelli gana el GP de China — El Acta</title>
+  <style>
+:root {
+  --paper: #E6E8EB;
+  --surface: #DCDFE4;
+  --card: #F4F5F7;
+  --zone: #D4D8DE;
+  --ink: #14161A;
+  --muted: #4B525C;
+  --rule: #C4C9D1;
+  --accent: #B81D24;
+  --pos: #1B5E4A;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: Inter, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  line-height: 1.48;
+  -webkit-font-smoothing: antialiased;
+}
+.topbar { height: 6px; background: var(--accent); }
+.wrap { max-width: 980px; margin: 0 auto; padding: 26px 20px 56px; }
+.masthead {
+  border-top: 3px solid var(--ink);
+  border-bottom: 1.5px solid var(--ink);
+  padding: 16px 0 14px;
+  text-align: center;
+}
+.kicker {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+.brand {
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: clamp(32px, 5vw, 48px);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  margin: 2px 0;
+  line-height: 1.05;
+}
+.tagline { font-family: Georgia, serif; font-style: italic; color: var(--muted); font-size: 14px; }
+.block-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 18px 0 22px;
+  justify-content: center;
+}
+.nav-tab {
+  text-decoration: none;
+  color: var(--ink);
+  background: var(--surface);
+  border: 1px solid var(--rule);
+  padding: 7px 14px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 600;
+}
+.nav-tab.active {
+  background: var(--ink);
+  color: var(--card);
+  border-color: var(--ink);
+}
+.hero { margin-bottom: 22px; }
+.hero-meta { font-size: 13px; color: var(--muted); margin-bottom: 6px; }
+.hero h1 {
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: clamp(26px, 4vw, 38px);
+  line-height: 1.12;
+  margin: 0 0 8px;
+  letter-spacing: -0.015em;
+}
+.hero-sub { margin: 0; font-size: 16px; color: var(--muted); }
+.context-box {
+  margin-top: 12px;
+  background: var(--surface);
+  border-left: 3px solid var(--accent);
+  padding: 10px 14px;
+  font-size: 14px;
+  color: var(--ink);
+  border-radius: 0 6px 6px 0;
+}
+.section { margin: 26px 0; }
+.sec-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
+.sec-title {
+  font-family: Georgia, serif;
+  font-size: 22px;
+  margin: 0 0 10px;
+  letter-spacing: -0.01em;
+}
+.sec-head .sec-title { margin: 0; }
+.subhead { font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); margin: 0 0 10px; }
+.card {
+  background: var(--card);
+  border: 1px solid var(--rule);
+  border-radius: 10px;
+  padding: 16px;
+}
+.table-wrap { padding: 12px 14px; overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; font-size: 14px; min-width: 520px; }
+th {
+  text-align: left;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--muted);
+  border-bottom: 1.5px solid var(--rule);
+  padding: 6px 8px 8px;
+}
+td { padding: 8px; border-bottom: 1px solid var(--surface); vertical-align: middle; }
+tr:last-child td { border-bottom: none; }
+tr.row-es td { background: rgba(184, 29, 36, 0.055); }
+.pos-col { width: 78px; font-weight: 700; white-space: nowrap; }
+.num-col, th.num-col { text-align: right; white-space: nowrap; }
+.mono { font-variant-numeric: tabular-nums; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 13px; }
+.strong { font-weight: 700; }
+.muted { color: var(--muted); }
+.team-dot { display: inline-block; width: 9px; height: 9px; border-radius: 2px; margin-right: 7px; vertical-align: middle; }
+.delta { font-size: 11px; font-weight: 700; padding: 1px 5px; border-radius: 4px; margin-left: 4px; }
+.delta.pos, .pos { color: var(--pos); }
+.delta.neg { color: var(--accent); }
+.fl-pill, .es-pill {
+  display: inline-block;
+  margin-left: 6px;
+  font-size: 10px;
+  font-weight: 800;
+  padding: 1px 5px;
+  border-radius: 4px;
+  vertical-align: middle;
+}
+.fl-pill { background: var(--ink); color: #FFFFFF; }
+.es-pill { background: var(--accent); color: #FFFFFF; letter-spacing: 0.04em; }
+.grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.grid-2 table { min-width: 0; }
+.grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+
+/* --- Parrilla de salida escalonada (estilo asfalto) --- */
+.asphalt-track {
+  position: relative;
+  background: linear-gradient(180deg, #CDD2DA 0%, #C2C8D1 100%);
+  border: 1px solid #B5BCC6;
+  border-radius: 14px;
+  padding: 18px 20px 46px;
+  overflow: hidden;
+}
+.start-line {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 18px;
+}
+.checkers {
+  height: 12px;
+  border-radius: 2px;
+  background-image:
+    linear-gradient(45deg, #14161A 25%, transparent 25%),
+    linear-gradient(-45deg, #14161A 25%, transparent 25%),
+    linear-gradient(45deg, transparent 75%, #14161A 75%),
+    linear-gradient(-45deg, transparent 75%, #14161A 75%);
+  background-size: 12px 12px;
+  background-position: 0 0, 0 6px, 6px -6px, -6px 0;
+  background-color: #FFFFFF;
+  opacity: 0.88;
+}
+.pole-marker, .dir-marker {
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  color: var(--ink);
+  background: rgba(255, 255, 255, 0.72);
+  padding: 3px 8px;
+  border-radius: 4px;
+}
+.grid-rows {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: 36px;
+  row-gap: 12px;
+  background: linear-gradient(
+    90deg,
+    transparent calc(50% - 1px),
+    rgba(255, 255, 255, 0.5) calc(50% - 1px),
+    rgba(255, 255, 255, 0.5) calc(50% + 1px),
+    transparent calc(50% + 1px)
+  );
+}
+.grid-slot {
+  padding: 7px 7px 0;
+  border-top: 3px solid rgba(255, 255, 255, 0.94);
+  border-left: 3px solid rgba(255, 255, 255, 0.94);
+  border-right: 3px solid rgba(255, 255, 255, 0.94);
+  border-radius: 6px 6px 0 0;
+}
+.grid-slot.even {
+  transform: translateY(26px);
+}
+.slot-inner {
+  background: rgba(244, 245, 247, 0.95);
+  border: 1px solid rgba(20, 22, 26, 0.1);
+  border-radius: 5px;
+  padding: 9px 11px;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.grid-slot.pole .slot-inner {
+  background: #FFFFFF;
+  box-shadow: 0 2px 10px rgba(20, 22, 26, 0.12);
+}
+.grid-slot.is-spanish .slot-inner {
+  box-shadow: 0 0 0 2px var(--accent);
+}
+.slot-top, .slot-bottom {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px;
+}
+.slot-pos { font-weight: 800; color: var(--ink); font-size: 13px; }
+.grid-slot.pole .slot-pos { color: var(--accent); }
+.slot-code { font-size: 11px; white-space: nowrap; }
+.slot-name { font-weight: 700; font-size: 15px; line-height: 1.2; color: var(--ink); }
+.slot-team { font-size: 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.slot-metric { font-size: 12px; font-weight: 700; color: var(--ink); white-space: nowrap; }
+.grid-tail {
+  margin-top: 44px;
+  padding-top: 12px;
+  border-top: 2px dashed rgba(255, 255, 255, 0.72);
+}
+.tail-title {
+  font-size: 11px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--ink);
+  margin-bottom: 8px;
+}
+.tail-list { display: flex; flex-direction: column; gap: 6px; }
+.tail-item {
+  background: rgba(244, 245, 247, 0.9);
+  border-radius: 6px;
+  padding: 7px 10px;
+  font-size: 13px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+.tail-item.is-spanish { box-shadow: 0 0 0 2px var(--accent); }
+.tail-status { margin-left: auto; font-size: 12px; }
+
+.podium { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-bottom: 14px; align-items: end; }
+.podium-card {
+  background: var(--card);
+  border: 1px solid var(--rule);
+  border-radius: 10px;
+  padding: 14px;
+  text-align: center;
+}
+.podium-card.winner { background: #FFFFFF; padding: 20px 14px; box-shadow: 0 2px 10px rgba(20, 22, 26, 0.06); }
+.pod-pos { font-size: 13px; font-weight: 800; color: var(--accent); letter-spacing: 0.08em; }
+.pod-num { font-size: 12px; color: var(--muted); margin-top: 4px; }
+.pod-name { font-family: Georgia, serif; font-size: 19px; font-weight: 700; margin: 4px 0 2px; }
+.pod-team { font-size: 12px; color: var(--muted); }
+.pod-time { margin-top: 8px; font-weight: 700; color: var(--ink); }
+.sp-card { display: flex; flex-direction: column; gap: 8px; }
+.sp-head { display: flex; align-items: center; gap: 12px; }
+.dorsal {
+  width: 44px; height: 44px; border-radius: 8px;
+  background: var(--zone); color: var(--ink);
+  display: grid; place-items: center;
+  font-family: Georgia, serif; font-size: 20px; font-weight: 700;
+  flex-shrink: 0;
+}
+.sp-name { font-weight: 700; font-size: 16px; }
+.sp-team { font-size: 12px; color: var(--muted); }
+.sp-row { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px; font-size: 13px; border-top: 1px solid var(--surface); padding-top: 6px; }
+.sp-code { font-weight: 600; min-width: 110px; }
+.sp-pos { font-weight: 800; color: var(--accent); }
+.sp-meta { color: var(--muted); }
+.sp-standing { font-size: 13px; padding-top: 6px; border-top: 1px dashed var(--rule); }
+.duel-row {
+  background: var(--card); border: 1px solid var(--rule); border-radius: 8px;
+  padding: 10px 12px; display: flex; justify-content: space-between; align-items: center; gap: 8px;
+}
+.duel-team { font-weight: 600; font-size: 13px; }
+.duel-body { display: flex; gap: 8px; align-items: center; white-space: nowrap; }
+.duel-win { font-weight: 800; color: var(--ink); }
+.kpi-lbl { font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); font-weight: 700; }
+.kpi-val { font-size: 24px; font-weight: 800; margin: 6px 0 2px; }
+.insights { margin: 0; padding-left: 18px; }
+.insights li { margin-bottom: 6px; }
+.legend { display: flex; flex-wrap: wrap; gap: 14px; font-size: 12px; color: var(--muted); margin-bottom: 12px; }
+.legend i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 5px; vertical-align: middle; }
+.strat-row { display: grid; grid-template-columns: 104px 1fr 38px; align-items: center; gap: 10px; margin-bottom: 7px; }
+.strat-driver { white-space: nowrap; font-size: 12px; }
+.strat-bar { display: flex; height: 22px; background: var(--surface); border-radius: 4px; overflow: hidden; border: 1px solid var(--rule); }
+.stint-seg {
+  display: flex; align-items: center; justify-content: center;
+  font-size: 11px; font-weight: 700; border-right: 1px solid rgba(255,255,255,0.55);
+  overflow: hidden; white-space: nowrap;
+}
+.stint-seg:last-child { border-right: none; }
+.strat-stops { text-align: right; font-size: 12px; }
+footer {
+  margin-top: 34px; padding-top: 14px; border-top: 1px solid var(--rule);
+  font-size: 12px; color: var(--muted); display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px;
+}
+@media (max-width: 720px) {
+  .grid-2, .grid-3, .podium { grid-template-columns: 1fr; }
+  .grid-rows { grid-template-columns: 1fr; background: none; }
+  .grid-slot.even { transform: none; }
+  .asphalt-track { padding: 14px 12px 20px; }
+  .strat-row { grid-template-columns: 88px 1fr 32px; }
+}
+</style>
+</head>
+<body>
+  <div class="topbar"></div>
+  <main class="wrap">
+    <header class="masthead">
+      <div class="kicker">F1 · R02 · CARRERA</div>
+      <div class="brand">El Acta</div>
+      <div class="tagline">Datos verificados, lectura fría y cero ruido.</div>
+    </header>
+    <nav class="block-nav" aria-label="Bloques del Gran Premio"><a class="nav-tab" href="../viernes/index.html">Viernes</a><a class="nav-tab" href="../sabado/index.html">Sábado</a><a class="nav-tab active" href="../carrera/index.html">Carrera</a><a class="nav-tab" href="../lupa/index.html">La lupa</a></nav>
+    <section class="hero">
+      <div class="hero-meta">Shanghai International Circuit · Shanghai · China · Domingo 15 de marzo de 2026 · Fin de semana Sprint</div>
+      <h1>Andrea Kimi Antonelli gana el GP de China</h1>
+      <p class="hero-sub">Resultado oficial, españoles y estado del Mundial tras la ronda 2</p>
+      <div class="context-box">Vuelta rápida: Andrea Kimi Antonelli (1:35.275, v. 52).</div>
+    </section>
+    
+    <section class="section"><div class="sec-head"><h2 class="sec-title">Parrilla de salida (22 pilotos)</h2><span class="muted">Orden real de salida del Gran Premio (incluye sanciones y salidas desde pit lane)</span></div><div class="asphalt-track"><div class="start-line" aria-hidden="true"><span class="pole-marker mono">POLE</span><div class="checkers"></div><span class="dir-marker mono">SALIDA ▲</span></div><div class="grid-rows"><div class="grid-slot pole"><div class="slot-inner" style="border-left:5px solid #00D7B6"><div class="slot-top"><span class="slot-pos mono">P1</span><span class="slot-code mono muted">#12 · ANT</span></div><div class="slot-name">Andrea Kimi Antonelli</div><div class="slot-bottom"><span class="slot-team muted">Mercedes</span><span class="slot-metric mono">Meta P1</span></div></div></div><div class="grid-slot even"><div class="slot-inner" style="border-left:5px solid #00D7B6"><div class="slot-top"><span class="slot-pos mono">P2</span><span class="slot-code mono muted">#63 · RUS</span></div><div class="slot-name">George Russell</div><div class="slot-bottom"><span class="slot-team muted">Mercedes</span><span class="slot-metric mono">Meta P2</span></div></div></div><div class="grid-slot"><div class="slot-inner" style="border-left:5px solid #ED1131"><div class="slot-top"><span class="slot-pos mono">P3</span><span class="slot-code mono muted">#44 · HAM</span></div><div class="slot-name">Lewis Hamilton</div><div class="slot-bottom"><span class="slot-team muted">Ferrari</span><span class="slot-metric mono">Meta P3</span></div></div></div><div class="grid-slot even"><div class="slot-inner" style="border-left:5px solid #ED1131"><div class="slot-top"><span class="slot-pos mono">P4</span><span class="slot-code mono muted">#16 · LEC</span></div><div class="slot-name">Charles Leclerc</div><div class="slot-bottom"><span class="slot-team muted">Ferrari</span><span class="slot-metric mono">Meta P4</span></div></div></div><div class="grid-slot"><div class="slot-inner" style="border-left:5px solid #F47600"><div class="slot-top"><span class="slot-pos mono">P5</span><span class="slot-code mono muted">#81 · PIA</span></div><div class="slot-name">Oscar Piastri</div><div class="slot-bottom"><span class="slot-team muted">McLaren</span><span class="slot-metric mono">No salió</span></div></div></div><div class="grid-slot even"><div class="slot-inner" style="border-left:5px solid #F47600"><div class="slot-top"><span class="slot-pos mono">P6</span><span class="slot-code mono muted">#1 · NOR</span></div><div class="slot-name">Lando Norris</div><div class="slot-bottom"><span class="slot-team muted">McLaren</span><span class="slot-metric mono">No salió</span></div></div></div><div class="grid-slot"><div class="slot-inner" style="border-left:5px solid #00A1E8"><div class="slot-top"><span class="slot-pos mono">P7</span><span class="slot-code mono muted">#10 · GAS</span></div><div class="slot-name">Pierre Gasly</div><div class="slot-bottom"><span class="slot-team muted">Alpine F1 Team</span><span class="slot-metric mono">Meta P6 <span class="delta pos">+1</span></span></div></div></div><div class="grid-slot even"><div class="slot-inner" style="border-left:5px solid #4781D7"><div class="slot-top"><span class="slot-pos mono">P8</span><span class="slot-code mono muted">#3 · VER</span></div><div class="slot-name">Max Verstappen</div><div class="slot-bottom"><span class="slot-team muted">Red Bull</span><span class="slot-metric mono">Abandono</span></div></div></div><div class="grid-slot"><div class="slot-inner" style="border-left:5px solid #4781D7"><div class="slot-top"><span class="slot-pos mono">P9</span><span class="slot-code mono muted">#6 · HAD</span></div><div class="slot-name">Isack Hadjar</div><div class="slot-bottom"><span class="slot-team muted">Red Bull</span><span class="slot-metric mono">Meta P8 <span class="delta pos">+1</span></span></div></div></div><div class="grid-slot even"><div class="slot-inner" style="border-left:5px solid #9C9FA2"><div class="slot-top"><span class="slot-pos mono">P10</span><span class="slot-code mono muted">#87 · BEA</span></div><div class="slot-name">Oliver Bearman</div><div class="slot-bottom"><span class="slot-team muted">Haas F1 Team</span><span class="slot-metric mono">Meta P5 <span class="delta pos">+5</span></span></div></div></div><div class="grid-slot"><div class="slot-inner" style="border-left:5px solid #F50537"><div class="slot-top"><span class="slot-pos mono">P11</span><span class="slot-code mono muted">#27 · HUL</span></div><div class="slot-name">Nico Hülkenberg</div><div class="slot-bottom"><span class="slot-team muted">Audi</span><span class="slot-metric mono">Meta P11</span></div></div></div><div class="grid-slot even"><div class="slot-inner" style="border-left:5px solid #00A1E8"><div class="slot-top"><span class="slot-pos mono">P12</span><span class="slot-code mono muted">#43 · COL</span></div><div class="slot-name">Franco Colapinto</div><div class="slot-bottom"><span class="slot-team muted">Alpine F1 Team</span><span class="slot-metric mono">Meta P10 <span class="delta pos">+2</span></span></div></div></div><div class="grid-slot"><div class="slot-inner" style="border-left:5px solid #9C9FA2"><div class="slot-top"><span class="slot-pos mono">P13</span><span class="slot-code mono muted">#31 · OCO</span></div><div class="slot-name">Esteban Ocon</div><div class="slot-bottom"><span class="slot-team muted">Haas F1 Team</span><span class="slot-metric mono">Meta P14 <span class="delta neg">-1</span></span></div></div></div><div class="grid-slot even"><div class="slot-inner" style="border-left:5px solid #6C98FF"><div class="slot-top"><span class="slot-pos mono">P14</span><span class="slot-code mono muted">#30 · LAW</span></div><div class="slot-name">Liam Lawson</div><div class="slot-bottom"><span class="slot-team muted">RB F1 Team</span><span class="slot-metric mono">Meta P7 <span class="delta pos">+7</span></span></div></div></div><div class="grid-slot"><div class="slot-inner" style="border-left:5px solid #6C98FF"><div class="slot-top"><span class="slot-pos mono">P15</span><span class="slot-code mono muted">#41 · LIN</span></div><div class="slot-name">Arvid Lindblad</div><div class="slot-bottom"><span class="slot-team muted">RB F1 Team</span><span class="slot-metric mono">Meta P12 <span class="delta pos">+3</span></span></div></div></div><div class="grid-slot even"><div class="slot-inner" style="border-left:5px solid #F50537"><div class="slot-top"><span class="slot-pos mono">P16</span><span class="slot-code mono muted">#5 · BOR</span></div><div class="slot-name">Gabriel Bortoleto</div><div class="slot-bottom"><span class="slot-team muted">Audi</span><span class="slot-metric mono">No salió</span></div></div></div><div class="grid-slot is-spanish"><div class="slot-inner" style="border-left:5px solid #1868DB"><div class="slot-top"><span class="slot-pos mono">P17</span><span class="slot-code mono muted">#55 · SAI</span></div><div class="slot-name">Carlos Sainz <span class="es-pill">ES</span></div><div class="slot-bottom"><span class="slot-team muted">Williams</span><span class="slot-metric mono">Meta P9 <span class="delta pos">+8</span></span></div></div></div><div class="grid-slot even is-spanish"><div class="slot-inner" style="border-left:5px solid #229971"><div class="slot-top"><span class="slot-pos mono">P18</span><span class="slot-code mono muted">#14 · ALO</span></div><div class="slot-name">Fernando Alonso <span class="es-pill">ES</span></div><div class="slot-bottom"><span class="slot-team muted">Aston Martin</span><span class="slot-metric mono">Abandono</span></div></div></div><div class="grid-slot"><div class="slot-inner" style="border-left:5px solid #909090"><div class="slot-top"><span class="slot-pos mono">P19</span><span class="slot-code mono muted">#77 · BOT</span></div><div class="slot-name">Valtteri Bottas</div><div class="slot-bottom"><span class="slot-team muted">Cadillac F1 Team</span><span class="slot-metric mono">Meta P13 <span class="delta pos">+6</span></span></div></div></div><div class="grid-slot even"><div class="slot-inner" style="border-left:5px solid #229971"><div class="slot-top"><span class="slot-pos mono">P20</span><span class="slot-code mono muted">#18 · STR</span></div><div class="slot-name">Lance Stroll</div><div class="slot-bottom"><span class="slot-team muted">Aston Martin</span><span class="slot-metric mono">Abandono</span></div></div></div><div class="grid-slot"><div class="slot-inner" style="border-left:5px solid #909090"><div class="slot-top"><span class="slot-pos mono">P21</span><span class="slot-code mono muted">#11 · PER</span></div><div class="slot-name">Sergio Pérez</div><div class="slot-bottom"><span class="slot-team muted">Cadillac F1 Team</span><span class="slot-metric mono">Meta P15 <span class="delta pos">+6</span></span></div></div></div><div class="grid-slot even"><div class="slot-inner" style="border-left:5px solid #1868DB"><div class="slot-top"><span class="slot-pos mono">P22</span><span class="slot-code mono muted">#23 · ALB</span></div><div class="slot-name">Alexander Albon</div><div class="slot-bottom"><span class="slot-team muted">Williams</span><span class="slot-metric mono">No salió</span></div></div></div></div></div></section>
+    <section class="section"><div class="sec-head"><h2 class="sec-title">Carrera</h2><span class="muted">22 pilotos · Domingo 15 de marzo de 2026 · 08:00 CET/CEST · Fuente: Jolpica + OpenF1</span></div><div class="podium"><div class="podium-card" style="border-top:4px solid #00D7B6"><div class="pod-pos">P2</div><div class="pod-num">#63 · RUS</div><div class="pod-name">George Russell</div><div class="pod-team">Mercedes</div><div class="pod-time mono">+5.515</div></div><div class="podium-card winner" style="border-top:4px solid #00D7B6"><div class="pod-pos">P1</div><div class="pod-num">#12 · ANT</div><div class="pod-name">Andrea Kimi Antonelli</div><div class="pod-team">Mercedes</div><div class="pod-time mono">1:33:15.607</div></div><div class="podium-card" style="border-top:4px solid #ED1131"><div class="pod-pos">P3</div><div class="pod-num">#44 · HAM</div><div class="pod-name">Lewis Hamilton</div><div class="pod-team">Ferrari</div><div class="pod-time mono">+25.267</div></div></div><div class="card table-wrap"><table><thead><tr><th>Pos</th><th>Piloto</th><th>Equipo</th><th>Sal.</th><th>V.</th><th>Tiempo / Estado</th><th class="num-col">Pts</th></tr></thead><tbody><tr><td class="pos-col mono">1</td><td><span class="team-dot" style="background:#00D7B6"></span><strong>Andrea Kimi Antonelli</strong> <span class="muted mono">ANT</span> <span class="fl-pill">VR</span></td><td class="muted">Mercedes</td><td class="mono muted">P1</td><td class="mono">56</td><td class="mono">1:33:15.607</td><td class="mono strong num-col">25</td></tr><tr><td class="pos-col mono">2</td><td><span class="team-dot" style="background:#00D7B6"></span><strong>George Russell</strong> <span class="muted mono">RUS</span></td><td class="muted">Mercedes</td><td class="mono muted">P2</td><td class="mono">56</td><td class="mono">+5.515</td><td class="mono strong num-col">18</td></tr><tr><td class="pos-col mono">3</td><td><span class="team-dot" style="background:#ED1131"></span><strong>Lewis Hamilton</strong> <span class="muted mono">HAM</span></td><td class="muted">Ferrari</td><td class="mono muted">P3</td><td class="mono">56</td><td class="mono">+25.267</td><td class="mono strong num-col">15</td></tr><tr><td class="pos-col mono">4</td><td><span class="team-dot" style="background:#ED1131"></span><strong>Charles Leclerc</strong> <span class="muted mono">LEC</span></td><td class="muted">Ferrari</td><td class="mono muted">P4</td><td class="mono">56</td><td class="mono">+28.894</td><td class="mono strong num-col">12</td></tr><tr><td class="pos-col mono">5 <span class="delta pos">+5</span></td><td><span class="team-dot" style="background:#9C9FA2"></span><strong>Oliver Bearman</strong> <span class="muted mono">BEA</span></td><td class="muted">Haas F1 Team</td><td class="mono muted">P10</td><td class="mono">56</td><td class="mono">+57.268</td><td class="mono strong num-col">10</td></tr><tr><td class="pos-col mono">6 <span class="delta pos">+1</span></td><td><span class="team-dot" style="background:#00A1E8"></span><strong>Pierre Gasly</strong> <span class="muted mono">GAS</span></td><td class="muted">Alpine F1 Team</td><td class="mono muted">P7</td><td class="mono">56</td><td class="mono">+59.647</td><td class="mono strong num-col">8</td></tr><tr><td class="pos-col mono">7 <span class="delta pos">+7</span></td><td><span class="team-dot" style="background:#6C98FF"></span><strong>Liam Lawson</strong> <span class="muted mono">LAW</span></td><td class="muted">RB F1 Team</td><td class="mono muted">P14</td><td class="mono">56</td><td class="mono">+1:20.588</td><td class="mono strong num-col">6</td></tr><tr><td class="pos-col mono">8 <span class="delta pos">+1</span></td><td><span class="team-dot" style="background:#4781D7"></span><strong>Isack Hadjar</strong> <span class="muted mono">HAD</span></td><td class="muted">Red Bull</td><td class="mono muted">P9</td><td class="mono">56</td><td class="mono">+1:27.247</td><td class="mono strong num-col">4</td></tr><tr class="row-es"><td class="pos-col mono">9 <span class="delta pos">+8</span></td><td><span class="team-dot" style="background:#1868DB"></span><strong>Carlos Sainz</strong> <span class="muted mono">SAI</span> <span class="es-pill">ES</span></td><td class="muted">Williams</td><td class="mono muted">P17</td><td class="mono">55</td><td class="mono">+11.673</td><td class="mono strong num-col">2</td></tr><tr><td class="pos-col mono">10 <span class="delta pos">+2</span></td><td><span class="team-dot" style="background:#00A1E8"></span><strong>Franco Colapinto</strong> <span class="muted mono">COL</span></td><td class="muted">Alpine F1 Team</td><td class="mono muted">P12</td><td class="mono">55</td><td class="mono">+12.403</td><td class="mono strong num-col">1</td></tr><tr><td class="pos-col mono">11</td><td><span class="team-dot" style="background:#F50537"></span><strong>Nico Hülkenberg</strong> <span class="muted mono">HUL</span></td><td class="muted">Audi</td><td class="mono muted">P11</td><td class="mono">55</td><td class="mono">+21.109</td><td class="mono strong num-col">0</td></tr><tr><td class="pos-col mono">12 <span class="delta pos">+3</span></td><td><span class="team-dot" style="background:#6C98FF"></span><strong>Arvid Lindblad</strong> <span class="muted mono">LIN</span></td><td class="muted">RB F1 Team</td><td class="mono muted">P15</td><td class="mono">55</td><td class="mono">+22.828</td><td class="mono strong num-col">0</td></tr><tr><td class="pos-col mono">13 <span class="delta pos">+6</span></td><td><span class="team-dot" style="background:#909090"></span><strong>Valtteri Bottas</strong> <span class="muted mono">BOT</span></td><td class="muted">Cadillac F1 Team</td><td class="mono muted">P19</td><td class="mono">55</td><td class="mono">+56.158</td><td class="mono strong num-col">0</td></tr><tr><td class="pos-col mono">14 <span class="delta neg">-1</span></td><td><span class="team-dot" style="background:#9C9FA2"></span><strong>Esteban Ocon</strong> <span class="muted mono">OCO</span></td><td class="muted">Haas F1 Team</td><td class="mono muted">P13</td><td class="mono">55</td><td class="mono">+1:06.256</td><td class="mono strong num-col">0</td></tr><tr><td class="pos-col mono">15 <span class="delta pos">+6</span></td><td><span class="team-dot" style="background:#909090"></span><strong>Sergio Pérez</strong> <span class="muted mono">PER</span></td><td class="muted">Cadillac F1 Team</td><td class="mono muted">P21</td><td class="mono">55</td><td class="mono">+1:14.641</td><td class="mono strong num-col">0</td></tr><tr><td class="pos-col mono">R</td><td><span class="team-dot" style="background:#4781D7"></span><strong>Max Verstappen</strong> <span class="muted mono">VER</span></td><td class="muted">Red Bull</td><td class="mono muted">P8</td><td class="mono">45</td><td class="mono">Abandono</td><td class="mono strong num-col">0</td></tr><tr class="row-es"><td class="pos-col mono">R</td><td><span class="team-dot" style="background:#229971"></span><strong>Fernando Alonso</strong> <span class="muted mono">ALO</span> <span class="es-pill">ES</span></td><td class="muted">Aston Martin</td><td class="mono muted">P18</td><td class="mono">32</td><td class="mono">Abandono</td><td class="mono strong num-col">0</td></tr><tr><td class="pos-col mono">R</td><td><span class="team-dot" style="background:#229971"></span><strong>Lance Stroll</strong> <span class="muted mono">STR</span></td><td class="muted">Aston Martin</td><td class="mono muted">P20</td><td class="mono">9</td><td class="mono">Abandono</td><td class="mono strong num-col">0</td></tr><tr><td class="pos-col mono">W</td><td><span class="team-dot" style="background:#F47600"></span><strong>Oscar Piastri</strong> <span class="muted mono">PIA</span></td><td class="muted">McLaren</td><td class="mono muted">P5</td><td class="mono">—</td><td class="mono">No salió</td><td class="mono strong num-col">0</td></tr><tr><td class="pos-col mono">W</td><td><span class="team-dot" style="background:#F47600"></span><strong>Lando Norris</strong> <span class="muted mono">NOR</span></td><td class="muted">McLaren</td><td class="mono muted">P6</td><td class="mono">—</td><td class="mono">No salió</td><td class="mono strong num-col">0</td></tr><tr><td class="pos-col mono">W</td><td><span class="team-dot" style="background:#F50537"></span><strong>Gabriel Bortoleto</strong> <span class="muted mono">BOR</span></td><td class="muted">Audi</td><td class="mono muted">P16</td><td class="mono">—</td><td class="mono">No salió</td><td class="mono strong num-col">0</td></tr><tr><td class="pos-col mono">W</td><td><span class="team-dot" style="background:#1868DB"></span><strong>Alexander Albon</strong> <span class="muted mono">ALB</span></td><td class="muted">Williams</td><td class="mono muted">P22</td><td class="mono">—</td><td class="mono">No salió</td><td class="mono strong num-col">0</td></tr></tbody></table></div></section>
+    <section class="section"><h2 class="sec-title">Españoles</h2><div class="grid-2"><div class="card sp-card" style="border-left:4px solid #229971"><div class="sp-head"><span class="dorsal">14</span><div><div class="sp-name">Fernando Alonso</div><div class="sp-team">ALO · Seguimiento español</div></div></div><div class="sp-row"><span class="sp-code">Carrera</span><span class="sp-pos">R</span><span class="sp-meta">P18 -&gt; R · Abandono</span></div><div class="sp-standing">Mundial: <strong>P21</strong> · 0 pts</div></div><div class="card sp-card" style="border-left:4px solid #1868DB"><div class="sp-head"><span class="dorsal">55</span><div><div class="sp-name">Carlos Sainz</div><div class="sp-team">SAI · Seguimiento español</div></div></div><div class="sp-row"><span class="sp-code">Carrera</span><span class="sp-pos">P9</span><span class="sp-meta">P17 -&gt; P9 · 2 pts · +11.673</span></div><div class="sp-standing">Mundial: <strong>P13</strong> · 2 pts</div></div></div></section>
+    
+    <section class="section"><h2 class="sec-title">Mundiales tras este GP</h2><div class="grid-2"><div class="card table-wrap"><div class="subhead">Pilotos (22)</div><table><thead><tr><th>Pos</th><th>Piloto</th><th class="num-col">Pts</th></tr></thead><tbody><tr><td class="mono pos-col">1</td><td><span class="team-dot" style="background:#00D7B6"></span><strong>George Russell</strong> <span class="muted mono">RUS</span></td><td class="mono strong num-col">51</td></tr><tr><td class="mono pos-col">2</td><td><span class="team-dot" style="background:#00D7B6"></span><strong>Andrea Kimi Antonelli</strong> <span class="muted mono">ANT</span></td><td class="mono strong num-col">47</td></tr><tr><td class="mono pos-col">3</td><td><span class="team-dot" style="background:#ED1131"></span><strong>Charles Leclerc</strong> <span class="muted mono">LEC</span></td><td class="mono strong num-col">34</td></tr><tr><td class="mono pos-col">4</td><td><span class="team-dot" style="background:#ED1131"></span><strong>Lewis Hamilton</strong> <span class="muted mono">HAM</span></td><td class="mono strong num-col">33</td></tr><tr><td class="mono pos-col">5</td><td><span class="team-dot" style="background:#9C9FA2"></span><strong>Oliver Bearman</strong> <span class="muted mono">BEA</span></td><td class="mono strong num-col">17</td></tr><tr><td class="mono pos-col">6</td><td><span class="team-dot" style="background:#F47600"></span><strong>Lando Norris</strong> <span class="muted mono">NOR</span></td><td class="mono strong num-col">15</td></tr><tr><td class="mono pos-col">7</td><td><span class="team-dot" style="background:#00A1E8"></span><strong>Pierre Gasly</strong> <span class="muted mono">GAS</span></td><td class="mono strong num-col">9</td></tr><tr><td class="mono pos-col">8</td><td><span class="team-dot" style="background:#4781D7"></span><strong>Max Verstappen</strong> <span class="muted mono">VER</span></td><td class="mono strong num-col">8</td></tr><tr><td class="mono pos-col">9</td><td><span class="team-dot" style="background:#6C98FF"></span><strong>Liam Lawson</strong> <span class="muted mono">LAW</span></td><td class="mono strong num-col">8</td></tr><tr><td class="mono pos-col">10</td><td><span class="team-dot" style="background:#6C98FF"></span><strong>Arvid Lindblad</strong> <span class="muted mono">LIN</span></td><td class="mono strong num-col">4</td></tr><tr><td class="mono pos-col">11</td><td><span class="team-dot" style="background:#4781D7"></span><strong>Isack Hadjar</strong> <span class="muted mono">HAD</span></td><td class="mono strong num-col">4</td></tr><tr><td class="mono pos-col">12</td><td><span class="team-dot" style="background:#F47600"></span><strong>Oscar Piastri</strong> <span class="muted mono">PIA</span></td><td class="mono strong num-col">3</td></tr><tr><td class="mono pos-col">13</td><td><span class="team-dot" style="background:#1868DB"></span><strong>Carlos Sainz</strong> <span class="muted mono">SAI</span></td><td class="mono strong num-col">2</td></tr><tr><td class="mono pos-col">14</td><td><span class="team-dot" style="background:#F50537"></span><strong>Gabriel Bortoleto</strong> <span class="muted mono">BOR</span></td><td class="mono strong num-col">2</td></tr><tr><td class="mono pos-col">15</td><td><span class="team-dot" style="background:#00A1E8"></span><strong>Franco Colapinto</strong> <span class="muted mono">COL</span></td><td class="mono strong num-col">1</td></tr><tr><td class="mono pos-col">16</td><td><span class="team-dot" style="background:#9C9FA2"></span><strong>Esteban Ocon</strong> <span class="muted mono">OCO</span></td><td class="mono strong num-col">0</td></tr><tr><td class="mono pos-col">17</td><td><span class="team-dot" style="background:#F50537"></span><strong>Nico Hülkenberg</strong> <span class="muted mono">HUL</span></td><td class="mono strong num-col">0</td></tr><tr><td class="mono pos-col">18</td><td><span class="team-dot" style="background:#1868DB"></span><strong>Alexander Albon</strong> <span class="muted mono">ALB</span></td><td class="mono strong num-col">0</td></tr><tr><td class="mono pos-col">19</td><td><span class="team-dot" style="background:#909090"></span><strong>Valtteri Bottas</strong> <span class="muted mono">BOT</span></td><td class="mono strong num-col">0</td></tr><tr><td class="mono pos-col">20</td><td><span class="team-dot" style="background:#909090"></span><strong>Sergio Pérez</strong> <span class="muted mono">PER</span></td><td class="mono strong num-col">0</td></tr><tr><td class="mono pos-col">21</td><td><span class="team-dot" style="background:#229971"></span><strong>Fernando Alonso</strong> <span class="muted mono">ALO</span></td><td class="mono strong num-col">0</td></tr><tr><td class="mono pos-col">22</td><td><span class="team-dot" style="background:#229971"></span><strong>Lance Stroll</strong> <span class="muted mono">STR</span></td><td class="mono strong num-col">0</td></tr></tbody></table></div><div class="card table-wrap"><div class="subhead">Constructores (11)</div><table><thead><tr><th>Pos</th><th>Escudería</th><th class="num-col">Pts</th></tr></thead><tbody><tr><td class="mono pos-col">1</td><td><span class="team-dot" style="background:#00D7B6"></span><strong>Mercedes</strong></td><td class="mono strong num-col">98</td></tr><tr><td class="mono pos-col">2</td><td><span class="team-dot" style="background:#ED1131"></span><strong>Ferrari</strong></td><td class="mono strong num-col">67</td></tr><tr><td class="mono pos-col">3</td><td><span class="team-dot" style="background:#F47600"></span><strong>McLaren</strong></td><td class="mono strong num-col">18</td></tr><tr><td class="mono pos-col">4</td><td><span class="team-dot" style="background:#9C9FA2"></span><strong>Haas F1 Team</strong></td><td class="mono strong num-col">17</td></tr><tr><td class="mono pos-col">5</td><td><span class="team-dot" style="background:#4B525C"></span><strong>Red Bull</strong></td><td class="mono strong num-col">12</td></tr><tr><td class="mono pos-col">6</td><td><span class="team-dot" style="background:#4B525C"></span><strong>RB F1 Team</strong></td><td class="mono strong num-col">12</td></tr><tr><td class="mono pos-col">7</td><td><span class="team-dot" style="background:#4B525C"></span><strong>Alpine F1 Team</strong></td><td class="mono strong num-col">10</td></tr><tr><td class="mono pos-col">8</td><td><span class="team-dot" style="background:#F50537"></span><strong>Audi</strong></td><td class="mono strong num-col">2</td></tr><tr><td class="mono pos-col">9</td><td><span class="team-dot" style="background:#1868DB"></span><strong>Williams</strong></td><td class="mono strong num-col">2</td></tr><tr><td class="mono pos-col">10</td><td><span class="team-dot" style="background:#4B525C"></span><strong>Cadillac F1 Team</strong></td><td class="mono strong num-col">0</td></tr><tr><td class="mono pos-col">11</td><td><span class="team-dot" style="background:#229971"></span><strong>Aston Martin</strong></td><td class="mono strong num-col">0</td></tr></tbody></table></div></div></section>
+    <footer>
+      <span>El Acta · Sección Fórmula 1 · Papel asfalto #E6E8EB</span>
+      <span>Datos: Jolpica-F1 y OpenF1 · Vista local de prueba</span>
+    </footer>
+  </main>
+</body>
+</html>

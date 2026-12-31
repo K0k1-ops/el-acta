@@ -1,0 +1,19 @@
+{
+  "sport": "f1",
+  "drivers": [
+    {
+      "driver_id": "alonso",
+      "code": "ALO",
+      "number": "14",
+      "name": "Fernando Alonso",
+      "active": true
+    },
+    {
+      "driver_id": "sainz",
+      "code": "SAI",
+      "number": "55",
+      "name": "Carlos Sainz",
+      "active": true
+    }
+  ]
+}
