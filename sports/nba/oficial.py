@@ -791,17 +791,86 @@ def _build_qa(ev: dict[str, Any], stats: dict[str, int], headline: str, note: st
     }
 
 
-def _write_single_bundle(
-    ev: dict[str, Any], stats: dict[str, int], nba_root: Path, fetch_media: bool = True
+def _write_bundle(
+    events: list[dict[str, Any]], stats: dict[str, int], nba_root: Path, fetch_media: bool = True
 ) -> tuple[str, Path, dict[str, Any]]:
-    hero = resolve_hero_player(ev, fetch_media=fetch_media)
-    bundle_id = _resolve_bundle_id(ev["tx_date"], ev["canonical_id"], nba_root)
-    display_date = _fmt_date_es(ev["tx_date"])
-    headline = _build_headline(ev, hero)
-    note = f"{ev['summary_es']} Confirmado en el registro de transacciones ({SOURCE_NAME}, {display_date})."
+    import hashlib
 
-    qa = _build_qa(ev, stats, headline, note)
-    qa["bundle_id"] = bundle_id
+    kind_rank = {"trade": 0, "coach": 1, "sign": 2, "compound": 3, "waive": 4}
+    enriched: list[dict[str, Any]] = []
+    for ev in events:
+        hero = resolve_hero_player(ev, fetch_media=fetch_media)
+        ev_dlabel = _fmt_date_es(ev["tx_date"])
+        ev_hl = _build_headline(ev, hero)
+        ev_note = f"{ev['summary_es']} Confirmado en el registro de transacciones ({SOURCE_NAME}, {ev_dlabel})."
+        ev_out = dict(ev)
+        ev_out["hero_player"] = hero
+        ev_out["headline"] = ev_hl
+        ev_out["display_date_es"] = ev_dlabel
+        enriched.append({
+            "ev": ev,
+            "ev_out": ev_out,
+            "hero": hero,
+            "display_date": ev_dlabel,
+            "headline": ev_hl,
+            "note": ev_note,
+        })
+
+    if len(enriched) > 1:
+        enriched.sort(
+            key=lambda x: (
+                kind_rank.get(str(x["ev"].get("kind") or ""), 5),
+                0 if (x["hero"] or {}).get("headshot_file") else 1,
+                -float(((x["hero"] or {}).get("stats") or {}).get("score") or 0.0),
+                -date.fromisoformat(x["ev"]["tx_date"]).toordinal(),
+                x["ev"]["canonical_id"],
+            )
+        )
+
+    lead = enriched[0]
+    hero = lead["hero"]
+    if len(enriched) == 1:
+        date_iso = lead["ev"]["tx_date"]
+        display_date = lead["display_date"]
+        bundle_id = _resolve_bundle_id(date_iso, lead["ev"]["canonical_id"], nba_root)
+        headline = lead["headline"]
+        note = lead["note"]
+        qa = _build_qa(lead["ev"], stats, headline, note)
+        qa["bundle_id"] = bundle_id
+    else:
+        dates = sorted({x["ev"]["tx_date"] for x in enriched})
+        date_iso = dates[-1]
+        display_date = (
+            _fmt_date_es(date_iso)
+            if len(dates) == 1
+            else f"{_fmt_date_es(dates[0])} – {_fmt_date_es(date_iso)}"
+        )
+        combo_seed = "|".join(sorted(x["ev"]["canonical_id"] for x in enriched))
+        combo_id = hashlib.sha256(combo_seed.encode("utf-8")).hexdigest()[:24]
+        bundle_id = _resolve_bundle_id(date_iso, combo_id, nba_root)
+        headline = f"{len(enriched)} movimientos oficiales NBA"
+        summaries = " ".join(x["ev"]["summary_es"] for x in enriched)
+        note = f"{summaries} Confirmado en el registro de transacciones ({SOURCE_NAME}, {display_date})."
+        per_event_qa: list[dict[str, Any]] = []
+        all_ok = True
+        for x in enriched:
+            q_i = _build_qa(x["ev"], stats, x["headline"], x["note"])
+            ok_i = bool(q_i["all_passed"])
+            if not ok_i:
+                all_ok = False
+            per_event_qa.append({
+                "canonical_id": x["ev"]["canonical_id"],
+                "all_passed": ok_i,
+                "lint": q_i.get("lint"),
+                "checks": q_i.get("checks"),
+            })
+        qa = {
+            "bundle_id": bundle_id,
+            "all_passed": all_ok,
+            "events_count": len(enriched),
+            "lint": per_event_qa[0]["lint"] if per_event_qa else None,
+            "per_event": per_event_qa,
+        }
 
     payload = {
         "brand": "El Acta",
@@ -809,14 +878,14 @@ def _write_single_bundle(
         "slot": "oficial",
         "triggered": True,
         "bundle_id": bundle_id,
-        "date": ev["tx_date"],
+        "date": date_iso,
         "display_date_es": display_date,
         "source_name": SOURCE_NAME,
         "headline": headline,
         "note": note,
         "hero_player": hero,
-        "events_count": 1,
-        "events": [ev],
+        "events_count": len(enriched),
+        "events": [x["ev_out"] for x in enriched],
         "qa_passed": qa["all_passed"],
     }
 
@@ -829,14 +898,28 @@ def _write_single_bundle(
         json.dumps(qa, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
     )
 
-    lines = [
-        f"EL ACTA · {ev['badge_es']} OFICIAL ({display_date})",
-        headline,
-        "",
-        ev["summary_es"],
-    ]
-    if hero and (hero.get("stats") or {}).get("label_es"):
-        lines.append(f"Foto: {hero['name']} ({hero['stats']['label_es']})")
+    if len(enriched) == 1:
+        ev0 = lead["ev"]
+        lines = [
+            f"EL ACTA · {ev0['badge_es']} OFICIAL ({display_date})",
+            headline,
+            "",
+            ev0["summary_es"],
+        ]
+        if hero and (hero.get("stats") or {}).get("label_es"):
+            lines.append(f"Foto: {hero['name']} ({hero['stats']['label_es']})")
+    else:
+        lines = [
+            f"EL ACTA · {len(enriched)} MOVIMIENTOS OFICIALES ({display_date})",
+            headline,
+            "",
+        ]
+        for idx, x in enumerate(enriched, 1):
+            ev_i = x["ev"]
+            h_i = x["hero"]
+            lines.append(f"{idx}. [{ev_i['badge_es']}] {ev_i['summary_es']}")
+            if h_i and (h_i.get("stats") or {}).get("label_es"):
+                lines.append(f"   Foto: {h_i['name']} ({h_i['stats']['label_es']})")
     lines.extend(["", f"Fuente: {SOURCE_NAME} · Solo movimientos confirmados, sin rumores."])
     (out_dir / "oficial.txt").write_text("\n".join(lines) + "\n", encoding="utf-8")
     return bundle_id, out_dir, qa
@@ -922,31 +1005,42 @@ def run_oficial(
             "stats": stats,
         }
 
-    bundles: list[dict[str, Any]] = []
-    all_qa_ok = True
     seen_for_save = {} if (no_state or target_date) else _load_seen(state_path)
+    bid, out_dir, qa = _write_bundle(selected, stats, root, fetch_media=fetch_media)
+    all_qa_ok = bool(qa["all_passed"])
+    payload = json.loads((out_dir / "oficial.json").read_text(encoding="utf-8"))
+    if mode == "auto" and not no_state:
+        per_ev = qa.get("per_event")
+        if per_ev:
+            passed_ids = {x["canonical_id"] for x in per_ev if x.get("all_passed")}
+        else:
+            passed_ids = {ev["canonical_id"] for ev in selected} if all_qa_ok else set()
+        for ev in selected:
+            if ev["canonical_id"] in passed_ids:
+                seen_for_save[ev["canonical_id"]] = ev["tx_date"]
 
-    for ev in selected:
-        bid, out_dir, qa = _write_single_bundle(ev, stats, root, fetch_media=fetch_media)
-        ok = bool(qa["all_passed"])
-        if not ok:
-            all_qa_ok = False
-        if ok and mode == "auto" and not no_state:
-            seen_for_save[ev["canonical_id"]] = ev["tx_date"]
-        hero_info = json.loads((out_dir / "oficial.json").read_text(encoding="utf-8")).get("hero_player")
-        bundles.append({
-            "bundle_id": bid,
-            "date": ev["tx_date"],
-            "kind": ev["kind"],
-            "badge_es": ev["badge_es"],
-            "teams": ev["teams_involved"],
-            "hero_name": (hero_info or {}).get("name") or "",
-            "hero_has_photo": bool((hero_info or {}).get("headshot_file")),
-            "hero_stats": ((hero_info or {}).get("stats") or {}).get("label_es") or "",
-            "qa_passed": ok,
-            "lint_score": (qa.get("lint") or {}).get("score"),
-            "out_dir": str(out_dir),
-        })
+    hero_info = payload.get("hero_player")
+    ev_list = payload.get("events") or selected
+    lead_ev = ev_list[0]
+    teams_all: list[str] = []
+    for ev in ev_list:
+        for t in (ev.get("teams_involved") or []):
+            if t and t not in teams_all:
+                teams_all.append(t)
+
+    bundles = [{
+        "bundle_id": bid,
+        "date": payload["date"],
+        "kind": lead_ev["kind"] if len(selected) == 1 else "multi",
+        "badge_es": lead_ev["badge_es"] if len(selected) == 1 else f"{len(selected)} OFICIALES",
+        "teams": teams_all,
+        "hero_name": (hero_info or {}).get("name") or "",
+        "hero_has_photo": bool((hero_info or {}).get("headshot_file")),
+        "hero_stats": ((hero_info or {}).get("stats") or {}).get("label_es") or "",
+        "qa_passed": all_qa_ok,
+        "lint_score": (qa.get("lint") or {}).get("score"),
+        "out_dir": str(out_dir),
+    }]
 
     if mode == "auto" and update_state and not no_state:
         for ev in deduped:
@@ -956,14 +1050,13 @@ def run_oficial(
                     seen_for_save[ev["canonical_id"]] = ev["tx_date"]
         _save_seen(seen_for_save, state_path)
 
-    b_ids = [b["bundle_id"] for b in bundles]
     return {
         "mode": mode,
         "date": target_date or "",
         "triggered": True,
-        "bundle_id": b_ids[0],
-        "bundle_ids": b_ids,
-        "events": len(bundles),
+        "bundle_id": bid,
+        "bundle_ids": [bid],
+        "events": len(selected),
         "qa_passed": all_qa_ok,
         "bundles": bundles,
         "stats": stats,

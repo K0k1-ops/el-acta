@@ -293,25 +293,47 @@ def build_caption_from_oficial(oficial_path: Path, target_date: str) -> str:
     data = json.loads(oficial_path.read_text(encoding="utf-8"))
     dlabel = _clean_single_line(data.get("display_date_es") or target_date[:10])
     evs = data.get("events") or []
-    ev = evs[0] if evs else {}
-    badge = _clean_single_line(ev.get("badge_es") or "OFICIAL")
-    headline = _clean_single_line(data.get("headline") or "")
-    lines = [f"EL ACTA · {badge} OFICIAL", f"{headline} ({dlabel})" if headline else dlabel, ""]
 
-    if ev.get("kind") == "trade" and ev.get("other_team"):
-        act = next((a for a in (ev.get("actions") or []) if a.get("kind") == "trade"), {})
-        t_in = _clean_single_line(act.get("team") or ev.get("team") or "")
-        t_out = _clean_single_line(act.get("other_team") or ev.get("other_team") or "")
-        in_items = [_clean_single_line(x) for x in (act.get("in_assets") or []) if _clean_single_line(x)]
-        out_items = [_clean_single_line(x) for x in (act.get("out_assets") or []) if _clean_single_line(x)]
-        if in_items:
-            lines.append(f"→ A {t_in}: {', '.join(in_items)}.")
-        if out_items:
-            lines.append(f"→ A {t_out}: {', '.join(out_items)}.")
+    if len(evs) > 1:
+        lines = [f"EL ACTA · {len(evs)} MOVIMIENTOS OFICIALES ({dlabel})", ""]
+        for idx, ev_i in enumerate(evs, 1):
+            b_i = _clean_single_line(ev_i.get("badge_es") or "OFICIAL")
+            if ev_i.get("kind") == "trade" and ev_i.get("other_team"):
+                act = next((a for a in (ev_i.get("actions") or []) if a.get("kind") == "trade"), {})
+                t_in = _clean_single_line(act.get("team") or ev_i.get("team") or "")
+                t_out = _clean_single_line(act.get("other_team") or ev_i.get("other_team") or "")
+                in_items = [_clean_single_line(x) for x in (act.get("in_assets") or []) if _clean_single_line(x)]
+                out_items = [_clean_single_line(x) for x in (act.get("out_assets") or []) if _clean_single_line(x)]
+                lines.append(f"{idx}. [{b_i}] {t_in} ⇄ {t_out}")
+                if in_items:
+                    lines.append(f"→ A {t_in}: {', '.join(in_items)}.")
+                if out_items:
+                    lines.append(f"→ A {t_out}: {', '.join(out_items)}.")
+            else:
+                summ = _clean_single_line(ev_i.get("summary_es") or ev_i.get("headline") or "")
+                lines.append(f"{idx}. [{b_i}] {summ}" if summ else f"{idx}. [{b_i}] Movimiento confirmado.")
+            if idx < len(evs):
+                lines.append("")
     else:
-        summ = _clean_single_line(ev.get("summary_es") or "")
-        if summ:
-            lines.append(summ)
+        ev = evs[0] if evs else {}
+        badge = _clean_single_line(ev.get("badge_es") or "OFICIAL")
+        headline = _clean_single_line(data.get("headline") or "")
+        lines = [f"EL ACTA · {badge} OFICIAL", f"{headline} ({dlabel})" if headline else dlabel, ""]
+
+        if ev.get("kind") == "trade" and ev.get("other_team"):
+            act = next((a for a in (ev.get("actions") or []) if a.get("kind") == "trade"), {})
+            t_in = _clean_single_line(act.get("team") or ev.get("team") or "")
+            t_out = _clean_single_line(act.get("other_team") or ev.get("other_team") or "")
+            in_items = [_clean_single_line(x) for x in (act.get("in_assets") or []) if _clean_single_line(x)]
+            out_items = [_clean_single_line(x) for x in (act.get("out_assets") or []) if _clean_single_line(x)]
+            if in_items:
+                lines.append(f"→ A {t_in}: {', '.join(in_items)}.")
+            if out_items:
+                lines.append(f"→ A {t_out}: {', '.join(out_items)}.")
+        else:
+            summ = _clean_single_line(ev.get("summary_es") or "")
+            if summ:
+                lines.append(summ)
 
     hero = data.get("hero_player") or {}
     hstats = hero.get("stats") or {}
@@ -329,7 +351,8 @@ def build_caption_from_oficial(oficial_path: Path, target_date: str) -> str:
             lines.extend(["", f"En portada: {hname} ({stat_lbl})."])
 
     src_name = _clean_single_line(data.get("source_name") or "ESPN NBA Transactions")
-    lines.extend(["", f"Fuente: {src_name}. Movimiento confirmado, sin rumores ni cifras no oficiales."])
+    conf_lbl = "Movimientos confirmados" if len(evs) > 1 else "Movimiento confirmado"
+    lines.extend(["", f"Fuente: {src_name}. {conf_lbl}, sin rumores ni cifras no oficiales."])
     base = _site_base()
     web_url = f"Registro verificado: {base}/nba/oficial/{target_date}/index.html" if base else None
     return _finalize_caption("\n".join(lines), web_url)

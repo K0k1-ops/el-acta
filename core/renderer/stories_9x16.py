@@ -1024,7 +1024,8 @@ def _build_oficial_stories(target_date: str, out_dir: Path, offline: bool) -> li
     events = data.get("events") or [{}]
     ev = events[0]
     hero = data.get("hero_player") or data.get("hero") or {}
-    img, d = _base(f"{ev.get('badge_es', 'OFICIAL')} · CONFIRMADO", str(data.get("display_date_es") or target_date[:10]))
+    kicker = f"{len(events)} MOVIMIENTOS · OFICIAL" if len(events) > 1 else f"{ev.get('badge_es', 'OFICIAL')} · CONFIRMADO"
+    img, d = _base(kicker, str(data.get("display_date_es") or target_date[:10]))
 
     hl = str(data.get("headline") or "Movimiento oficial NBA")
     h_fs = 50 if len(hl) <= 46 else 44
@@ -1094,7 +1095,7 @@ def _build_oficial_stories(target_date: str, out_dir: Path, offline: bool) -> li
     by0, by1 = 1418, 1536
     d.rounded_rectangle([SM, by0, SW - SM, by1], radius=18, fill=CARD_BG, outline=LINE, width=2)
     if len(events) > 1:
-        extra = [str(e.get("badge_es") or e.get("summary_es") or "")[:36] for e in events[1:3]]
+        extra = [str(e.get("headline") or e.get("summary_es") or e.get("badge_es") or "")[:36] for e in events[1:3]]
         d.text((SM + 26, by0 + 20), _fit(d, f"También en este corte (+{len(events)-1}): " + " · ".join(x for x in extra if x), _font(22, bold=True), SW - 2 * SM - 48), font=_font(22, bold=True), fill=INK)
         d.text((SM + 26, by0 + 62), "Registro estructurado oficial · Sin rumores ni especulación", font=_font(19), fill=MUTED)
     else:
