@@ -149,7 +149,29 @@ jobs:
         env:
           IG_ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}
           IG_USER_ID: ${{ secrets.IG_USER_ID }}
-        run: python -m core.publisher.instagram --slot parte --date "${{ steps.gate.outputs.date }}"
+          IG_GRAPH_BASE: ${{ vars.IG_GRAPH_BASE }}
+          IG_API_VERSION: ${{ vars.IG_API_VERSION }}
+        run: |
+          if [ -z "$IG_ACCESS_TOKEN" ] && [ -z "$IG_USER_ID" ]; then
+            echo "SKIP: Instagram aún sin configurar (faltan secrets IG_*)."
+            exit 0
+          fi
+          if [ -z "$IG_ACCESS_TOKEN" ]; then
+            echo "ERROR: Falta IG_ACCESS_TOKEN (IG_USER_ID ya está definido)."
+            exit 1
+          fi
+          CLEAN_TOKEN="$(printf '%s' "$IG_ACCESS_TOKEN" | tr -d '[:space:]')"
+          if [ -z "$IG_GRAPH_BASE" ]; then
+            case "$CLEAN_TOKEN" in
+              EAA*) export IG_GRAPH_BASE="https://graph.facebook.com"; TOKEN_TYPE="EAA" ;;
+              IG*)  export IG_GRAPH_BASE="https://graph.instagram.com"; TOKEN_TYPE="IG" ;;
+              *)    export IG_GRAPH_BASE="https://graph.facebook.com"; TOKEN_TYPE="otro" ;;
+            esac
+          else
+            TOKEN_TYPE="var IG_GRAPH_BASE"
+          fi
+          echo "Instagram API base: $IG_GRAPH_BASE${IG_API_VERSION:+/$IG_API_VERSION} (tipo=$TOKEN_TYPE)"
+          python -m core.publisher.instagram --slot parte --date "${{ steps.gate.outputs.date }}"
 
       - name: Aviso en Telegram de alertas si falla un canal
         if: steps.gate.outputs.mode == 'live' && (steps.tg.outcome == 'failure' || steps.ig.outcome == 'failure')

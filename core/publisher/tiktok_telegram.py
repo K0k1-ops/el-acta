@@ -263,6 +263,9 @@ def send_media_group_documents(
 
 
 def send_text(token: str, chat_id: str, text: str) -> None:
+    import time
+    import urllib.error
+
     url = f"https://api.telegram.org/bot{token}/sendMessage"
     payload = urllib.parse.urlencode(
         {
@@ -271,14 +274,36 @@ def send_text(token: str, chat_id: str, text: str) -> None:
             "disable_web_page_preview": "true",
         }
     ).encode("utf-8")
-    req = urllib.request.Request(url, data=payload, method="POST")
-    try:
-        with urllib.request.urlopen(req, timeout=30) as resp:
-            data = json.loads(resp.read().decode("utf-8"))
-    except Exception as exc:
+    last_exc = None
+    data = None
+    for attempt in range(1, 4):
+        req = urllib.request.Request(url, data=payload, method="POST")
+        try:
+            with urllib.request.urlopen(req, timeout=30) as resp:
+                data = json.loads(resp.read().decode("utf-8"))
+            break
+        except urllib.error.HTTPError as exc:
+            last_exc = exc
+            if exc.code not in (429, 500, 502, 503, 504) or attempt == 3:
+                raise RuntimeError(
+                    f"Telegram sendMessage fallo: {str(exc).replace(token, '***')}"
+                ) from exc
+            time.sleep(2 * attempt)
+        except (urllib.error.URLError, TimeoutError, OSError) as exc:
+            last_exc = exc
+            if attempt == 3:
+                raise RuntimeError(
+                    f"Telegram sendMessage fallo: {str(exc).replace(token, '***')}"
+                ) from exc
+            time.sleep(2 * attempt)
+        except Exception as exc:
+            raise RuntimeError(
+                f"Telegram sendMessage fallo: {str(exc).replace(token, '***')}"
+            ) from exc
+    if data is None:
         raise RuntimeError(
-            f"Telegram sendMessage fallo: {str(exc).replace(token, '***')}"
-        ) from exc
+            f"Telegram sendMessage fallo: {str(last_exc).replace(token, '***')}"
+        )
     if not data.get("ok"):
         desc = str(data.get("description", data)).replace(token, "***")
         raise RuntimeError(f"Telegram sendMessage error: {desc}")
