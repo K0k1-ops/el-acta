@@ -1,0 +1,943 @@
+{
+  "updated_at_utc": "2026-12-30T08:26:03Z",
+  "bootstrapped": true,
+  "count": 104,
+  "players": {
+    "espn:4712863": {
+      "name": "Mouhamed Gueye",
+      "team": "ATL",
+      "espn_id": "4712863",
+      "status_key": "out",
+      "status_es": "BAJA",
+      "reason_es": "Fractura de pie izquierdo",
+      "report_date": "2026-12-28T23:11Z"
+    },
+    "espn:4397183": {
+      "name": "Aaron Wiggins",
+      "team": "ATL",
+      "espn_id": "4397183",
+      "status_key": "out",
+      "status_es": "BAJA",
+      "reason_es": "Tendinitis en el tendón de Aquiles izquierdo",
+      "report_date": "2026-12-28T23:11Z"
+    },
+    "espn:4701230": {
+      "name": "Jalen Johnson",
+      "team": "ATL",
+      "espn_id": "4701230",
+      "status_key": "out",
+      "status_es": "BAJA",
+      "reason_es": "Esguince de tobillo izquierdo",
+      "report_date": "2026-12-28T23:10Z"
+    },
+    "espn:4873201": {
+      "name": "Asa Newell",
+      "team": "ATL",
+      "espn_id": "4873201",
+      "status_key": "out",
+      "status_es": "BAJA",
+      "reason_es": "Dedo del pie izquierdo",
+      "report_date": "2026-11-17T21:16Z"
+    },
+    "espn:5105571": {
+      "name": "Henri Veesaar",
+      "team": "ATL",
+      "espn_id": "5105571",
+      "status_key": "out",
+      "status_es": "BAJA",
+      "reason_es": "Rodilla derecha",
+      "report_date": "2026-09-21T19:50Z"
+    },
+    "espn:4433188": {
+      "name": "Devin Carter",
+      "team": "BOS",
+      "espn_id": "4433188",
+      "status_key": "day_to_day",
+      "status_es": "DÍA A DÍA",
+      "reason_es": "Esguince de muñeca derecha",
+      "report_date": "2026-12-29T21:46Z"
+    },
+    "espn:5279130": {
+      "name": "Nolan Traore",
+      "team": "BKN",
+      "espn_id": "5279130",
+      "status_key": "out",
+      "status_es": "BAJA",
+      "reason_es": "Distensión de isquiotibiales derechos",
+      "report_date": "2026-11-23T15:22Z"
+    },
+    "espn:5061575": {
+      "name": "Kon Knueppel",
+      "team": "CHA",
+      "espn_id": "5061575",
+      "status_key": "out",
+      "status_es": "BAJA",
+      "reason_es": "Distensión de isquiotibiales izquierdos",
+      "report_date": "2026-12-29T19:33Z"
+    },
+    "espn:4395651": {
+      "name": "Coby White",
+      "team": "CHA",
+      "espn_id": "4395651",
+      "status_key": "out",
+      "status_es": "BAJA",
+      "reason_es": "Distensión de ingle izquierda",
+      "report_date": "2026-12-29T19:29Z"
+    },
+    "espn:4397189": {
+      "name": "Jalen Smith",
+      "team": "CHI",
+      "espn_id": "4397189",
+      "status_key": "out",
+      "status_es": "BAJA",
+      "reason_es": "Distensión de gemelo izquierdo",
+      "report_date": "2026-12-27T00:30Z"
+    },
+    "espn:4683747": {
+      "name": "Jaylon Tyson",
+      "team": "CLE",
+      "espn_id": "4683747",
+      "status_key": "out",
+      "status_es": "BAJA",
+      "reason_es": "Tobillo derecho",
+      "report_date": "2026-12-23T17:26Z"
+    },
+    "espn:5106268": {
+      "name": "Nae'Qwan Tomlin",
+      "team": "CLE",
+      "espn_id": "5106268",
+      "status_key": "out",
+      "status_es": "BAJA",
+      "reason_es": "Espalda",
+      "report_date": "2026-12-14T22:05Z"
+    },
+    "espn:5106040": {
+      "name": "Tobi Lawal",
+      "team": "DAL",
+      "espn_id": "5106040",
+      "status_key": "out",
+      "status_es": "BAJA",
+      "reason_es": "Pinzamiento nervioso en el tobillo derecho",
+      "report_date": "2026-12-28T22:58Z"
+    },
+    "espn:4278078": {
+      "name": "P.J. Washington",
+      "team": "DAL",
+      "espn_id": "4278078",
+      "status_key": "out",
+      "status_es": "BAJA",
+      "reason_es": "Esguince de dedo izquierdo",
+      "report_date": "2026-12-28T22:51Z"
+    },
+    "espn:6442": {
+      "name": "Kyrie Irving",
+      "team": "DAL",
+      "espn_id": "6442",
+      "status_key": "out",
+      "status_es": "BAJA",
+      "reason_es": "Rodilla izquierda",
+      "report_date": "2026-12-28T22:51Z"
+    },
+    "espn:4683688": {
+      "name": "Dereck Lively II",
+      "team": "DAL",
+      "espn_id": "4683688",
+      "status_key": "out",
+      "status_es": "BAJA",
+      "reason_es": "Cirugía de pie derecho",
+      "report_date": "2026-12-28T16:06Z"
+    },
+    "espn:5105806": {
+      "name": "Jett Howard",
+      "team": "DAL",
+      "espn_id": "5105806",
+      "status_key": "out",
+      "status_es": "BAJA",
+      "reason_es": "Esguince de rodilla derecha",
+      "report_date": "2026-12-23T21:07Z"
+    },
+    "espn:3936099": {
+      "name": "Derrick Jones Jr.",
+      "team": "DEN",
+      "espn_id": "3936099",
+      "status_key": "day_to_day",
+      "status_es": "DÍA A DÍA",
+      "reason_es": "Distensión de ingle derecha",
+      "report_date": "2026-12-29T15:42Z"
+    },
+    "espn:4066648": {
+      "name": "Rui Hachimura",
+      "team": "DEN",
+      "espn_id": "4066648",
+      "status_key": "out",
+      "status_es": "BAJA",
+      "reason_es": "Enfermedad",
+      "report_date": "2026-12-29T02:05Z"
+    },
+    "espn:4698719": {
+      "name": "Trevon Brazile",
+      "team": "DEN",
+      "espn_id": "4698719",
+      "status_key": "out",
+      "status_es": "BAJA",
+      "reason_es": "Esguince de pulgar derecho",
+      "report_date": "2026-12-28T20:16Z"
+    },
+    "espn:4592427": {
+      "name": "Spencer Jones",
+      "team": "DEN",
+      "espn_id": "4592427",
+      "status_key": "out",
+      "status_es": "BAJA",
+      "reason_es": "Esguince de pulgar izquierdo",
+      "report_date": "2026-12-28T20:11Z"
+    },
+    "espn:4397882": {
+      "name": "Tolu Smith",
+      "team": "DET",
+      "espn_id": "4397882",
+      "status_key": "day_to_day",
+      "status_es": "DÍA A DÍA",
+      "reason_es": "Esguince de rodilla izquierda",
+      "report_date": "2026-12-29T20:50Z"
+    },
+    "espn:4433621": {
+      "name": "Jalen Duren",
+      "team": "DET",
+      "espn_id": "4433621",
+      "status_key": "out",
+      "status_es": "BAJA",
+      "reason_es": "Isquiotibiales derechos",
+      "report_date": "2026-12-29T20:49Z"
+    },
+    "espn:3908845": {
+      "name": "John Collins",
+      "team": "DET",
+      "espn_id": "3908845",
+      "status_key": "out",
+      "status_es": "BAJA",
+      "reason_es": "Esguince de tobillo izquierdo",
+      "report_date": "2026-12-29T18:12Z"
+    },
+    "espn:2990962": {
+      "name": "Taurean Prince",
+      "team": "DET",
+      "espn_id": "2990962",
+      "status_key": "out",
+      "status_es": "BAJA",
+      "reason_es": "Cirugía de rodilla derecha",
+      "report_date": "2026-12-27T18:43Z"
+    },
+    "espn:4432166": {
+      "name": "Cade Cunningham",
+      "team": "DET",
+      "espn_id": "4432166",
+      "status_key": "out",
+      "status_es": "BAJA",
+      "reason_es": "Rodilla derecha",
+      "report_date": "2026-12-26T22:11Z"
+    },
+    "espn:4897262": {
+      "name": "Will Richard",
+      "team": "GSW",
+      "espn_id": "4897262",
+      "status_key": "day_to_day",
+      "status_es": "DÍA A DÍA",
+      "reason_es": "Espalda",
+      "report_date": "2026-12-30T00:48Z"
+    },
+    "espn:4066436": {
+      "name": "De'Anthony Melton",
+      "team": "GSW",
+      "espn_id": "4066436",
+      "status_key": "out",
+      "status_es": "BAJA",
+      "reason_es": "Molestias en la rodilla izquierda",
+      "report_date": "2026-12-30T00:37Z"
+    },
+    "espn:3975": {
+      "name": "Stephen Curry",
+      "team": "GSW",
+      "espn_id": "3975",
+      "status_key": "out",
+      "status_es": "BAJA",
+      "reason_es": "Contusión en la rodilla derecha",
+      "report_date": "2026-12-30T00:36Z"
+    },
+    "espn:6583": {
+      "name": "Anthony Davis",
+      "team": "GSW",
+      "espn_id": "6583",
+      "status_key": "out",
+      "status_es": "BAJA",
+      "reason_es": "Motivo no relacionado con lesión",
+      "report_date": "2026-12-29T23:25Z"
+    },
+    "espn:6430": {
+      "name": "Jimmy Butler III",
+      "team": "GSW",
+      "espn_id": "6430",
+      "status_key": "out",
+      "status_es": "BAJA",
+      "reason_es": "Cirugía de rodilla derecha",
+      "report_date": "2026-12-11T01:02Z"
+    },
+    "espn:4433192": {
+      "name": "Tari Eason",
+      "team": "HOU",
+      "espn_id": "4433192",
+      "status_key": "day_to_day",
+      "status_es": "DÍA A DÍA",
+      "reason_es": "Muslo izquierdo",
+      "report_date": "2026-12-30T06:24Z"
+    },
+    "espn:4396993": {
+      "name": "Tyrese Haliburton",
+      "team": "IND",
+      "espn_id": "4396993",
+      "status_key": "out",
+      "status_es": "BAJA",
+      "reason_es": "Distensión de isquiotibiales izquierdos",
+      "report_date": "2026-12-19T00:26Z"
+    },
+    "espn:4592829": {
+      "name": "Quenton Jackson",
+      "team": "IND",
+      "espn_id": "4592829",
+      "status_key": "out",
+      "status_es": "BAJA",
+      "reason_es": "Fractura de pie",
+      "report_date": "2026-12-04T18:42Z"
+    },
+    "espn:4433076": {
+      "name": "Ben Sheppard",
+      "team": "IND",
+      "espn_id": "4433076",
+      "status_key": "out",
+      "status_es": "BAJA",
+      "reason_es": "Rodilla izquierda",
+      "report_date": "2026-10-28T21:41Z"
+    },
+    "espn:4396907": {
+      "name": "Darius Garland",
+      "team": "LAC",
+      "espn_id": "4396907",
+      "status_key": "out",
+      "status_es": "BAJA",
+      "reason_es": "Esguince de tobillo izquierdo",
+      "report_date": "2026-12-29T22:50Z"
+    },
+    "espn:6580": {
+      "name": "Bradley Beal",
+      "team": "LAC",
+      "espn_id": "6580",
+      "status_key": "out",
+      "status_es": "BAJA",
+      "reason_es": "Inflamación en la rodilla derecha",
+      "report_date": "2026-10-15T01:03Z"
+    },
+    "espn:4396818": {
+      "name": "Jordan Miller",
+      "team": "LAC",
+      "espn_id": "4396818",
+      "status_key": "out",
+      "status_es": "BAJA",
+      "reason_es": "Cirugía de hombro izquierdo",
+      "report_date": "2026-08-26T20:04Z"
+    },
+    "espn:5113969": {
+      "name": "Cameron Carr",
+      "team": "LAL",
+      "espn_id": "5113969",
+      "status_key": "day_to_day",
+      "status_es": "DÍA A DÍA",
+      "reason_es": "Contusión en la cadera derecha",
+      "report_date": "2026-12-30T06:25Z"
+    },
+    "espn:4594326": {
+      "name": "Kris Murray",
+      "team": "MEM",
+      "espn_id": "4594326",
+      "status_key": "out",
+      "status_es": "BAJA",
+      "reason_es": "Molestias en la espalda",
+      "report_date": "2026-12-30T00:14Z"
+    },
+    "espn:4593016": {
+      "name": "Quinten Post",
+      "team": "MEM",
+      "espn_id": "4593016",
+      "status_key": "out",
+      "status_es": "BAJA",
+      "reason_es": "Esguince de tobillo izquierdo",
+      "report_date": "2026-12-28T23:28Z"
+    },
+    "espn:5231919": {
+      "name": "Karim Lopez",
+      "team": "MEM",
+      "espn_id": "5231919",
+      "status_key": "out",
+      "status_es": "BAJA",
+      "reason_es": "Distensión de isquiotibiales derechos",
+      "report_date": "2026-12-21T19:11Z"
+    },
+    "espn:4596528": {
+      "name": "Lawson Lovering",
+      "team": "MEM",
+      "espn_id": "4596528",
+      "status_key": "day_to_day",
+      "status_es": "DÍA A DÍA",
+      "reason_es": "Esguince de dedo del pie derecho",
+      "report_date": "2026-12-15T15:22Z"
+    },
+    "espn:4065733": {
+      "name": "Ty Jerome",
+      "team": "MEM",
+      "espn_id": "4065733",
+      "status_key": "out",
+      "status_es": "BAJA",
+      "reason_es": "Distensión de isquiotibiales derechos",
+      "report_date": "2026-12-10T19:22Z"
+    },
+    "espn:5105550": {
+      "name": "GG Jackson",
+      "team": "MEM",
+      "espn_id": "5105550",
+      "status_key": "out",
+      "status_es": "BAJA",
+      "reason_es": "Cirugía de pie izquierdo",
+      "report_date": "2026-11-17T23:18Z"
+    },
+    "espn:5105462": {
+      "name": "Richie Saunders",
+      "team": "MEM",
+      "espn_id": "5105462",
+      "status_key": "out",
+      "status_es": "BAJA",
+      "reason_es": "Cirugía de rodilla derecha",
+      "report_date": "2026-11-07T17:24Z"
+    },
+    "espn:4591725": {
+      "name": "Ryan Rollins",
+      "team": "MIL",
+      "espn_id": "4591725",
+      "status_key": "day_to_day",
+      "status_es": "DÍA A DÍA",
+      "reason_es": "Espalda",
+      "report_date": "2026-12-30T03:46Z"
+    },
+    "espn:3134907": {
+      "name": "Kyle Kuzma",
+      "team": "MIL",
+      "espn_id": "3134907",
+      "status_key": "day_to_day",
+      "status_es": "DÍA A DÍA",
+      "reason_es": "Molestias en el abdomen",
+      "report_date": "2026-12-30T03:46Z"
+    },
+    "espn:4432848": {
+      "name": "Jaime Jaquez Jr.",
+      "team": "MIL",
+      "espn_id": "4432848",
+      "status_key": "out",
+      "status_es": "BAJA",
+      "reason_es": "Inflamación en el tobillo izquierdo",
+      "report_date": "2026-12-28T20:51Z"
+    },
+    "espn:3133628": {
+      "name": "Myles Turner",
+      "team": "MIL",
+      "espn_id": "3133628",
+      "status_key": "out",
+      "status_es": "BAJA",
+      "reason_es": "Esguince de rodilla derecha",
+      "report_date": "2026-11-30T19:18Z"
+    },
+    "espn:4432247": {
+      "name": "Jaylen Clark",
+      "team": "MIN",
+      "espn_id": "4432247",
+      "status_key": "day_to_day",
+      "status_es": "DÍA A DÍA",
+      "reason_es": "Distensión de isquiotibiales derechos",
+      "report_date": "2026-12-29T15:28Z"
+    },
+    "espn:4433247": {
+      "name": "Jonathan Kuminga",
+      "team": "MIN",
+      "espn_id": "4433247",
+      "status_key": "out",
+      "status_es": "BAJA",
+      "reason_es": "Esguince de hombro derecho",
+      "report_date": "2026-12-28T21:23Z"
+    },
+    "espn:5279133": {
+      "name": "Joan Beringer",
+      "team": "MIN",
+      "espn_id": "5279133",
+      "status_key": "out",
+      "status_es": "BAJA",
+      "reason_es": "Esguince de rodilla izquierda",
+      "report_date": "2026-12-28T20:14Z"
+    },
+    "espn:4432847": {
+      "name": "Terrence Shannon Jr.",
+      "team": "MIN",
+      "espn_id": "4432847",
+      "status_key": "out",
+      "status_es": "BAJA",
+      "reason_es": "Contusión en la muñeca izquierda",
+      "report_date": "2026-12-28T20:11Z"
+    },
+    "espn:4592492": {
+      "name": "Bones Hyland",
+      "team": "MIN",
+      "espn_id": "4592492",
+      "status_key": "out",
+      "status_es": "BAJA",
+      "reason_es": "Esguince de tobillo derecho",
+      "report_date": "2026-12-28T20:04Z"
+    },
+    "espn:4594268": {
+      "name": "Anthony Edwards",
+      "team": "MIN",
+      "espn_id": "4594268",
+      "status_key": "out",
+      "status_es": "BAJA",
+      "reason_es": "Cirugía de rodilla derecha",
+      "report_date": "2026-12-24T19:06Z"
+    },
+    "espn:4397136": {
+      "name": "Saddiq Bey",
+      "team": "NOP",
+      "espn_id": "4397136",
+      "status_key": "day_to_day",
+      "status_es": "DÍA A DÍA",
+      "reason_es": "Enfermedad",
+      "report_date": "2026-12-29T21:34Z"
+    },
+    "espn:3914044": {
+      "name": "Landry Shamet",
+      "team": "NYK",
+      "espn_id": "3914044",
+      "status_key": "day_to_day",
+      "status_es": "DÍA A DÍA",
+      "reason_es": "Distensión de gemelo derecho",
+      "report_date": "2026-12-29T22:38Z"
+    },
+    "espn:4431823": {
+      "name": "Miles McBride",
+      "team": "NYK",
+      "espn_id": "4431823",
+      "status_key": "out",
+      "status_es": "BAJA",
+      "reason_es": "Ingle izquierda",
+      "report_date": "2026-12-29T22:34Z"
+    },
+    "espn:4838721": {
+      "name": "Tyler Nickel",
+      "team": "NYK",
+      "espn_id": "4838721",
+      "status_key": "day_to_day",
+      "status_es": "DÍA A DÍA",
+      "reason_es": "Isquiotibiales izquierdos",
+      "report_date": "2026-12-28T16:36Z"
+    },
+    "espn:5289900": {
+      "name": "Mohamed Diawara",
+      "team": "NYK",
+      "espn_id": "5289900",
+      "status_key": "out",
+      "status_es": "BAJA",
+      "reason_es": "Distensión de gemelo izquierdo",
+      "report_date": "2026-12-26T21:39Z"
+    },
+    "espn:4432823": {
+      "name": "Jaylin Williams",
+      "team": "OKC",
+      "espn_id": "4432823",
+      "status_key": "out",
+      "status_es": "BAJA",
+      "reason_es": "Enfermedad",
+      "report_date": "2026-12-28T23:19Z"
+    },
+    "espn:4900671": {
+      "name": "Ajay Mitchell",
+      "team": "OKC",
+      "espn_id": "4900671",
+      "status_key": "out",
+      "status_es": "BAJA",
+      "reason_es": "Rodilla izquierda",
+      "report_date": "2026-12-19T19:23Z"
+    },
+    "espn:4593803": {
+      "name": "Jalen Williams",
+      "team": "OKC",
+      "espn_id": "4593803",
+      "status_key": "out",
+      "status_es": "BAJA",
+      "reason_es": "Fractura de pierna izquierda",
+      "report_date": "2026-11-23T18:43Z"
+    },
+    "espn:5061603": {
+      "name": "Thomas Sorber",
+      "team": "OKC",
+      "espn_id": "5061603",
+      "status_key": "out",
+      "status_es": "BAJA",
+      "reason_es": "Rodilla",
+      "report_date": "2026-11-18T00:01Z"
+    },
+    "espn:4683692": {
+      "name": "Cason Wallace",
+      "team": "OKC",
+      "espn_id": "4683692",
+      "status_key": "out",
+      "status_es": "BAJA",
+      "reason_es": "Cirugía de hombro izquierdo",
+      "report_date": "2026-10-31T01:16Z"
+    },
+    "espn:4433255": {
+      "name": "Chet Holmgren",
+      "team": "OKC",
+      "espn_id": "4433255",
+      "status_key": "out",
+      "status_es": "BAJA",
+      "reason_es": "Rodilla derecha",
+      "report_date": "2026-10-31T01:02Z"
+    },
+    "espn:4065654": {
+      "name": "Jonathan Isaac",
+      "team": "ORL",
+      "espn_id": "4065654",
+      "status_key": "out",
+      "status_es": "BAJA",
+      "reason_es": "Rodilla izquierda",
+      "report_date": "2026-12-28T19:21Z"
+    },
+    "espn:4432573": {
+      "name": "Paolo Banchero",
+      "team": "ORL",
+      "espn_id": "4432573",
+      "status_key": "out",
+      "status_es": "BAJA",
+      "reason_es": "Esguince de tobillo derecho",
+      "report_date": "2026-12-28T19:21Z"
+    },
+    "espn:4566434": {
+      "name": "Franz Wagner",
+      "team": "ORL",
+      "espn_id": "4566434",
+      "status_key": "out",
+      "status_es": "BAJA",
+      "reason_es": "Esguince de tobillo izquierdo",
+      "report_date": "2026-12-23T16:18Z"
+    },
+    "espn:4348700": {
+      "name": "Goga Bitadze",
+      "team": "ORL",
+      "espn_id": "4348700",
+      "status_key": "out",
+      "status_es": "BAJA",
+      "reason_es": "Rotura de pectoral izquierdo",
+      "report_date": "2026-12-20T20:01Z"
+    },
+    "espn:5214637": {
+      "name": "Noah Penda",
+      "team": "ORL",
+      "espn_id": "5214637",
+      "status_key": "out",
+      "status_es": "BAJA",
+      "reason_es": "Distensión de isquiotibiales derechos",
+      "report_date": "2026-12-15T22:37Z"
+    },
+    "espn:5107251": {
+      "name": "Izaiyah Nelson",
+      "team": "ORL",
+      "espn_id": "5107251",
+      "status_key": "out",
+      "status_es": "BAJA",
+      "reason_es": "Cirugía de tobillo izquierdo",
+      "report_date": "2026-12-11T04:48Z"
+    },
+    "espn:3917376": {
+      "name": "Jaylen Brown",
+      "team": "PHI",
+      "espn_id": "3917376",
+      "status_key": "day_to_day",
+      "status_es": "DÍA A DÍA",
+      "reason_es": "Isquiotibiales",
+      "report_date": "2026-12-30T05:58Z"
+    },
+    "espn:4871141": {
+      "name": "Ariel Hukporti",
+      "team": "PHI",
+      "espn_id": "4871141",
+      "status_key": "out",
+      "status_es": "BAJA",
+      "reason_es": "Cirugía de tendón de Aquiles derecho",
+      "report_date": "2026-10-06T19:17Z"
+    },
+    "espn:3155526": {
+      "name": "Dillon Brooks",
+      "team": "PHX",
+      "espn_id": "3155526",
+      "status_key": "out",
+      "status_es": "BAJA",
+      "reason_es": "Distensión de rodilla izquierda",
+      "report_date": "2026-12-24T00:34Z"
+    },
+    "espn:5041953": {
+      "name": "Koa Peat",
+      "team": "PHX",
+      "espn_id": "5041953",
+      "status_key": "out",
+      "status_es": "BAJA",
+      "reason_es": "Tobillo izquierdo",
+      "report_date": "2026-12-24T00:29Z"
+    },
+    "espn:4701232": {
+      "name": "Mark Williams",
+      "team": "PHX",
+      "espn_id": "4701232",
+      "status_key": "out",
+      "status_es": "BAJA",
+      "reason_es": "Cirugía de hombro izquierdo",
+      "report_date": "2026-09-11T16:03Z"
+    },
+    "espn:4578893": {
+      "name": "Vit Krejci",
+      "team": "POR",
+      "espn_id": "4578893",
+      "status_key": "out",
+      "status_es": "BAJA",
+      "reason_es": "Tobillo izquierdo",
+      "report_date": "2026-11-11T19:56Z"
+    },
+    "espn:4914336": {
+      "name": "Shaedon Sharpe",
+      "team": "POR",
+      "espn_id": "4914336",
+      "status_key": "out",
+      "status_es": "BAJA",
+      "reason_es": "Cirugía de rodilla derecha",
+      "report_date": "2026-08-24T20:23Z"
+    },
+    "espn:3137259": {
+      "name": "Gabe Vincent",
+      "team": "SAC",
+      "espn_id": "3137259",
+      "status_key": "day_to_day",
+      "status_es": "DÍA A DÍA",
+      "reason_es": "Rodilla derecha",
+      "report_date": "2026-12-30T05:19Z"
+    },
+    "espn:4395650": {
+      "name": "Leaky Black",
+      "team": "SAC",
+      "espn_id": "4395650",
+      "status_key": "out",
+      "status_es": "BAJA",
+      "reason_es": "Molestias en el pie izquierdo",
+      "report_date": "2026-12-29T00:58Z"
+    },
+    "espn:4594327": {
+      "name": "Keegan Murray",
+      "team": "SAC",
+      "espn_id": "4594327",
+      "status_key": "out",
+      "status_es": "BAJA",
+      "reason_es": "Tobillo izquierdo",
+      "report_date": "2026-12-24T01:01Z"
+    },
+    "espn:3907387": {
+      "name": "Ben Simmons",
+      "team": "SAC",
+      "espn_id": "3907387",
+      "status_key": "out",
+      "status_es": "BAJA",
+      "reason_es": "Cirugía de tendón de Aquiles derecho",
+      "report_date": "2026-10-21T04:22Z"
+    },
+    "espn:5105337": {
+      "name": "Maliq Brown",
+      "team": "SAS",
+      "espn_id": "5105337",
+      "status_key": "day_to_day",
+      "status_es": "DÍA A DÍA",
+      "reason_es": "Parte inferior de la pierna izquierda",
+      "report_date": "2026-12-22T16:11Z"
+    },
+    "espn:5101845": {
+      "name": "Jayden Quaintance",
+      "team": "SAS",
+      "espn_id": "5101845",
+      "status_key": "out",
+      "status_es": "BAJA",
+      "reason_es": "Cirugía de rodilla derecha",
+      "report_date": "2026-12-14T22:27Z"
+    },
+    "espn:4066259": {
+      "name": "De'Aaron Fox",
+      "team": "SAS",
+      "espn_id": "4066259",
+      "status_key": "out",
+      "status_es": "BAJA",
+      "reason_es": "Distensión de isquiotibiales derechos",
+      "report_date": "2026-12-14T17:28Z"
+    },
+    "espn:4395723": {
+      "name": "Keldon Johnson",
+      "team": "SAS",
+      "espn_id": "4395723",
+      "status_key": "out",
+      "status_es": "BAJA",
+      "reason_es": "Distensión de isquiotibiales derechos",
+      "report_date": "2026-12-10T16:22Z"
+    },
+    "espn:4432586": {
+      "name": "Nate Bittle",
+      "team": "TOR",
+      "espn_id": "4432586",
+      "status_key": "day_to_day",
+      "status_es": "DÍA A DÍA",
+      "reason_es": "Inflamación en la parte inferior de la pierna derecha",
+      "report_date": "2026-12-29T22:06Z"
+    },
+    "espn:4395724": {
+      "name": "Immanuel Quickley",
+      "team": "TOR",
+      "espn_id": "4395724",
+      "status_key": "day_to_day",
+      "status_es": "DÍA A DÍA",
+      "reason_es": "Dedo",
+      "report_date": "2026-12-29T21:31Z"
+    },
+    "espn:4433134": {
+      "name": "Scottie Barnes",
+      "team": "TOR",
+      "espn_id": "4433134",
+      "status_key": "out",
+      "status_es": "BAJA",
+      "reason_es": "Rodilla derecha",
+      "report_date": "2026-12-28T19:09Z"
+    },
+    "espn:4431684": {
+      "name": "Trayce Jackson-Davis",
+      "team": "TOR",
+      "espn_id": "4431684",
+      "status_key": "out",
+      "status_es": "BAJA",
+      "reason_es": "Esguince de tobillo izquierdo",
+      "report_date": "2026-12-27T21:19Z"
+    },
+    "espn:6450": {
+      "name": "Kawhi Leonard",
+      "team": "TOR",
+      "espn_id": "6450",
+      "status_key": "out",
+      "status_es": "BAJA",
+      "reason_es": "Cirugía de rodilla izquierda",
+      "report_date": "2026-12-17T19:26Z"
+    },
+    "espn:3102530": {
+      "name": "Jusuf Nurkic",
+      "team": "UTA",
+      "espn_id": "3102530",
+      "status_key": "out",
+      "status_es": "BAJA",
+      "reason_es": "Pie derecho",
+      "report_date": "2026-12-30T00:05Z"
+    },
+    "espn:4432811": {
+      "name": "Josh Green",
+      "team": "UTA",
+      "espn_id": "4432811",
+      "status_key": "out",
+      "status_es": "BAJA",
+      "reason_es": "Esguince de tobillo derecho",
+      "report_date": "2026-12-26T20:08Z"
+    },
+    "espn:5041955": {
+      "name": "Darryn Peterson",
+      "team": "UTA",
+      "espn_id": "5041955",
+      "status_key": "out",
+      "status_es": "BAJA",
+      "reason_es": "Distensión de ingle derecha",
+      "report_date": "2026-12-26T20:06Z"
+    },
+    "espn:5174563": {
+      "name": "Kyshawn George",
+      "team": "WAS",
+      "espn_id": "5174563",
+      "status_key": "day_to_day",
+      "status_es": "DÍA A DÍA",
+      "reason_es": "Molestias en la ingle derecha",
+      "report_date": "2026-12-29T22:08Z"
+    },
+    "espn:5144126": {
+      "name": "Will Riley",
+      "team": "WAS",
+      "espn_id": "5144126",
+      "status_key": "day_to_day",
+      "status_es": "DÍA A DÍA",
+      "reason_es": "Cabeza",
+      "report_date": "2026-12-29T22:06Z"
+    },
+    "espn:3102531": {
+      "name": "Kristaps Porzingis",
+      "team": "WAS",
+      "espn_id": "3102531",
+      "status_key": "out",
+      "status_es": "BAJA",
+      "reason_es": "Enfermedad",
+      "report_date": "2026-12-29T18:50Z"
+    },
+    "espn:4432171": {
+      "name": "Moses Moody",
+      "team": "WAS",
+      "espn_id": "4432171",
+      "status_key": "out",
+      "status_es": "BAJA",
+      "reason_es": "Cirugía de rodilla izquierda",
+      "report_date": "2026-12-29T18:35Z"
+    },
+    "espn:6589": {
+      "name": "Draymond Green",
+      "team": "WAS",
+      "espn_id": "6589",
+      "status_key": "day_to_day",
+      "status_es": "DÍA A DÍA",
+      "reason_es": "Motivo no relacionado con lesión",
+      "report_date": "2026-12-29T18:30Z"
+    },
+    "espn:4997537": {
+      "name": "Tristan Vukcevic",
+      "team": "WAS",
+      "espn_id": "4997537",
+      "status_key": "out",
+      "status_es": "BAJA",
+      "reason_es": "Pinzamiento nervioso en la cadera izquierda",
+      "report_date": "2026-12-27T17:43Z"
+    },
+    "espn:4432907": {
+      "name": "Justin Champagnie",
+      "team": "WAS",
+      "espn_id": "4432907",
+      "status_key": "out",
+      "status_es": "BAJA",
+      "reason_es": "Pie derecho",
+      "report_date": "2026-10-28T18:38Z"
+    },
+    "espn:4606840": {
+      "name": "Jamir Watkins",
+      "team": "WAS",
+      "espn_id": "4606840",
+      "status_key": "out",
+      "status_es": "BAJA",
+      "reason_es": "Cirugía de rodilla izquierda",
+      "report_date": "2026-07-30T20:11Z"
+    }
+  }
+}

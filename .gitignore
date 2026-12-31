@@ -11,3 +11,7 @@ __pycache__/
 state/*
 !state/published.json
 *.mp4
+!state/oficial_seen.json
+!state/parte_medico_seen.json
+sports/nba/media/headshots/
+sports/nba/media/oficial_headshots/
