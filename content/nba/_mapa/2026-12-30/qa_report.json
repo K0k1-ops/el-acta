@@ -1,0 +1,26 @@
+{
+  "date": "2026-12-30",
+  "all_passed": true,
+  "checks": {
+    "teams_count_30": true,
+    "diff_math_ok": true,
+    "league_balance_ok": true,
+    "l10_streak_ok": true,
+    "lint_ok": true
+  },
+  "diff_errors": [],
+  "totals": {
+    "w": 496,
+    "l": 496,
+    "pf": 111534,
+    "pa": 111534,
+    "gp": 992
+  },
+  "lint": {
+    "label": "mapa",
+    "passed": true,
+    "score": 100,
+    "errors": [],
+    "warnings": []
+  }
+}

@@ -51,7 +51,7 @@
     "2026-12-30": {
       "backend": "cloudflare_workers",
       "project": "el-acta",
-      "deployed_at": "2026-12-31T07:47:03.825894+01:00"
+      "deployed_at": "2026-12-31T10:08:39.462067+01:00"
     }
   },
   "youtube": {
@@ -140,6 +140,15 @@
         "title": "Resumen NBA 30/12/2026: MVP M. Bridges (33 PTS) | El Acta #Shorts",
         "file": "content/nba/2026-12-30/social/reel_9x16.mp4",
         "uploaded_at": "2026-12-31T07:47:06.948777+01:00"
+      },
+      {
+        "slot": "mapa",
+        "video_id": "FfGRVFtty9A",
+        "url": "https://youtube.com/shorts/FfGRVFtty9A",
+        "privacy": "public",
+        "title": "El Mapa NBA 30 dic 2026: ataque vs defensa | El Acta #Shorts",
+        "file": "content/nba/_mapa/2026-12-30/mapa_9x16.mp4",
+        "uploaded_at": "2026-12-31T10:08:46.936341+01:00"
       }
     ]
   },
@@ -260,6 +269,22 @@
           "https://el-acta.eric-mudarra.workers.dev/nba/2026-12-30/social/carousel/slide_07.jpg"
         ],
         "uploaded_at": "2026-12-31T07:47:50.112266+01:00"
+      },
+      {
+        "slot": "mapa",
+        "media_type": "CAROUSEL",
+        "media_id": "18191946973420730",
+        "creation_id": "17927765877254964",
+        "permalink": "https://www.instagram.com/p/Dhm30DKP1Ii/",
+        "slide_count": 5,
+        "slide_urls": [
+          "https://el-acta.eric-mudarra.workers.dev/nba/mapa/2026-12-30/carousel/slide_01.jpg",
+          "https://el-acta.eric-mudarra.workers.dev/nba/mapa/2026-12-30/carousel/slide_02.jpg",
+          "https://el-acta.eric-mudarra.workers.dev/nba/mapa/2026-12-30/carousel/slide_03.jpg",
+          "https://el-acta.eric-mudarra.workers.dev/nba/mapa/2026-12-30/carousel/slide_04.jpg",
+          "https://el-acta.eric-mudarra.workers.dev/nba/mapa/2026-12-30/carousel/slide_05.jpg"
+        ],
+        "uploaded_at": "2026-12-31T10:09:40.960825+01:00"
       }
     ]
   }
