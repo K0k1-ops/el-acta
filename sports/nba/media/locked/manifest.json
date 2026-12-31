@@ -468,6 +468,19 @@
       "team": "UTA",
       "updated_at_utc": "2026-12-31T06:46:32Z"
     },
+    "espn:4566434": {
+      "espn_id": "4566434",
+      "file": "sports/nba/media/locked/ORL/espn_4566434.png",
+      "locked": true,
+      "name": "Franz Wagner",
+      "name_slug": "franz wagner",
+      "nba_person_id": "",
+      "needs_review": false,
+      "previous": [],
+      "source": "espn_cutout",
+      "team": "ORL",
+      "updated_at_utc": "2026-12-31T18:02:31Z"
+    },
     "espn:4593125": {
       "espn_id": "4593125",
       "file": "sports/nba/media/locked/DAL/espn_4593125.png",
@@ -833,6 +846,6 @@
       "updated_at_utc": "2026-12-30T08:42:09Z"
     }
   },
-  "updated_at_utc": "2026-12-31T06:46:33Z",
+  "updated_at_utc": "2026-12-31T18:02:31Z",
   "version": 1
 }
