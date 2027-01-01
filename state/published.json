@@ -63,7 +63,7 @@
     "2026-12-31": {
       "backend": "cloudflare_workers",
       "project": "el-acta",
-      "deployed_at": "2027-01-01T13:08:13.579265+01:00"
+      "deployed_at": "2027-01-01T19:03:05.350580+01:00"
     }
   },
   "youtube": {
@@ -420,6 +420,26 @@
           "https://el-acta.eric-mudarra.workers.dev/nba/2026-12-31/lupa/carousel/slide_03.jpg"
         ],
         "uploaded_at": "2027-01-01T13:09:31.896679+01:00"
+      }
+    ],
+    "2027-01-01": [
+      {
+        "slot": "parte",
+        "media_type": "CAROUSEL",
+        "media_id": "18404510290203581",
+        "creation_id": "17928223431254964",
+        "permalink": "https://www.instagram.com/p/DhqZuhbFQ67/",
+        "slide_count": 7,
+        "slide_urls": [
+          "https://el-acta.eric-mudarra.workers.dev/nba/parte/2027-01-01/carousel/slide_01.jpg",
+          "https://el-acta.eric-mudarra.workers.dev/nba/parte/2027-01-01/carousel/slide_02.jpg",
+          "https://el-acta.eric-mudarra.workers.dev/nba/parte/2027-01-01/carousel/slide_03.jpg",
+          "https://el-acta.eric-mudarra.workers.dev/nba/parte/2027-01-01/carousel/slide_04.jpg",
+          "https://el-acta.eric-mudarra.workers.dev/nba/parte/2027-01-01/carousel/slide_05.jpg",
+          "https://el-acta.eric-mudarra.workers.dev/nba/parte/2027-01-01/carousel/slide_06.jpg",
+          "https://el-acta.eric-mudarra.workers.dev/nba/parte/2027-01-01/carousel/slide_07.jpg"
+        ],
+        "uploaded_at": "2027-01-01T19:03:45.964257+01:00"
       }
     ]
   }
