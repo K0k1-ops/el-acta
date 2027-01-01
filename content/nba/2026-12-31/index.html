@@ -1,0 +1,877 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>El Acta · NBA · 2026-12-31</title>
+  <style>
+    :root {
+      --paper: #F6F2E9;
+      --surface: #EFE9DC;
+      --card: #FBF9F4;
+      --court: #ECE4D2;
+      --paint: #E1D5BC;
+      --ink: #1A1917;
+      --muted: #5C564E;
+      --rule: #D6CEBF;
+      --accent: #9E2A2B;
+      --pos: #1F4D3A;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--paper);
+      color: var(--ink);
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      line-height: 1.45;
+      padding: 20px 14px 48px;
+    }
+    a { color: inherit; text-decoration: none; border-bottom: 1px dotted var(--rule); }
+    a:hover { color: var(--accent); border-bottom-color: var(--accent); }
+    .sheet { max-width: 880px; margin: 0 auto; }
+    .masthead {
+      border-top: 3px solid var(--ink);
+      border-bottom: 1px solid var(--ink);
+      padding: 16px 0 12px;
+      text-align: center;
+    }
+    .masthead-kicker {
+      font-size: 0.72rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+    .masthead h1 {
+      margin: 4px 0 2px;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: clamp(2.1rem, 6vw, 3.2rem);
+      font-weight: 700;
+      letter-spacing: 0.04em;
+    }
+    .masthead-sub {
+      font-family: Georgia, "Times New Roman", serif;
+      font-style: italic;
+      font-size: 0.92rem;
+      color: var(--muted);
+    }
+    .meta-bar {
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 6px;
+      border-bottom: 1px solid var(--rule);
+      padding: 8px 0;
+      font-size: 0.76rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+    .warn-box {
+      margin-top: 14px;
+      border: 1px solid var(--accent);
+      background: rgba(158, 42, 43, 0.07);
+      color: var(--accent);
+      padding: 10px 12px;
+      font-size: 0.85rem;
+      font-weight: 600;
+    }
+    .block {
+      margin-top: 26px;
+      padding-bottom: 24px;
+      border-bottom: 1px solid var(--rule);
+    }
+    .section-kicker {
+      font-size: 0.74rem;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 12px;
+    }
+    .pm-pos { color: var(--pos); font-weight: 700; }
+    .pm-neg { color: var(--accent); font-weight: 700; }
+    .pm-zero { color: var(--muted); font-weight: 600; }
+
+    /* === MVP === */
+    .mvp-card {
+      display: grid;
+      grid-template-columns: 200px 1fr;
+      gap: 20px;
+      background: var(--card);
+      border: 1px solid var(--rule);
+      padding: 16px;
+      align-items: center;
+    }
+    .mvp-photo { margin: 0; }
+    .mvp-photo-frame {
+      width: 100%;
+      height: 196px;
+      background: linear-gradient(180deg, #EFE9DC 0%, #E5DCC9 100%);
+      border: 1px solid var(--rule);
+      border-bottom: 3px solid var(--accent);
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      overflow: hidden;
+    }
+    .mvp-photo-frame img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center bottom;
+      display: block;
+    }
+    .mvp-photo figcaption {
+      font-size: 0.62rem;
+      color: var(--muted);
+      margin-top: 4px;
+      line-height: 1.25;
+    }
+    .mvp-dorsal {
+      background: var(--ink);
+      color: var(--paper);
+      height: 196px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      border-bottom: 4px solid var(--accent);
+    }
+    .dorsal-team { font-size: 0.78rem; letter-spacing: 0.16em; opacity: 0.75; }
+    .dorsal-num { font-family: Georgia, "Times New Roman", serif; font-size: 3.1rem; font-weight: 700; line-height: 1.05; }
+    .mvp-meta {
+      font-size: 0.76rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--muted);
+    }
+    .mvp-name {
+      margin: 4px 0 12px;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 1.9rem;
+      line-height: 1.1;
+    }
+    .stat-strip {
+      display: grid;
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+      gap: 6px;
+      border-top: 1px solid var(--rule);
+      border-bottom: 1px solid var(--rule);
+      padding: 10px 0;
+      font-variant-numeric: tabular-nums;
+    }
+    .stat-strip div { text-align: center; }
+    .stat-strip strong {
+      display: block;
+      font-size: 1.12rem;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+    .stat-strip span {
+      font-size: 0.65rem;
+      color: var(--muted);
+      letter-spacing: 0.08em;
+    }
+    .mvp-extra {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      margin-top: 9px;
+      font-size: 0.76rem;
+      color: var(--muted);
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+    .runner-up {
+      margin: 10px 0 0;
+      padding-top: 8px;
+      border-top: 1px dashed var(--rule);
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+
+    /* === Media pista Quinteto Ideal === */
+    .court-wrap {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 400 / 315;
+      border: 1px solid var(--rule);
+      background: var(--court);
+      overflow: hidden;
+    }
+    .court-svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+    .court-node {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      width: 152px;
+      background: rgba(251, 249, 244, 0.96);
+      border: 1px solid var(--rule);
+      border-top: 3px solid var(--ink);
+      padding: 6px 6px 7px;
+      text-align: center;
+      box-shadow: 0 4px 14px rgba(26, 25, 23, 0.09);
+      z-index: 2;
+    }
+    .court-node.is-mvp {
+      border-color: var(--accent);
+      border-top-width: 3px;
+      box-shadow: 0 6px 18px rgba(158, 42, 43, 0.22);
+    }
+    .c-mvp-badge {
+      position: absolute;
+      top: -9px;
+      right: 6px;
+      background: var(--accent);
+      color: var(--paper);
+      font-size: 0.56rem;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      padding: 1px 5px;
+    }
+    .pos-c  { left: 50%; top: 20%; }
+    .pos-f1 { left: 17%; top: 48%; }
+    .pos-f2 { left: 83%; top: 48%; }
+    .pos-g1 { left: 31%; top: 79%; }
+    .pos-g2 { left: 69%; top: 79%; }
+    .c-avatar {
+      width: 62px;
+      height: 62px;
+      margin: 0 auto 4px;
+      border-radius: 50%;
+      background: #E8E0CF;
+      border: 2px solid var(--ink);
+      overflow: hidden;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+    }
+    .court-node.is-mvp .c-avatar { border-color: var(--accent); }
+    .c-avatar img { width: 100%; height: 100%; object-fit: cover; object-position: center top; display: block; }
+    .c-avatar.is-dorsal {
+      background: var(--ink);
+      color: var(--paper);
+      align-items: center;
+      font-family: Georgia, "Times New Roman", serif;
+      font-weight: 700;
+      font-size: 1.05rem;
+    }
+    .c-pill {
+      font-size: 0.62rem;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      color: var(--accent);
+      text-transform: uppercase;
+    }
+    .c-name {
+      font-family: Georgia, "Times New Roman", serif;
+      font-weight: 700;
+      font-size: 0.85rem;
+      line-height: 1.15;
+      margin: 1px 0 2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .c-stat {
+      font-size: 0.72rem;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+    .c-sub {
+      font-size: 0.63rem;
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+
+    /* === Señales visuales === */
+    .signals-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+    }
+    .sig-card {
+      background: var(--card);
+      border: 1px solid var(--rule);
+      border-top: 3px solid var(--ink);
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .sig-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+    }
+    .sig-tag {
+      font-size: 0.63rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.09em;
+      color: var(--accent);
+    }
+    .sig-hero {
+      display: flex;
+      align-items: baseline;
+      flex-wrap: wrap;
+      gap: 2px 6px;
+      margin-top: 2px;
+    }
+    .sig-hero strong {
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 1.65rem;
+      line-height: 1;
+      font-variant-numeric: tabular-nums;
+    }
+    .sig-hero span {
+      font-size: 0.65rem;
+      color: var(--muted);
+      font-weight: 700;
+      letter-spacing: 0.06em;
+    }
+    .sig-avatar {
+      width: 48px;
+      height: 48px;
+      flex: 0 0 48px;
+      border-radius: 50%;
+      border: 1.5px solid var(--rule);
+      background: #E8E0CF;
+      overflow: hidden;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+    }
+    .sig-avatar img { width: 100%; height: 100%; object-fit: cover; object-position: center top; display: block; }
+    .sig-avatar.is-dorsal {
+      background: var(--ink);
+      color: var(--paper);
+      align-items: center;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 0.9rem;
+      font-weight: 700;
+    }
+    .sig-title {
+      font-weight: 700;
+      font-size: 0.88rem;
+      line-height: 1.2;
+    }
+    .sig-sub {
+      font-size: 0.74rem;
+      color: var(--muted);
+      line-height: 1.3;
+    }
+    .sig-meter {
+      margin-top: auto;
+      height: 7px;
+      background: var(--surface);
+      border: 1px solid var(--rule);
+      overflow: hidden;
+    }
+    .sig-meter-fill {
+      height: 100%;
+      background: var(--accent);
+    }
+    .sig-bars {
+      margin-top: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.7rem;
+    }
+    .sig-bar-row {
+      display: grid;
+      grid-template-columns: 32px 1fr 40px;
+      align-items: center;
+      gap: 6px;
+    }
+    .sb-lbl { font-weight: 700; color: var(--muted); }
+    .sb-track { height: 7px; background: var(--surface); border: 1px solid var(--rule); overflow: hidden; }
+    .sb-fill { height: 100%; }
+    .bar-win { background: var(--ink); }
+    .bar-lose { background: #B8AD97; }
+    .sb-val { text-align: right; font-variant-numeric: tabular-nums; font-weight: 700; }
+
+    /* === Marcadores 2 vs 2 === */
+    .games-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+    .game-card {
+      background: var(--card);
+      border: 1px solid var(--rule);
+      overflow: hidden;
+    }
+    .game-head {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      gap: 8px;
+      background: var(--surface);
+      border-bottom: 1px solid var(--rule);
+      padding: 8px 12px;
+      font-variant-numeric: tabular-nums;
+    }
+    .gh-team {
+      display: flex;
+      align-items: baseline;
+      gap: 6px;
+    }
+    .gh-home { justify-content: flex-end; }
+    .gh-code { font-size: 0.86rem; font-weight: 800; letter-spacing: 0.04em; }
+    .gh-score { font-family: Georgia, "Times New Roman", serif; font-size: 1.25rem; font-weight: 700; }
+    .gh-team.loser { color: var(--muted); }
+    .gh-final {
+      font-size: 0.62rem;
+      letter-spacing: 0.1em;
+      color: var(--muted);
+      border: 1px solid var(--rule);
+      padding: 1px 5px;
+      background: var(--card);
+    }
+    .game-duels { padding: 4px 10px 8px; }
+    .duel-row {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+      align-items: center;
+      gap: 6px;
+      padding: 7px 0;
+      border-bottom: 1px dashed var(--rule);
+    }
+    .duel-row:last-child { border-bottom: none; }
+    .duel-p {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      min-width: 0;
+    }
+    .duel-right { justify-content: flex-end; text-align: right; }
+    .duel-info { min-width: 0; }
+    .duel-name {
+      font-weight: 700;
+      font-size: 0.77rem;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .duel-main {
+      font-size: 0.71rem;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-variant-numeric: tabular-nums;
+      font-weight: 700;
+    }
+    .duel-meta {
+      font-size: 0.61rem;
+      color: var(--muted);
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .duel-vs {
+      font-size: 0.56rem;
+      font-weight: 800;
+      color: var(--muted);
+      letter-spacing: 0.06em;
+    }
+    .m-avatar {
+      width: 36px;
+      height: 36px;
+      flex: 0 0 36px;
+      border-radius: 50%;
+      background: #E8E0CF;
+      border: 1px solid var(--rule);
+      overflow: hidden;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+    }
+    .m-avatar img { width: 100%; height: 100%; object-fit: cover; object-position: center top; display: block; }
+    .m-avatar.is-dorsal {
+      background: var(--ink);
+      color: var(--paper);
+      align-items: center;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 0.72rem;
+      font-weight: 700;
+    }
+
+    /* === Clasificación con flechas === */
+    .two-col {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.79rem;
+      background: var(--card);
+      border: 1px solid var(--rule);
+    }
+    th, td {
+      padding: 6px 6px;
+      border-bottom: 1px solid var(--rule);
+      text-align: left;
+    }
+    th {
+      font-size: 0.65rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+      background: var(--surface);
+    }
+    td.num, th.num {
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      white-space: nowrap;
+    }
+    .rank-num { width: 24px; }
+    .trend-cell { width: 32px; text-align: center !important; padding: 6px 2px; }
+    .trend {
+      font-size: 0.66rem;
+      font-weight: 800;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      white-space: nowrap;
+    }
+    .trend-up { color: var(--pos); }
+    .trend-down { color: var(--accent); }
+    .trend-flat { color: var(--muted); opacity: 0.65; }
+    tr.zone-playin td { border-top: 2px dashed var(--accent); }
+    .tag-pi {
+      font-size: 0.58rem;
+      color: var(--accent);
+      border: 1px solid var(--accent);
+      padding: 0 3px;
+      margin-left: 3px;
+      vertical-align: middle;
+    }
+    .conf-title {
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 1rem;
+      margin: 0 0 6px;
+    }
+
+    /* === Agenda cuadrada === */
+    .cal-grid {
+      display: grid;
+      border-top: 1px solid var(--rule);
+      border-left: 1px solid var(--rule);
+      background: var(--card);
+    }
+    .cal-grid.cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .cal-grid.cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .cal-grid.cols-1 { grid-template-columns: 1fr; }
+    .cal-cell {
+      border-right: 1px solid var(--rule);
+      border-bottom: 1px solid var(--rule);
+      padding: 12px 10px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      text-align: center;
+      min-height: 76px;
+    }
+    .cal-time {
+      font-size: 0.67rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      color: var(--accent);
+      background: var(--surface);
+      border: 1px solid var(--rule);
+      padding: 2px 7px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      white-space: nowrap;
+    }
+    .cal-match {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      font-size: 0.92rem;
+    }
+    .cal-team {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      line-height: 1.15;
+    }
+    .cal-rec {
+      font-size: 0.64rem;
+      color: var(--muted);
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+    .cal-at { font-size: 0.72rem; color: var(--muted); font-weight: 700; }
+
+    .footnote {
+      margin-top: 18px;
+      font-size: 0.74rem;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+
+    @media (max-width: 780px) {
+      .signals-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .games-grid, .two-col { grid-template-columns: 1fr; }
+      .cal-grid.cols-3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 620px) {
+      .mvp-card { grid-template-columns: 1fr; }
+      .mvp-photo-frame, .mvp-dorsal { height: 185px; }
+      .stat-strip { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .court-wrap { aspect-ratio: 3 / 3.9; min-height: 440px; }
+      .court-node { width: 112px; padding: 5px 4px 6px; }
+      .pos-c  { left: 50%; top: 17%; }
+      .pos-f1 { left: 20%; top: 47%; }
+      .pos-f2 { left: 80%; top: 47%; }
+      .pos-g1 { left: 25%; top: 80%; }
+      .pos-g2 { left: 75%; top: 80%; }
+      .c-avatar { width: 46px; height: 46px; }
+      .c-name { font-size: 0.72rem; }
+      .c-stat { font-size: 0.64rem; }
+      .c-sub { font-size: 0.56rem; }
+      .signals-grid { grid-template-columns: 1fr; }
+      .cal-grid.cols-3, .cal-grid.cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .m-avatar { display: none; }
+    }
+    .has-photo.is-cutout { background: var(--surface); }
+    .has-photo.is-cutout img { width: 100%; height: 100%; object-fit: contain; object-position: center bottom; padding: 4px 4px 0 4px; }
+  </style>
+</head>
+<body>
+  <main class="sheet">
+    <header class="masthead">
+      <div class="masthead-kicker">Edición NBA · Bloque 1</div>
+      <h1>El Acta</h1>
+      <div class="masthead-sub">Datos verificados, lectura fría y cero ruido.</div>
+    </header>
+    <div class="meta-bar">
+      <span>viernes, 1 de enero de 2027</span>
+      <span>Jornada NBA: 2026-12-31 (9 partidos)</span>
+      <span>Generado: 07:46 CET</span>
+    </div>
+
+    
+    
+        <section class="block">
+          <div class="section-kicker">MVP de la jornada · Solo ganadores</div>
+          <div class="mvp-card">
+            <figure class="mvp-photo"><div class="mvp-photo-frame"><img src="./assets/locked_cle_espn_3908809.png" alt="Donovan Mitchell" /></div></figure>
+            <div class="mvp-body">
+              <div class="mvp-meta">CLE · Victoria 135-123 vs LAC · 34:53 min</div>
+              <h2 class="mvp-name">Donovan Mitchell</h2>
+              <div class="stat-strip">
+                <div><strong>42</strong><span>PTS</span></div>
+                <div><strong>3</strong><span>REB</span></div>
+                <div><strong>9</strong><span>AST</span></div>
+                <div><strong>61,5%</strong><span>% TC</span></div>
+                <div><strong>3/9</strong><span>3P</span></div>
+                <div class="pm-pos"><strong>+20</strong><span>+/−</span></div>
+              </div>
+              <div class="mvp-extra">
+                <span>TC 16/26</span>
+                <span>TL 7/7</span>
+                <span>ROB 2</span>
+                <span>TAP 0</span>
+                <span>PÉR 3</span>
+              </div>
+              <p class="runner-up"><strong>Se quedó cerca:</strong> Stephon Castle (SAS) — 28 pts · 2 reb · 14 ast · 43,8% TC · 3P 4/10 · <span class="pm-pos">+17</span></p>
+            </div>
+          </div>
+        </section>
+
+    <section class="block">
+      <div class="section-kicker">Quinteto ideal de la jornada</div>
+      <div class="court-wrap">
+    <svg class="court-svg" viewBox="0 0 400 320" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+      <rect x="0" y="0" width="400" height="320" fill="#ECE4D2"/>
+      <rect x="10" y="10" width="380" height="300" fill="none" stroke="#B8AD97" stroke-width="2"/>
+      <!-- Zona / pintura -->
+      <rect x="138" y="10" width="124" height="138" fill="#E1D5BC" stroke="#B8AD97" stroke-width="1.8"/>
+      <!-- Círculo de tiro libre -->
+      <circle cx="200" cy="148" r="44" fill="none" stroke="#B8AD97" stroke-width="1.6"/>
+      <!-- Línea de 3 puntos -->
+      <path d="M 38 10 L 38 96 A 174 174 0 0 0 362 96 L 362 10" fill="none" stroke="#B8AD97" stroke-width="1.8"/>
+      <!-- Zona restringida -->
+      <path d="M 176 38 A 24 24 0 0 0 224 38" fill="none" stroke="#B8AD97" stroke-width="1.5"/>
+      <!-- Tablero y aro -->
+      <line x1="176" y1="26" x2="224" y2="26" stroke="#1A1917" stroke-width="2.6"/>
+      <circle cx="200" cy="36" r="7" fill="none" stroke="#9E2A2B" stroke-width="2.2"/>
+      <!-- Media cancha inferior -->
+      <path d="M 154 310 A 46 46 0 0 1 246 310" fill="none" stroke="#B8AD97" stroke-width="1.6"/>
+    </svg><div class="court-node pos-c"><div class="c-avatar has-photo is-cutout"><img src="./assets/locked_mil_espn_5105623.png" alt="Kel&#x27;el Ware" /></div><div class="c-pill">C · MIL</div><div class="c-name">K. Ware</div><div class="c-stat">29p · 13r · 4a</div><div class="c-sub">66,7% TC · <span class="pm-neg">−12</span></div></div><div class="court-node pos-f1"><div class="c-avatar has-photo is-cutout"><img src="./assets/locked_den_espn_3138196.png" alt="Cameron Johnson" /></div><div class="c-pill">F · DEN</div><div class="c-name">C. Johnson</div><div class="c-stat">27p · 5r · 6a</div><div class="c-sub">61,5% TC · <span class="pm-neg">−1</span></div></div><div class="court-node pos-f2"><div class="c-avatar has-photo is-cutout"><img src="./assets/locked_cle_espn_4432158.png" alt="Evan Mobley" /></div><div class="c-pill">F · CLE</div><div class="c-name">E. Mobley</div><div class="c-stat">21p · 10r · 4a</div><div class="c-sub">76,9% TC · <span class="pm-pos">+23</span></div></div><div class="court-node pos-g1 is-mvp"><span class="c-mvp-badge">MVP</span><div class="c-avatar has-photo is-cutout"><img src="./assets/locked_cle_espn_3908809.png" alt="Donovan Mitchell" /></div><div class="c-pill">G · CLE</div><div class="c-name">D. Mitchell</div><div class="c-stat">42p · 3r · 9a</div><div class="c-sub">61,5% TC · <span class="pm-pos">+20</span></div></div><div class="court-node pos-g2"><div class="c-avatar has-photo is-cutout"><img src="./assets/locked_sas_espn_4845367.png" alt="Stephon Castle" /></div><div class="c-pill">G · SAS</div><div class="c-name">S. Castle</div><div class="c-stat">28p · 2r · 14a</div><div class="c-sub">43,8% TC · <span class="pm-pos">+17</span></div></div></div>
+      <p class="footnote" style="margin-top:8px;">Puestos marcados con (*) completados por flexibilidad ante ausencia de posición exacta. Aro carmesí: MVP de la jornada.</p>
+    </section>
+
+    <section class="block">
+      <div class="section-kicker">Señales frías de la noche</div>
+      <div class="signals-grid"><article class="sig-card">  <div class="sig-top">    <div class="sig-top-left">      <span class="sig-tag">Máx. anotador</span>      <div class="sig-hero"><strong>42</strong><span>PTS</span></div>    </div>    <div class="sig-avatar has-photo is-cutout"><img src="./assets/locked_cle_espn_3908809.png" alt="Donovan Mitchell" /></div>  </div>  <div class="sig-title">Donovan Mitchell</div>  <div class="sig-sub">CLE vs LAC · 16/26 TC (61,5%) · 3/9 3P</div>  <div class="sig-meter">  <div class="sig-meter-fill" style="width:93.3%"></div></div></article><article class="sig-card">  <div class="sig-top">    <div class="sig-top-left">      <span class="sig-tag">Más rebotes</span>      <div class="sig-hero"><strong>20</strong><span>REB</span></div>    </div>    <div class="sig-avatar has-photo is-cutout"><img src="./assets/locked_nyk_espn_3136195.png" alt="Karl-Anthony Towns" /></div>  </div>  <div class="sig-title">Karl-Anthony Towns</div>  <div class="sig-sub">NYK vs PHX · 24 pts · 3 ast</div>  <div class="sig-meter">  <div class="sig-meter-fill" style="width:100.0%"></div></div></article><article class="sig-card">  <div class="sig-top">    <div class="sig-top-left">      <span class="sig-tag">Más asistencias</span>      <div class="sig-hero"><strong>14</strong><span>AST</span></div>    </div>    <div class="sig-avatar has-photo is-cutout"><img src="./assets/locked_sas_espn_4845367.png" alt="Stephon Castle" /></div>  </div>  <div class="sig-title">Stephon Castle</div>  <div class="sig-sub">SAS vs CHA · 28 pts · 1 pér</div>  <div class="sig-meter">  <div class="sig-meter-fill" style="width:93.3%"></div></div></article><article class="sig-card">  <div class="sig-top">    <div class="sig-top-left">      <span class="sig-tag">Mejor triplista</span>      <div class="sig-hero"><strong>85,7%</strong><span>3P · 6/7</span></div>    </div>    <div class="sig-avatar has-photo is-cutout"><img src="./assets/locked_atl_espn_4278039.png" alt="Nickeil Alexander-Walker" /></div>  </div>  <div class="sig-title">Nickeil Alexander-Walker</div>  <div class="sig-sub">ATL vs MIL · mín. 5 int. · 32 pts</div>  <div class="sig-meter">  <div class="sig-meter-fill" style="width:85.7%"></div></div></article><article class="sig-card">  <div class="sig-top">    <div class="sig-top-left">      <span class="sig-tag">Más robos</span>      <div class="sig-hero"><strong>7</strong><span>ROB</span></div>    </div>    <div class="sig-avatar has-photo is-cutout"><img src="./assets/locked_atl_espn_4869342.png" alt="Dyson Daniels" /></div>  </div>  <div class="sig-title">Dyson Daniels</div>  <div class="sig-sub">ATL vs MIL · 10 pts · 4 ast</div>  <div class="sig-meter">  <div class="sig-meter-fill" style="width:100.0%"></div></div></article><article class="sig-card">  <div class="sig-top">    <div class="sig-top-left">      <span class="sig-tag">Más tapones</span>      <div class="sig-hero"><strong>4</strong><span>TAP</span></div>    </div>    <div class="sig-avatar has-photo is-cutout"><img src="./assets/locked_sas_espn_5104157.png" alt="Victor Wembanyama" /></div>  </div>  <div class="sig-title">Victor Wembanyama</div>  <div class="sig-sub">SAS vs CHA · 31 pts · 13 reb · Emp. con D. Sharpe y 1 más</div>  <div class="sig-meter">  <div class="sig-meter-fill" style="width:66.7%"></div></div></article></div>
+    </section>
+
+    <section class="block">
+      <div class="section-kicker">Marcadores y duelo 2 vs 2</div>
+      <div class="games-grid">
+        <article class="game-card">  <div class="game-head">    <div class="gh-team winner"><span class="gh-code">SAS</span><span class="gh-score">115</span></div>    <span class="gh-final">FINAL</span>    <div class="gh-team loser gh-home"><span class="gh-score">93</span><span class="gh-code">CHA</span></div>  </div>  <div class="game-duels"><div class="duel-row">  <div class="duel-p duel-left">  <div class="m-avatar has-photo is-cutout"><img src="./assets/locked_sas_espn_4845367.png" alt="Stephon Castle" /></div>  <div class="duel-info">    <div class="duel-name">S. Castle</div>    <div class="duel-main">28p · 2r · 14a</div>    <div class="duel-meta">43,8% TC · 3P 4/10 · <span class="pm-pos">+17</span></div>  </div></div>  <span class="duel-vs">VS</span>  <div class="duel-p duel-right">  <div class="duel-info">    <div class="duel-name">C. Anderson</div>    <div class="duel-main">14p · 3r · 4a</div>    <div class="duel-meta">50,0% TC · 3P 2/5 · <span class="pm-neg">−2</span></div>  </div>  <div class="m-avatar has-photo is-cutout"><img src="./assets/locked_cha_espn_5060701.png" alt="Christian Anderson" /></div></div></div><div class="duel-row">  <div class="duel-p duel-left">  <div class="m-avatar has-photo is-cutout"><img src="./assets/locked_sas_espn_5104157.png" alt="Victor Wembanyama" /></div>  <div class="duel-info">    <div class="duel-name">V. Wembanyama</div>    <div class="duel-main">31p · 13r · 3a</div>    <div class="duel-meta">54,5% TC · 3P 3/7 · <span class="pm-pos">+21</span></div>  </div></div>  <span class="duel-vs">VS</span>  <div class="duel-p duel-right">  <div class="duel-info">    <div class="duel-name">G. Allen</div>    <div class="duel-main">18p · 0r · 2a</div>    <div class="duel-meta">50,0% TC · 3P 3/7 · <span class="pm-neg">−28</span></div>  </div>  <div class="m-avatar has-photo is-cutout"><img src="./assets/locked_cha_espn_3135045.png" alt="Grayson Allen" /></div></div></div></div></article>
+<article class="game-card">  <div class="game-head">    <div class="gh-team loser"><span class="gh-code">MIL</span><span class="gh-score">111</span></div>    <span class="gh-final">FINAL</span>    <div class="gh-team winner gh-home"><span class="gh-score">128</span><span class="gh-code">ATL</span></div>  </div>  <div class="game-duels"><div class="duel-row">  <div class="duel-p duel-left">  <div class="m-avatar has-photo is-cutout"><img src="./assets/locked_mil_espn_5105623.png" alt="Kel&#x27;el Ware" /></div>  <div class="duel-info">    <div class="duel-name">K. Ware</div>    <div class="duel-main">29p · 13r · 4a</div>    <div class="duel-meta">66,7% TC · 3P 5/6 · <span class="pm-neg">−12</span></div>  </div></div>  <span class="duel-vs">VS</span>  <div class="duel-p duel-right">  <div class="duel-info">    <div class="duel-name">N. Alexander-Walker</div>    <div class="duel-main">32p · 5r · 9a</div>    <div class="duel-meta">55,6% TC · 3P 6/7 · <span class="pm-pos">+14</span></div>  </div>  <div class="m-avatar has-photo is-cutout"><img src="./assets/locked_atl_espn_4278039.png" alt="Nickeil Alexander-Walker" /></div></div></div><div class="duel-row">  <div class="duel-p duel-left">  <div class="m-avatar has-photo is-cutout"><img src="./assets/locked_mil_espn_5082206.png" alt="Brayden Burries" /></div>  <div class="duel-info">    <div class="duel-name">B. Burries</div>    <div class="duel-main">26p · 3r · 5a</div>    <div class="duel-meta">58,8% TC · 3P 4/7 · <span class="pm-neg">−14</span></div>  </div></div>  <span class="duel-vs">VS</span>  <div class="duel-p duel-right">  <div class="duel-info">    <div class="duel-name">D. Daniels</div>    <div class="duel-main">10p · 11r · 4a</div>    <div class="duel-meta">38,5% TC · 3P 0/2 · <span class="pm-pos">+7</span></div>  </div>  <div class="m-avatar has-photo is-cutout"><img src="./assets/locked_atl_espn_4869342.png" alt="Dyson Daniels" /></div></div></div></div></article>
+<article class="game-card">  <div class="game-head">    <div class="gh-team loser"><span class="gh-code">LAC</span><span class="gh-score">123</span></div>    <span class="gh-final">FINAL</span>    <div class="gh-team winner gh-home"><span class="gh-score">135</span><span class="gh-code">CLE</span></div>  </div>  <div class="game-duels"><div class="duel-row">  <div class="duel-p duel-left">  <div class="m-avatar has-photo is-cutout"><img src="./assets/locked_lac_espn_5108024.png" alt="Yanic Konan Niederhäuser" /></div>  <div class="duel-info">    <div class="duel-name">Y. Konan Niederhäuser</div>    <div class="duel-main">21p · 9r · 1a</div>    <div class="duel-meta">72,7% TC · 3P 1/1 · <span class="pm-pos">+5</span></div>  </div></div>  <span class="duel-vs">VS</span>  <div class="duel-p duel-right">  <div class="duel-info">    <div class="duel-name">D. Mitchell</div>    <div class="duel-main">42p · 3r · 9a</div>    <div class="duel-meta">61,5% TC · 3P 3/9 · <span class="pm-pos">+20</span></div>  </div>  <div class="m-avatar has-photo is-cutout"><img src="./assets/locked_cle_espn_3908809.png" alt="Donovan Mitchell" /></div></div></div><div class="duel-row">  <div class="duel-p duel-left">  <div class="m-avatar has-photo is-cutout"><img src="./assets/locked_lac_espn_4396907.png" alt="Darius Garland" /></div>  <div class="duel-info">    <div class="duel-name">D. Garland</div>    <div class="duel-main">23p · 1r · 4a</div>    <div class="duel-meta">53,3% TC · 3P 3/6 · <span class="pm-neg">−15</span></div>  </div></div>  <span class="duel-vs">VS</span>  <div class="duel-p duel-right">  <div class="duel-info">    <div class="duel-name">E. Mobley</div>    <div class="duel-main">21p · 10r · 4a</div>    <div class="duel-meta">76,9% TC · 3P 0/1 · <span class="pm-pos">+23</span></div>  </div>  <div class="m-avatar has-photo is-cutout"><img src="./assets/locked_cle_espn_4432158.png" alt="Evan Mobley" /></div></div></div></div></article>
+<article class="game-card">  <div class="game-head">    <div class="gh-team winner"><span class="gh-code">ORL</span><span class="gh-score">135</span></div>    <span class="gh-final">FINAL</span>    <div class="gh-team loser gh-home"><span class="gh-score">110</span><span class="gh-code">IND</span></div>  </div>  <div class="game-duels"><div class="duel-row">  <div class="duel-p duel-left">  <div class="m-avatar has-photo is-cutout"><img src="./assets/locked_orl_espn_6478.png" alt="Nikola Vučević" /></div>  <div class="duel-info">    <div class="duel-name">N. Vučević</div>    <div class="duel-main">13p · 9r · 4a</div>    <div class="duel-meta">83,3% TC · 3P 3/3 · <span class="pm-pos">+38</span></div>  </div></div>  <span class="duel-vs">VS</span>  <div class="duel-p duel-right">  <div class="duel-info">    <div class="duel-name">I. Zubac</div>    <div class="duel-main">13p · 10r · 4a</div>    <div class="duel-meta">45,5% TC · 3P 0/0 · <span class="pm-neg">−14</span></div>  </div>  <div class="m-avatar has-photo is-cutout"><img src="./assets/locked_ind_espn_4017837.png" alt="Ivica Zubac" /></div></div></div><div class="duel-row">  <div class="duel-p duel-left">  <div class="m-avatar has-photo is-cutout"><img src="./assets/locked_orl_espn_4712849.png" alt="Anthony Black" /></div>  <div class="duel-info">    <div class="duel-name">A. Black</div>    <div class="duel-main">17p · 7r · 1a</div>    <div class="duel-meta">58,3% TC · 3P 2/4 · <span class="pm-pos">+19</span></div>  </div></div>  <span class="duel-vs">VS</span>  <div class="duel-p duel-right">  <div class="duel-info">    <div class="duel-name">A. Nesmith</div>    <div class="duel-main">20p · 1r · 3a</div>    <div class="duel-meta">88,9% TC · 3P 1/2 · <span class="pm-neg">−24</span></div>  </div>  <div class="m-avatar has-photo is-cutout"><img src="./assets/locked_ind_espn_4396909.png" alt="Aaron Nesmith" /></div></div></div></div></article>
+<article class="game-card">  <div class="game-head">    <div class="gh-team winner"><span class="gh-code">DEN</span><span class="gh-score">123</span></div>    <span class="gh-final">FINAL</span>    <div class="gh-team loser gh-home"><span class="gh-score">114</span><span class="gh-code">MIN</span></div>  </div>  <div class="game-duels"><div class="duel-row">  <div class="duel-p duel-left">  <div class="m-avatar has-photo is-cutout"><img src="./assets/locked_den_espn_3138196.png" alt="Cameron Johnson" /></div>  <div class="duel-info">    <div class="duel-name">C. Johnson</div>    <div class="duel-main">27p · 5r · 6a</div>    <div class="duel-meta">61,5% TC · 3P 4/7 · <span class="pm-neg">−1</span></div>  </div></div>  <span class="duel-vs">VS</span>  <div class="duel-p duel-right">  <div class="duel-info">    <div class="duel-name">R. Gobert</div>    <div class="duel-main">20p · 16r · 4a</div>    <div class="duel-meta">69,2% TC · 3P 0/1 · <span class="pm-zero">0</span></div>  </div>  <div class="m-avatar has-photo is-cutout"><img src="./assets/locked_min_espn_3032976.png" alt="Rudy Gobert" /></div></div></div><div class="duel-row">  <div class="duel-p duel-left">  <div class="m-avatar has-photo is-cutout"><img src="./assets/locked_den_espn_3936299.png" alt="Jamal Murray" /></div>  <div class="duel-info">    <div class="duel-name">J. Murray</div>    <div class="duel-main">32p · 4r · 8a</div>    <div class="duel-meta">45,8% TC · 3P 3/8 · <span class="pm-pos">+10</span></div>  </div></div>  <span class="duel-vs">VS</span>  <div class="duel-p duel-right">  <div class="duel-info">    <div class="duel-name">C. Williams</div>    <div class="duel-main">19p · 3r · 5a</div>    <div class="duel-meta">66,7% TC · 3P 3/7 · <span class="pm-pos">+18</span></div>  </div>  <div class="m-avatar has-photo is-cutout"><img src="./assets/locked_min_espn_4895758.png" alt="Cody Williams" /></div></div></div></div></article>
+<article class="game-card">  <div class="game-head">    <div class="gh-team winner"><span class="gh-code">BKN</span><span class="gh-score">129</span></div>    <span class="gh-final">FINAL</span>    <div class="gh-team loser gh-home"><span class="gh-score">105</span><span class="gh-code">SAC</span></div>  </div>  <div class="game-duels"><div class="duel-row">  <div class="duel-p duel-left">  <div class="m-avatar has-photo is-cutout"><img src="./assets/locked_bkn_espn_3064514.png" alt="Julius Randle" /></div>  <div class="duel-info">    <div class="duel-name">J. Randle</div>    <div class="duel-main">19p · 5r · 5a</div>    <div class="duel-meta">46,2% TC · 3P 1/6 · <span class="pm-pos">+27</span></div>  </div></div>  <span class="duel-vs">VS</span>  <div class="duel-p duel-right">  <div class="duel-info">    <div class="duel-name">Z. LaVine</div>    <div class="duel-main">29p · 6r · 1a</div>    <div class="duel-meta">68,8% TC · 3P 3/7 · <span class="pm-neg">−21</span></div>  </div>  <div class="m-avatar has-photo is-cutout"><img src="./assets/locked_sac_espn_3064440.png" alt="Zach LaVine" /></div></div></div><div class="duel-row">  <div class="duel-p duel-left">  <div class="m-avatar has-photo is-cutout"><img src="./assets/locked_bkn_espn_5101761.png" alt="Mikel Brown Jr." /></div>  <div class="duel-info">    <div class="duel-name">M. Brown Jr.</div>    <div class="duel-main">19p · 0r · 4a</div>    <div class="duel-meta">53,8% TC · 3P 3/6 · <span class="pm-pos">+28</span></div>  </div></div>  <span class="duel-vs">VS</span>  <div class="duel-p duel-right">  <div class="duel-info">    <div class="duel-name">D. Acuff Jr.</div>    <div class="duel-main">25p · 2r · 5a</div>    <div class="duel-meta">43,5% TC · 3P 1/7 · <span class="pm-neg">−20</span></div>  </div>  <div class="m-avatar has-photo is-cutout"><img src="./assets/locked_sac_espn_5142620.png" alt="Darius Acuff Jr." /></div></div></div></div></article>
+<article class="game-card">  <div class="game-head">    <div class="gh-team winner"><span class="gh-code">LAL</span><span class="gh-score">116</span></div>    <span class="gh-final">FINAL</span>    <div class="gh-team loser gh-home"><span class="gh-score">111</span><span class="gh-code">NOP</span></div>  </div>  <div class="game-duels"><div class="duel-row">  <div class="duel-p duel-left">  <div class="m-avatar has-photo is-cutout"><img src="./assets/locked_lal_espn_4066457.png" alt="Austin Reaves" /></div>  <div class="duel-info">    <div class="duel-name">A. Reaves</div>    <div class="duel-main">33p · 3r · 8a</div>    <div class="duel-meta">53,3% TC · 3P 4/8 · <span class="pm-pos">+14</span></div>  </div></div>  <span class="duel-vs">VS</span>  <div class="duel-p duel-right">  <div class="duel-info">    <div class="duel-name">J. Fears</div>    <div class="duel-main">27p · 6r · 4a</div>    <div class="duel-meta">54,5% TC · 3P 0/4 · <span class="pm-pos">+6</span></div>  </div>  <div class="m-avatar has-photo is-cutout"><img src="./assets/locked_nop_espn_5144091.png" alt="Jeremiah Fears" /></div></div></div><div class="duel-row">  <div class="duel-p duel-left">  <div class="m-avatar has-photo is-cutout"><img src="./assets/locked_lal_espn_3945274.png" alt="Luka Dončić" /></div>  <div class="duel-info">    <div class="duel-name">L. Dončić</div>    <div class="duel-main">36p · 8r · 11a</div>    <div class="duel-meta">48,1% TC · 3P 5/13 · <span class="pm-pos">+1</span></div>  </div></div>  <span class="duel-vs">VS</span>  <div class="duel-p duel-right">  <div class="duel-info">    <div class="duel-name">B. Mathurin</div>    <div class="duel-main">20p · 5r · 4a</div>    <div class="duel-meta">46,2% TC · 3P 2/6 · <span class="pm-pos">+16</span></div>  </div>  <div class="m-avatar has-photo is-cutout"><img src="./assets/locked_nop_espn_4683634.png" alt="Bennedict Mathurin" /></div></div></div></div></article>
+<article class="game-card">  <div class="game-head">    <div class="gh-team loser"><span class="gh-code">MIA</span><span class="gh-score">109</span></div>    <span class="gh-final">FINAL</span>    <div class="gh-team winner gh-home"><span class="gh-score">114</span><span class="gh-code">OKC</span></div>  </div>  <div class="game-duels"><div class="duel-row">  <div class="duel-p duel-left">  <div class="m-avatar has-photo is-cutout"><img src="./assets/locked_mia_espn_3032977.png" alt="Giannis Antetokounmpo" /></div>  <div class="duel-info">    <div class="duel-name">G. Antetokounmpo</div>    <div class="duel-main">27p · 13r · 8a</div>    <div class="duel-meta">44,4% TC · 3P 1/2 · <span class="pm-neg">−10</span></div>  </div></div>  <span class="duel-vs">VS</span>  <div class="duel-p duel-right">  <div class="duel-info">    <div class="duel-name">S. Gilgeous-Alexander</div>    <div class="duel-main">40p · 2r · 7a</div>    <div class="duel-meta">40,0% TC · 3P 2/7 · <span class="pm-pos">+9</span></div>  </div>  <div class="m-avatar has-photo is-cutout"><img src="./assets/locked_okc_espn_4278073.png" alt="Shai Gilgeous-Alexander" /></div></div></div><div class="duel-row">  <div class="duel-p duel-left">  <div class="m-avatar has-photo is-cutout"><img src="./assets/locked_mia_espn_4278053.png" alt="Davion Mitchell" /></div>  <div class="duel-info">    <div class="duel-name">D. Mitchell</div>    <div class="duel-main">12p · 3r · 7a</div>    <div class="duel-meta">66,7% TC · 3P 1/2 · <span class="pm-neg">−15</span></div>  </div></div>  <span class="duel-vs">VS</span>  <div class="duel-p duel-right">  <div class="duel-info">    <div class="duel-name">J. McCain</div>    <div class="duel-main">24p · 6r · 3a</div>    <div class="duel-meta">50,0% TC · 3P 6/11 · <span class="pm-pos">+9</span></div>  </div>  <div class="m-avatar has-photo is-cutout"><img src="./assets/locked_okc_espn_4683778.png" alt="Jared McCain" /></div></div></div></div></article>
+<article class="game-card">  <div class="game-head">    <div class="gh-team loser"><span class="gh-code">NYK</span><span class="gh-score">102</span></div>    <span class="gh-final">FINAL</span>    <div class="gh-team winner gh-home"><span class="gh-score">121</span><span class="gh-code">PHX</span></div>  </div>  <div class="game-duels"><div class="duel-row">  <div class="duel-p duel-left">  <div class="m-avatar has-photo is-cutout"><img src="./assets/locked_nyk_espn_3136195.png" alt="Karl-Anthony Towns" /></div>  <div class="duel-info">    <div class="duel-name">K. Towns</div>    <div class="duel-main">24p · 20r · 3a</div>    <div class="duel-meta">46,2% TC · 3P 1/2 · <span class="pm-neg">−6</span></div>  </div></div>  <span class="duel-vs">VS</span>  <div class="duel-p duel-right">  <div class="duel-info">    <div class="duel-name">D. Booker</div>    <div class="duel-main">37p · 6r · 9a</div>    <div class="duel-meta">50,0% TC · 3P 2/7 · <span class="pm-pos">+19</span></div>  </div>  <div class="m-avatar has-photo is-cutout"><img src="./assets/locked_phx_espn_3136193.png" alt="Devin Booker" /></div></div></div><div class="duel-row">  <div class="duel-p duel-left">  <div class="m-avatar has-photo is-cutout"><img src="./assets/locked_nyk_espn_3934672.png" alt="Jalen Brunson" /></div>  <div class="duel-info">    <div class="duel-name">J. Brunson</div>    <div class="duel-main">24p · 2r · 6a</div>    <div class="duel-meta">34,8% TC · 3P 1/5 · <span class="pm-neg">−16</span></div>  </div></div>  <span class="duel-vs">VS</span>  <div class="duel-p duel-right">  <div class="duel-info">    <div class="duel-name">J. Bouyea</div>    <div class="duel-main">16p · 4r · 1a</div>    <div class="duel-meta">100,0% TC · 3P 4/4 · <span class="pm-pos">+12</span></div>  </div>  <div class="m-avatar has-photo is-cutout"><img src="./assets/locked_phx_espn_4280245.png" alt="Jamaree Bouyea" /></div></div></div></div></article>
+      </div>
+    </section>
+
+    
+    <section class="block" id="espanoles">
+      <style>
+        .sp-hero,.sp-none,.sp-row { background:#FBF9F4; border:1px solid #D6CEBF; }
+        .sp-hero { display:flex; gap:18px; padding:18px; margin-bottom:12px; align-items:center; flex-wrap:wrap; }
+        .sp-none { text-align:center; padding:20px 16px; margin-bottom:12px; border-top:4px solid #5C564E; }
+        .sp-hero-av-wrap { width:84px; height:84px; flex:0 0 84px; border-radius:50%; overflow:hidden; border:2px solid #D6CEBF; background:#EFE9DC; }
+        .sp-row-av-wrap { width:46px; height:46px; flex:0 0 46px; border-radius:50%; overflow:hidden; border:1px solid #D6CEBF; background:#EFE9DC; }
+        .sp-hero-av-wrap > *, .sp-row-av-wrap > * { width:100%; height:100%; object-fit:cover; display:flex; align-items:center; justify-content:center; border-radius:50%; }
+        .sp-hero-body { flex:1; min-width:240px; }
+        .sp-hero-top { display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:6px; }
+        .sp-badge { font-size:0.72rem; font-weight:700; letter-spacing:0.06em; padding:4px 10px; border-radius:4px; font-family:ui-monospace,monospace; }
+        .sp-gmsc { font-size:0.78rem; font-weight:700; background:#EFE9DC; color:#1A1917; padding:3px 9px; border-radius:4px; font-family:ui-monospace,monospace; }
+        .sp-hero-name { font-family:Georgia,serif; font-size:1.5rem; font-weight:700; color:#1A1917; line-height:1.15; }
+        .sp-hero-meta { font-size:0.86rem; color:#5C564E; margin-top:4px; }
+        .sp-stats-grid { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:8px; margin-top:12px; }
+        .sp-stats-grid > div { background:#EFE9DC; border:1px solid #D6CEBF; padding:8px 4px; text-align:center; }
+        .sp-stats-grid strong { display:block; font-family:Georgia,serif; font-size:1.15rem; color:#1A1917; }
+        .sp-stats-grid span { font-size:0.7rem; color:#5C564E; font-weight:700; font-family:ui-monospace,monospace; }
+        .sp-hero-sec { margin-top:8px; font-size:0.78rem; color:#5C564E; font-family:ui-monospace,monospace; }
+        .sp-list { display:flex; flex-direction:column; gap:8px; }
+        .sp-row { display:flex; align-items:center; gap:12px; padding:10px 14px; flex-wrap:wrap; }
+        .sp-row-main { flex:1; min-width:200px; }
+        .sp-row-name { font-family:Georgia,serif; font-weight:700; font-size:1.02rem; color:#1A1917; }
+        .sp-row-name span { font-family:ui-monospace,monospace; font-size:0.78rem; color:#5C564E; font-weight:400; }
+        .sp-row-sub { font-size:0.82rem; color:#5C564E; margin-top:2px; }
+        .sp-row-stat { text-align:right; }
+        .sp-row-stat strong { display:block; font-size:0.9rem; color:#1A1917; }
+        .sp-row-stat span { font-size:0.74rem; color:#5C564E; font-family:ui-monospace,monospace; }
+        .sp-pill { font-size:0.72rem; font-weight:700; padding:4px 10px; border-radius:4px; font-family:ui-monospace,monospace; letter-spacing:0.04em; }
+      </style>
+      <div class="section-kicker">Españoles en la NBA · 1/5 en pista</div>
+      
+        <div class="sp-hero" style="border-top:4px solid #1A1917;">
+          <div class="sp-hero-av-wrap"><div class="sp-hero-av has-photo is-cutout"><img src="./assets/locked_okc_espn_5174983.png" alt="Aday Mara" /></div></div>
+          <div class="sp-hero-body">
+            <div class="sp-hero-top">
+              <span class="sp-badge" style="background:#1A1917;color:#FBF9F4;">ÚNICO ESPAÑOL EN PISTA</span>
+              <span class="sp-gmsc">GmSc 4,7</span>
+            </div>
+            <div class="sp-hero-name">Aday Mara</div>
+            <div class="sp-hero-meta">OKC #15 · PF · vs MIA (114-109) · <strong style="color:#1F4D3A;">VICTORIA</strong></div>
+            <div class="sp-stats-grid">
+              <div><strong>6</strong><span>PTS</span></div>
+              <div><strong>7</strong><span>REB</span></div>
+              <div><strong>1</strong><span>AST</span></div>
+              <div><strong>26:08</strong><span>MIN</span></div>
+              <div><strong>1/5</strong><span>TC</span></div>
+            </div>
+            <div class="sp-hero-sec">3P 0/0 · TL 4/4 · ROB 0 · TAP 0 · PÉR 1 · +/- -3</div>
+          </div>
+        </div>
+      <div class="sp-list">
+        <div class="sp-row" style="border-left:4px solid #9E2A2B;">
+          <div class="sp-row-av-wrap"><div class="sp-row-av has-photo is-cutout"><img src="./assets/locked_lac_espn_5075626.png" alt="Baba Miller" /></div></div>
+          <div class="sp-row-main">
+            <div class="sp-row-name">Baba Miller <span>· LAC #18</span></div>
+            <div class="sp-row-sub">@ CLE (123-135) · Derecho/a pie Injury Management</div>
+          </div>
+          <span class="sp-pill" style="background:#F1DFDC;color:#9E2A2B;">BAJA</span>
+        </div>
+        <div class="sp-row" style="border-left:4px solid #D6CEBF;">
+          <div class="sp-row-av-wrap"><div class="sp-row-av has-photo is-cutout"><img src="./assets/locked_bos_espn_5175647.png" alt="Hugo González" /></div></div>
+          <div class="sp-row-main">
+            <div class="sp-row-name">Hugo González <span>· BOS #28</span></div>
+            <div class="sp-row-sub">Equipo sin partido en esta jornada</div>
+          </div>
+          <span class="sp-pill" style="background:#EFE9DC;color:#5C564E;">SIN PARTIDO</span>
+        </div>
+        <div class="sp-row" style="border-left:4px solid #D6CEBF;">
+          <div class="sp-row-av-wrap"><div class="sp-row-av has-photo is-cutout"><img src="./assets/locked_dal_espn_4593125.png" alt="Santi Aldama" /></div></div>
+          <div class="sp-row-main">
+            <div class="sp-row-name">Santi Aldama <span>· DAL #34</span></div>
+            <div class="sp-row-sub">Equipo sin partido en esta jornada</div>
+          </div>
+          <span class="sp-pill" style="background:#EFE9DC;color:#5C564E;">SIN PARTIDO</span>
+        </div>
+        <div class="sp-row" style="border-left:4px solid #D6CEBF;">
+          <div class="sp-row-av-wrap"><div class="sp-row-av has-photo is-cutout"><img src="./assets/locked_dal_espn_5279129.png" alt="Sergio de Larrea" /></div></div>
+          <div class="sp-row-main">
+            <div class="sp-row-name">Sergio de Larrea <span>· DAL #55</span></div>
+            <div class="sp-row-sub">Equipo sin partido en esta jornada</div>
+          </div>
+          <span class="sp-pill" style="background:#EFE9DC;color:#5C564E;">SIN PARTIDO</span>
+        </div></div>
+      <p class="footnote" style="margin-top:8px;">Criterio: Game Score (Hollinger) sobre box score oficial; desempate por victoria, puntos y minutos.</p>
+    </section>
+
+    <section class="block">
+      <div class="section-kicker">Pulso de la liga (Top 10 · Play-In)</div>
+      <div class="two-col">
+        <div>
+          <h3 class="conf-title">Conferencia Este</h3>
+          <table>
+            <thead><tr><th class="num">#</th><th class="trend-cell">±</th><th>Equipo</th><th class="num">Bal.</th><th class="num">JD</th><th class="num">Ú10</th><th class="num">Rac.</th></tr></thead>
+            <tbody><tr class=""><td class="num rank-num">1</td><td class="trend-cell"><span class="trend trend-flat" title="Se mantiene">—</span></td><td class="team-cell"><strong>BOS</strong> Celtics </td><td class="num">25-8</td><td class="num">—</td><td class="num">10-0</td><td class="num">W13</td></tr>
+<tr class=""><td class="num rank-num">2</td><td class="trend-cell"><span class="trend trend-flat" title="Se mantiene">—</span></td><td class="team-cell"><strong>PHI</strong> 76ers </td><td class="num">22-12</td><td class="num">3.5</td><td class="num">4-6</td><td class="num">L1</td></tr>
+<tr class=""><td class="num rank-num">3</td><td class="trend-cell"><span class="trend trend-flat" title="Se mantiene">—</span></td><td class="team-cell"><strong>DET</strong> Pistons </td><td class="num">20-13</td><td class="num">5</td><td class="num">5-5</td><td class="num">W3</td></tr>
+<tr class=""><td class="num rank-num">4</td><td class="trend-cell"><span class="trend trend-up" title="Sube 1 puesto(s)">▲1</span></td><td class="team-cell"><strong>ATL</strong> Hawks </td><td class="num">20-13</td><td class="num">5</td><td class="num">6-4</td><td class="num">W2</td></tr>
+<tr class=""><td class="num rank-num">5</td><td class="trend-cell"><span class="trend trend-down" title="Baja 1 puesto(s)">▼1</span></td><td class="team-cell"><strong>MIA</strong> Heat </td><td class="num">20-14</td><td class="num">5.5</td><td class="num">4-6</td><td class="num">L5</td></tr>
+<tr class=""><td class="num rank-num">6</td><td class="trend-cell"><span class="trend trend-flat" title="Se mantiene">—</span></td><td class="team-cell"><strong>ORL</strong> Magic </td><td class="num">18-15</td><td class="num">7</td><td class="num">6-4</td><td class="num">W1</td></tr>
+<tr class="zone-playin"><td class="num rank-num">7</td><td class="trend-cell"><span class="trend trend-flat" title="Se mantiene">—</span></td><td class="team-cell"><strong>NYK</strong> Knicks <span class="tag-pi">PI</span></td><td class="num">17-17</td><td class="num">8.5</td><td class="num">4-6</td><td class="num">L1</td></tr>
+<tr class=""><td class="num rank-num">8</td><td class="trend-cell"><span class="trend trend-up" title="Sube 1 puesto(s)">▲1</span></td><td class="team-cell"><strong>CLE</strong> Cavaliers <span class="tag-pi">PI</span></td><td class="num">16-18</td><td class="num">9.5</td><td class="num">6-4</td><td class="num">W1</td></tr>
+<tr class=""><td class="num rank-num">9</td><td class="trend-cell"><span class="trend trend-down" title="Baja 1 puesto(s)">▼1</span></td><td class="team-cell"><strong>IND</strong> Pacers <span class="tag-pi">PI</span></td><td class="num">15-19</td><td class="num">10.5</td><td class="num">6-4</td><td class="num">L1</td></tr>
+<tr class=""><td class="num rank-num">10</td><td class="trend-cell"><span class="trend trend-up" title="Sube 1 puesto(s)">▲1</span></td><td class="team-cell"><strong>TOR</strong> Raptors <span class="tag-pi">PI</span></td><td class="num">14-19</td><td class="num">11</td><td class="num">4-6</td><td class="num">W2</td></tr></tbody>
+          </table>
+        </div>
+        <div>
+          <h3 class="conf-title">Conferencia Oeste</h3>
+          <table>
+            <thead><tr><th class="num">#</th><th class="trend-cell">±</th><th>Equipo</th><th class="num">Bal.</th><th class="num">JD</th><th class="num">Ú10</th><th class="num">Rac.</th></tr></thead>
+            <tbody><tr class=""><td class="num rank-num">1</td><td class="trend-cell"><span class="trend trend-flat" title="Se mantiene">—</span></td><td class="team-cell"><strong>SAS</strong> Spurs </td><td class="num">30-6</td><td class="num">—</td><td class="num">9-1</td><td class="num">W7</td></tr>
+<tr class=""><td class="num rank-num">2</td><td class="trend-cell"><span class="trend trend-flat" title="Se mantiene">—</span></td><td class="team-cell"><strong>LAL</strong> Lakers </td><td class="num">26-8</td><td class="num">3</td><td class="num">8-2</td><td class="num">W3</td></tr>
+<tr class=""><td class="num rank-num">3</td><td class="trend-cell"><span class="trend trend-flat" title="Se mantiene">—</span></td><td class="team-cell"><strong>HOU</strong> Rockets </td><td class="num">22-11</td><td class="num">6.5</td><td class="num">4-6</td><td class="num">L3</td></tr>
+<tr class=""><td class="num rank-num">4</td><td class="trend-cell"><span class="trend trend-up" title="Sube 1 puesto(s)">▲1</span></td><td class="team-cell"><strong>DAL</strong> Mavericks </td><td class="num">20-11</td><td class="num">7.5</td><td class="num">8-2</td><td class="num">W5</td></tr>
+<tr class=""><td class="num rank-num">5</td><td class="trend-cell"><span class="trend trend-down" title="Baja 1 puesto(s)">▼1</span></td><td class="team-cell"><strong>MIN</strong> Timberwolves </td><td class="num">22-13</td><td class="num">7.5</td><td class="num">4-6</td><td class="num">L1</td></tr>
+<tr class=""><td class="num rank-num">6</td><td class="trend-cell"><span class="trend trend-flat" title="Se mantiene">—</span></td><td class="team-cell"><strong>MEM</strong> Grizzlies </td><td class="num">22-13</td><td class="num">7.5</td><td class="num">6-4</td><td class="num">L2</td></tr>
+<tr class="zone-playin"><td class="num rank-num">7</td><td class="trend-cell"><span class="trend trend-flat" title="Se mantiene">—</span></td><td class="team-cell"><strong>DEN</strong> Nuggets <span class="tag-pi">PI</span></td><td class="num">19-13</td><td class="num">9</td><td class="num">7-3</td><td class="num">W1</td></tr>
+<tr class=""><td class="num rank-num">8</td><td class="trend-cell"><span class="trend trend-flat" title="Se mantiene">—</span></td><td class="team-cell"><strong>OKC</strong> Thunder <span class="tag-pi">PI</span></td><td class="num">20-14</td><td class="num">9</td><td class="num">8-2</td><td class="num">W5</td></tr>
+<tr class=""><td class="num rank-num">9</td><td class="trend-cell"><span class="trend trend-flat" title="Se mantiene">—</span></td><td class="team-cell"><strong>POR</strong> Trail Blazers <span class="tag-pi">PI</span></td><td class="num">18-15</td><td class="num">10.5</td><td class="num">3-7</td><td class="num">W1</td></tr>
+<tr class=""><td class="num rank-num">10</td><td class="trend-cell"><span class="trend trend-flat" title="Se mantiene">—</span></td><td class="team-cell"><strong>PHX</strong> Suns <span class="tag-pi">PI</span></td><td class="num">18-16</td><td class="num">11</td><td class="num">8-2</td><td class="num">W3</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+      <p class="footnote" style="margin-top:8px;">Variación de puesto respecto al cierre de la jornada anterior: <span class="trend-up">▲</span> sube · <span class="trend-down">▼</span> baja · <span class="trend-flat">—</span> se mantiene.</p>
+    </section>
+
+    <section class="block">
+      <div class="section-kicker">Agenda próxima madrugada (hora España)</div>
+      <div class="cal-grid cols-3"><div class="cal-cell">  <div class="cal-time">01/01 · 23:00 CET</div>  <div class="cal-match">    <div class="cal-team"><strong>SAS</strong><span class="cal-rec">(30-6)</span></div>    <span class="cal-at">@</span>    <div class="cal-team"><strong>WAS</strong><span class="cal-rec">(12-22)</span></div>  </div></div><div class="cal-cell">  <div class="cal-time">02/01 · 01:30 CET</div>  <div class="cal-match">    <div class="cal-team"><strong>ORL</strong><span class="cal-rec">(18-15)</span></div>    <span class="cal-at">@</span>    <div class="cal-team"><strong>DET</strong><span class="cal-rec">(20-13)</span></div>  </div></div><div class="cal-cell">  <div class="cal-time">02/01 · 01:30 CET</div>  <div class="cal-match">    <div class="cal-team"><strong>LAC</strong><span class="cal-rec">(6-27)</span></div>    <span class="cal-at">@</span>    <div class="cal-team"><strong>TOR</strong><span class="cal-rec">(14-19)</span></div>  </div></div><div class="cal-cell">  <div class="cal-time">02/01 · 02:00 CET</div>  <div class="cal-match">    <div class="cal-team"><strong>PHI</strong><span class="cal-rec">(22-12)</span></div>    <span class="cal-at">@</span>    <div class="cal-team"><strong>MIL</strong><span class="cal-rec">(5-30)</span></div>  </div></div><div class="cal-cell">  <div class="cal-time">02/01 · 02:30 CET</div>  <div class="cal-match">    <div class="cal-team"><strong>DAL</strong><span class="cal-rec">(20-11)</span></div>    <span class="cal-at">@</span>    <div class="cal-team"><strong>HOU</strong><span class="cal-rec">(22-11)</span></div>  </div></div><div class="cal-cell">  <div class="cal-time">02/01 · 03:30 CET</div>  <div class="cal-match">    <div class="cal-team"><strong>BOS</strong><span class="cal-rec">(25-8)</span></div>    <span class="cal-at">@</span>    <div class="cal-team"><strong>UTA</strong><span class="cal-rec">(9-25)</span></div>  </div></div></div>
+    </section>
+
+    <footer class="footnote">
+      <strong>Metodología abierta:</strong> datos extraídos de la CDN oficial de la NBA (live_cdn).
+      La elección de MVP (restringida a ganadores), Quinteto Ideal y líderes por equipo usa una puntuación interna de eficiencia neta sobre box score para evitar sesgos de volumen vacío.
+      Retratos fijos por jugador y equipo (con respaldo Wikimedia Commons CC/PD si falta recorte).
+    </footer>
+  </main>
+</body>
+</html>
