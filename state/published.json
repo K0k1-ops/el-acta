@@ -63,7 +63,7 @@
     "2026-12-31": {
       "backend": "cloudflare_workers",
       "project": "el-acta",
-      "deployed_at": "2027-01-01T07:47:00.522766+01:00"
+      "deployed_at": "2027-01-01T13:08:13.579265+01:00"
     }
   },
   "youtube": {
@@ -190,6 +190,15 @@
         "title": "Resumen NBA 31/12/2026: MVP D. Mitchell (42 PTS) | El Acta #Shorts",
         "file": "content/nba/2026-12-31/social/reel_9x16.mp4",
         "uploaded_at": "2027-01-01T07:47:04.053266+01:00"
+      },
+      {
+        "slot": "lupa",
+        "video_id": "jYFPySxZUEo",
+        "url": "https://youtube.com/shorts/jYFPySxZUEo",
+        "privacy": "public",
+        "title": "Milwaukee Bucks: L12 12 derrotas seguidas | La lupa · El Acta #Shorts",
+        "file": "content/nba/2026-12-31/lupa/lupa_9x16.mp4",
+        "uploaded_at": "2027-01-01T13:09:08.130927+01:00"
       }
     ]
   },
@@ -230,6 +239,13 @@
           "chat_id": "2019064943",
           "mode": "card+buttons",
           "sent_at": "2026-12-31T13:08:50.969269+01:00"
+        }
+      ],
+      "2026-12-31": [
+        {
+          "chat_id": "2019064943",
+          "mode": "card+buttons",
+          "sent_at": "2027-01-01T13:09:06.417106+01:00"
         }
       ]
     }
@@ -390,6 +406,20 @@
           "https://el-acta.eric-mudarra.workers.dev/nba/2026-12-31/social/carousel/slide_08.jpg"
         ],
         "uploaded_at": "2027-01-01T07:47:50.765218+01:00"
+      },
+      {
+        "slot": "lupa",
+        "media_type": "CAROUSEL",
+        "media_id": "18104857193433057",
+        "creation_id": "17928136425254964",
+        "permalink": "https://www.instagram.com/p/DhpxL8NQOXX/",
+        "slide_count": 3,
+        "slide_urls": [
+          "https://el-acta.eric-mudarra.workers.dev/nba/2026-12-31/lupa/carousel/slide_01.jpg",
+          "https://el-acta.eric-mudarra.workers.dev/nba/2026-12-31/lupa/carousel/slide_02.jpg",
+          "https://el-acta.eric-mudarra.workers.dev/nba/2026-12-31/lupa/carousel/slide_03.jpg"
+        ],
+        "uploaded_at": "2027-01-01T13:09:31.896679+01:00"
       }
     ]
   }

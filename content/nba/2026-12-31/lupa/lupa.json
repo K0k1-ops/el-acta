@@ -1,0 +1,36 @@
+{
+  "score": 89.2,
+  "kind": "streak",
+  "kicker": "LA LUPA · RACHA ACTIVA",
+  "title": "Milwaukee Bucks",
+  "subtitle": "Balance 5-30 · Puesto 15 (Este)",
+  "hero": "L12",
+  "hero_sub": "12 derrotas seguidas",
+  "metrics": [
+    {
+      "label": "BALANCE",
+      "value": "5-30"
+    },
+    {
+      "label": "DIF.",
+      "value": "-11,2"
+    },
+    {
+      "label": "ÚLT. 10",
+      "value": "0-10"
+    },
+    {
+      "label": "PUESTO",
+      "value": "#15"
+    }
+  ],
+  "note": "MIL enlaza L12 con balance 5-30, diferencial -11,2 por partido y 0-10 en los diez últimos.",
+  "short_line": "Último resultado en la jornada: MIL 111-128 ATL.",
+  "person_id": null,
+  "team": "MIL",
+  "jersey": "L12",
+  "bar_pct": 14.299999999999999,
+  "bar_label": "Porcentaje de victorias: 14,3%",
+  "date_es": "31/12/2026",
+  "slate_date": "2026-12-31"
+}
