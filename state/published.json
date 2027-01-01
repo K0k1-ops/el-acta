@@ -63,7 +63,7 @@
     "2026-12-31": {
       "backend": "cloudflare_workers",
       "project": "el-acta",
-      "deployed_at": "2027-01-01T19:03:05.350580+01:00"
+      "deployed_at": "2027-01-01T19:08:09.053692+01:00"
     }
   },
   "youtube": {
@@ -200,6 +200,17 @@
         "file": "content/nba/2026-12-31/lupa/lupa_9x16.mp4",
         "uploaded_at": "2027-01-01T13:09:08.130927+01:00"
       }
+    ],
+    "2027-01-01": [
+      {
+        "slot": "previa",
+        "video_id": "mvwM0Bb5Tnk",
+        "url": "https://youtube.com/shorts/mvwM0Bb5Tnk",
+        "privacy": "public",
+        "title": "Previa NBA 01/01 (6 partidos): DAL @ HOU · 02:30 CET | El Acta #Shorts",
+        "file": "content/nba/_previews/2027-01-01/previa_9x16.mp4",
+        "uploaded_at": "2027-01-01T19:08:13.476233+01:00"
+      }
     ]
   },
   "slots": {
@@ -223,6 +234,13 @@
           "chat_id": "2019064943",
           "mode": "card+buttons",
           "sent_at": "2026-12-31T19:08:24.614070+01:00"
+        }
+      ],
+      "2027-01-01": [
+        {
+          "chat_id": "2019064943",
+          "mode": "card+buttons",
+          "sent_at": "2027-01-01T19:08:11.456557+01:00"
         }
       ]
     },
@@ -440,6 +458,21 @@
           "https://el-acta.eric-mudarra.workers.dev/nba/parte/2027-01-01/carousel/slide_07.jpg"
         ],
         "uploaded_at": "2027-01-01T19:03:45.964257+01:00"
+      },
+      {
+        "slot": "previa",
+        "media_type": "CAROUSEL",
+        "media_id": "17935519455196354",
+        "creation_id": "17928224559254964",
+        "permalink": "https://www.instagram.com/p/DhqaSnuBDxy/",
+        "slide_count": 4,
+        "slide_urls": [
+          "https://el-acta.eric-mudarra.workers.dev/nba/previa/2027-01-01/carousel/slide_01.jpg",
+          "https://el-acta.eric-mudarra.workers.dev/nba/previa/2027-01-01/carousel/slide_02.jpg",
+          "https://el-acta.eric-mudarra.workers.dev/nba/previa/2027-01-01/carousel/slide_03.jpg",
+          "https://el-acta.eric-mudarra.workers.dev/nba/previa/2027-01-01/carousel/slide_04.jpg"
+        ],
+        "uploaded_at": "2027-01-01T19:08:39.766293+01:00"
       }
     ]
   }
