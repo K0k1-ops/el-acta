@@ -1,0 +1,36 @@
+{
+  "score": 91.4,
+  "kind": "streak",
+  "kicker": "LA LUPA · RACHA ACTIVA",
+  "title": "Boston Celtics",
+  "subtitle": "Balance 26-8 · Puesto 1 (Este)",
+  "hero": "W14",
+  "hero_sub": "14 victorias seguidas",
+  "metrics": [
+    {
+      "label": "BALANCE",
+      "value": "26-8"
+    },
+    {
+      "label": "DIF.",
+      "value": "+10,6"
+    },
+    {
+      "label": "ÚLT. 10",
+      "value": "10-0"
+    },
+    {
+      "label": "PUESTO",
+      "value": "#1"
+    }
+  ],
+  "note": "BOS enlaza W14 con balance 26-8, diferencial +10,6 por partido y 10-0 en los diez últimos.",
+  "short_line": "Último resultado en la jornada: BOS 121-107 UTA.",
+  "person_id": null,
+  "team": "BOS",
+  "jersey": "W14",
+  "bar_pct": 76.5,
+  "bar_label": "Porcentaje de victorias: 76,5%",
+  "date_es": "01/01/2027",
+  "slate_date": "2027-01-01"
+}

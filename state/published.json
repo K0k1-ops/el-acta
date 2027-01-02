@@ -75,7 +75,7 @@
     "2027-01-01": {
       "backend": "cloudflare_workers",
       "project": "el-acta",
-      "deployed_at": "2027-01-02T10:17:59.110712+01:00"
+      "deployed_at": "2027-01-02T13:08:17.416073+01:00"
     }
   },
   "youtube": {
@@ -231,6 +231,15 @@
         "title": "Resumen NBA 01/01/2027: MVP C. Murray-Boyles (28 PTS) | El Acta #Shorts",
         "file": "content/nba/2027-01-01/social/reel_9x16.mp4",
         "uploaded_at": "2027-01-02T07:47:22.489125+01:00"
+      },
+      {
+        "slot": "lupa",
+        "video_id": "YFsnSnYgLKY",
+        "url": "https://youtube.com/shorts/YFsnSnYgLKY",
+        "privacy": "public",
+        "title": "Boston Celtics: W14 14 victorias seguidas | La lupa · El Acta #Shorts",
+        "file": "content/nba/2027-01-01/lupa/lupa_9x16.mp4",
+        "uploaded_at": "2027-01-02T13:08:21.144739+01:00"
       }
     ]
   },
@@ -285,6 +294,13 @@
           "chat_id": "2019064943",
           "mode": "card+buttons",
           "sent_at": "2027-01-01T13:09:06.417106+01:00"
+        }
+      ],
+      "2027-01-01": [
+        {
+          "chat_id": "2019064943",
+          "mode": "card+buttons",
+          "sent_at": "2027-01-02T13:08:18.859757+01:00"
         }
       ]
     }
