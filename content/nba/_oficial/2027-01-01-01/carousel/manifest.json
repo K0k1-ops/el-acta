@@ -1,0 +1,10 @@
+{
+  "slot": "oficial",
+  "date": "2027-01-01-01",
+  "format": "carousel_4x5",
+  "width": 1080,
+  "height": 1350,
+  "slides": [
+    "slide_01.jpg"
+  ]
+}

@@ -1,0 +1,89 @@
+{
+  "brand": "El Acta",
+  "sport": "nba",
+  "slot": "oficial",
+  "triggered": true,
+  "bundle_id": "2027-01-01-01",
+  "date": "2027-01-01",
+  "display_date_es": "1 ene 2027",
+  "source_name": "ESPN NBA Transactions",
+  "headline": "WAS corta a Anthony Gill and Tristan Vukcevic",
+  "note": "WAS corta a Anthony Gill and Tristan Vukcevic. Confirmado en el registro de transacciones (ESPN NBA Transactions, 1 ene 2027).",
+  "hero_player": {
+    "name": "Anthony Gill and Tristan Vukcevic",
+    "raw_name": "Anthony Gill and Tristan Vukcevic",
+    "role": "waive",
+    "role_label": "CORTADO POR WAS",
+    "team_dest": "",
+    "espn_id": "",
+    "headshot_file": "",
+    "stats": {},
+    "impact_score": 0.0
+  },
+  "events_count": 1,
+  "events": [
+    {
+      "tx_date": "2027-01-01",
+      "raw_date": "2027-01-01T08:00Z",
+      "display_date_es": "1 ene 2027",
+      "kind": "waive",
+      "badge_es": "CORTE",
+      "team": "WAS",
+      "team_name": "Washington Wizards",
+      "other_team": "",
+      "other_team_name": "",
+      "teams_involved": [
+        "WAS"
+      ],
+      "actions": [
+        {
+          "kind": "waive",
+          "team": "WAS",
+          "other_team": "",
+          "in_assets": [],
+          "out_assets": [
+            "Anthony Gill and Tristan Vukcevic"
+          ],
+          "players": [
+            "anthony gill and tristan vukcevic"
+          ],
+          "player_candidates": [
+            {
+              "name": "Anthony Gill and Tristan Vukcevic",
+              "slug": "anthony gill and tristan vukcevic",
+              "role": "waive",
+              "role_label": "CORTADO POR WAS",
+              "team_dest": ""
+            }
+          ],
+          "detail_es": "",
+          "summary_es": "WAS corta a Anthony Gill and Tristan Vukcevic.",
+          "raw": "Waived Fs Anthony Gill and Tristan Vukcevic."
+        }
+      ],
+      "all_players": [
+        "anthony gill and tristan vukcevic"
+      ],
+      "summary_es": "WAS corta a Anthony Gill and Tristan Vukcevic.",
+      "raw_description": "Waived Fs Anthony Gill and Tristan Vukcevic.",
+      "source_name": "ESPN NBA Transactions",
+      "source_url": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/transactions?limit=80",
+      "fetched_at_utc": "2027-01-02T09:17:26Z",
+      "raw_sha256": "0e0d64553f76ba6020584d943890d65a8537b5041263307962417734f89fb7d4",
+      "canonical_id": "e875ea2ea77b36767e6dce71",
+      "hero_player": {
+        "name": "Anthony Gill and Tristan Vukcevic",
+        "raw_name": "Anthony Gill and Tristan Vukcevic",
+        "role": "waive",
+        "role_label": "CORTADO POR WAS",
+        "team_dest": "",
+        "espn_id": "",
+        "headshot_file": "",
+        "stats": {},
+        "impact_score": 0.0
+      },
+      "headline": "WAS corta a Anthony Gill and Tristan Vukcevic"
+    }
+  ],
+  "qa_passed": true
+}

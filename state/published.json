@@ -75,7 +75,7 @@
     "2027-01-01": {
       "backend": "cloudflare_workers",
       "project": "el-acta",
-      "deployed_at": "2027-01-02T07:47:14.293265+01:00"
+      "deployed_at": "2027-01-02T10:17:59.110712+01:00"
     }
   },
   "youtube": {
