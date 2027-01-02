@@ -1,0 +1,69 @@
+{
+  "slate_date": "2027-01-01",
+  "all_passed": true,
+  "integrity_errors": [],
+  "verify": [
+    {
+      "label": "briefing.md",
+      "passed": true,
+      "checked_tokens": 120,
+      "errors": []
+    },
+    {
+      "label": "telegram.txt",
+      "passed": true,
+      "checked_tokens": 25,
+      "errors": []
+    },
+    {
+      "label": "social_caption.txt",
+      "passed": true,
+      "checked_tokens": 10,
+      "errors": []
+    },
+    {
+      "label": "thread_x.txt",
+      "passed": true,
+      "checked_tokens": 25,
+      "errors": []
+    }
+  ],
+  "linter": [
+    {
+      "label": "briefing.md",
+      "passed": true,
+      "score": 100,
+      "errors": [],
+      "warnings": []
+    },
+    {
+      "label": "telegram.txt",
+      "passed": true,
+      "score": 100,
+      "errors": [],
+      "warnings": []
+    },
+    {
+      "label": "social_caption.txt",
+      "passed": true,
+      "score": 100,
+      "errors": [],
+      "warnings": []
+    },
+    {
+      "label": "thread_x.txt",
+      "passed": true,
+      "score": 100,
+      "errors": [],
+      "warnings": []
+    }
+  ],
+  "thread_max_chars": 253,
+  "thread_within_280": true,
+  "files": [
+    "/home/runner/work/el-acta/el-acta/content/nba/2027-01-01/editorial/briefing.md",
+    "/home/runner/work/el-acta/el-acta/content/nba/2027-01-01/editorial/telegram.txt",
+    "/home/runner/work/el-acta/el-acta/content/nba/2027-01-01/editorial/social_caption.txt",
+    "/home/runner/work/el-acta/el-acta/content/nba/2027-01-01/editorial/thread_x.txt"
+  ]
+}

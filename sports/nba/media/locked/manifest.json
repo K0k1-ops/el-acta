@@ -39,6 +39,32 @@
       "team": "MIA",
       "updated_at_utc": "2027-01-01T06:46:27Z"
     },
+    "espn:3059318": {
+      "espn_id": "3059318",
+      "file": "sports/nba/media/locked/PHI/espn_3059318.png",
+      "locked": true,
+      "name": "Joel Embiid",
+      "name_slug": "joel embiid",
+      "nba_person_id": "203954",
+      "needs_review": false,
+      "previous": [],
+      "source": "espn_cutout",
+      "team": "PHI",
+      "updated_at_utc": "2027-01-02T06:46:40Z"
+    },
+    "espn:3064290": {
+      "espn_id": "3064290",
+      "file": "sports/nba/media/locked/LAC/espn_3064290.png",
+      "locked": true,
+      "name": "Aaron Gordon",
+      "name_slug": "aaron gordon",
+      "nba_person_id": "203932",
+      "needs_review": false,
+      "previous": [],
+      "source": "espn_cutout",
+      "team": "LAC",
+      "updated_at_utc": "2027-01-02T06:46:40Z"
+    },
     "espn:3064440": {
       "espn_id": "3064440",
       "file": "sports/nba/media/locked/SAC/espn_3064440.png",
@@ -64,6 +90,19 @@
       "source": "espn_cutout",
       "team": "BKN",
       "updated_at_utc": "2026-12-30T08:42:08Z"
+    },
+    "espn:3078576": {
+      "espn_id": "3078576",
+      "file": "sports/nba/media/locked/BOS/espn_3078576.png",
+      "locked": true,
+      "name": "Derrick White",
+      "name_slug": "derrick white",
+      "nba_person_id": "1628401",
+      "needs_review": false,
+      "previous": [],
+      "source": "espn_cutout",
+      "team": "BOS",
+      "updated_at_utc": "2027-01-02T06:46:40Z"
     },
     "espn:3133602": {
       "espn_id": "3133602",
@@ -351,6 +390,32 @@
       "team": "OKC",
       "updated_at_utc": "2026-12-30T08:42:07Z"
     },
+    "espn:4251": {
+      "espn_id": "4251",
+      "file": "sports/nba/media/locked/BOS/espn_4251.png",
+      "locked": true,
+      "name": "Paul George",
+      "name_slug": "paul george",
+      "nba_person_id": "202331",
+      "needs_review": false,
+      "previous": [],
+      "source": "espn_cutout",
+      "team": "BOS",
+      "updated_at_utc": "2027-01-02T06:46:39Z"
+    },
+    "espn:4277847": {
+      "espn_id": "4277847",
+      "file": "sports/nba/media/locked/ORL/espn_4277847.png",
+      "locked": true,
+      "name": "Wendell Carter Jr.",
+      "name_slug": "wendell carter jr",
+      "nba_person_id": "1628976",
+      "needs_review": false,
+      "previous": [],
+      "source": "espn_cutout",
+      "team": "ORL",
+      "updated_at_utc": "2027-01-02T06:46:39Z"
+    },
     "espn:4277905": {
       "espn_id": "4277905",
       "file": "sports/nba/media/locked/WAS/espn_4277905.png",
@@ -585,6 +650,19 @@
       "team": "MIA",
       "updated_at_utc": "2026-12-30T08:42:04Z"
     },
+    "espn:4432107": {
+      "espn_id": "4432107",
+      "file": "sports/nba/media/locked/DAL/espn_4432107.png",
+      "locked": true,
+      "name": "Marcus Sasser",
+      "name_slug": "marcus sasser",
+      "nba_person_id": "1631204",
+      "needs_review": false,
+      "previous": [],
+      "source": "espn_cutout",
+      "team": "DAL",
+      "updated_at_utc": "2027-01-02T06:46:40Z"
+    },
     "espn:4432158": {
       "espn_id": "4432158",
       "file": "sports/nba/media/locked/CLE/espn_4432158.png",
@@ -597,6 +675,32 @@
       "source": "espn_cutout",
       "team": "CLE",
       "updated_at_utc": "2027-01-01T06:46:24Z"
+    },
+    "espn:4432174": {
+      "espn_id": "4432174",
+      "file": "sports/nba/media/locked/UTA/espn_4432174.png",
+      "locked": true,
+      "name": "Cam Thomas",
+      "name_slug": "cam thomas",
+      "nba_person_id": "1630560",
+      "needs_review": false,
+      "previous": [],
+      "source": "espn_cutout",
+      "team": "UTA",
+      "updated_at_utc": "2027-01-02T06:46:40Z"
+    },
+    "espn:4432586": {
+      "espn_id": "4432586",
+      "file": "sports/nba/media/locked/TOR/espn_4432586.png",
+      "locked": true,
+      "name": "Nate Bittle",
+      "name_slug": "nate bittle",
+      "nba_person_id": "1642927",
+      "needs_review": false,
+      "previous": [],
+      "source": "espn_cutout",
+      "team": "TOR",
+      "updated_at_utc": "2027-01-02T06:46:40Z"
     },
     "espn:4432639": {
       "espn_id": "4432639",
@@ -884,6 +988,19 @@
       "team": "MEM",
       "updated_at_utc": "2026-12-30T08:42:05Z"
     },
+    "espn:5037871": {
+      "espn_id": "5037871",
+      "file": "sports/nba/media/locked/SAS/espn_5037871.png",
+      "locked": true,
+      "name": "Dylan Harper",
+      "name_slug": "dylan harper",
+      "nba_person_id": "1642844",
+      "needs_review": false,
+      "previous": [],
+      "source": "espn_cutout",
+      "team": "SAS",
+      "updated_at_utc": "2027-01-02T06:46:39Z"
+    },
     "espn:5041939": {
       "espn_id": "5041939",
       "file": "sports/nba/media/locked/DAL/espn_5041939.png",
@@ -935,6 +1052,19 @@
       "source": "espn_cutout",
       "team": "MIL",
       "updated_at_utc": "2026-12-30T08:42:06Z"
+    },
+    "espn:5093267": {
+      "espn_id": "5093267",
+      "file": "sports/nba/media/locked/TOR/espn_5093267.png",
+      "locked": true,
+      "name": "Collin Murray-Boyles",
+      "name_slug": "collin murray boyles",
+      "nba_person_id": "1642867",
+      "needs_review": false,
+      "previous": [],
+      "source": "espn_cutout",
+      "team": "TOR",
+      "updated_at_utc": "2027-01-02T06:46:39Z"
     },
     "espn:5101761": {
       "espn_id": "5101761",
@@ -1053,6 +1183,19 @@
       "team": "SAC",
       "updated_at_utc": "2027-01-01T06:46:27Z"
     },
+    "espn:5142718": {
+      "espn_id": "5142718",
+      "file": "sports/nba/media/locked/WAS/espn_5142718.png",
+      "locked": true,
+      "name": "AJ Dybantsa",
+      "name_slug": "aj dybantsa",
+      "nba_person_id": "1643407",
+      "needs_review": false,
+      "previous": [],
+      "source": "espn_cutout",
+      "team": "WAS",
+      "updated_at_utc": "2027-01-02T06:46:39Z"
+    },
     "espn:5144091": {
       "espn_id": "5144091",
       "file": "sports/nba/media/locked/NOP/espn_5144091.png",
@@ -1065,6 +1208,19 @@
       "source": "espn_cutout",
       "team": "NOP",
       "updated_at_utc": "2027-01-01T06:46:27Z"
+    },
+    "espn:5149115": {
+      "espn_id": "5149115",
+      "file": "sports/nba/media/locked/TOR/espn_5149115.png",
+      "locked": true,
+      "name": "Allen Graves",
+      "name_slug": "allen graves",
+      "nba_person_id": "1643512",
+      "needs_review": false,
+      "previous": [],
+      "source": "espn_cutout",
+      "team": "TOR",
+      "updated_at_utc": "2027-01-02T06:46:40Z"
     },
     "espn:5160992": {
       "espn_id": "5160992",
@@ -1117,6 +1273,19 @@
       "source": "espn_cutout",
       "team": "GSW",
       "updated_at_utc": "2026-12-31T06:46:32Z"
+    },
+    "espn:5238230": {
+      "espn_id": "5238230",
+      "file": "sports/nba/media/locked/WAS/espn_5238230.png",
+      "locked": true,
+      "name": "Tre Johnson",
+      "name_slug": "tre johnson",
+      "nba_person_id": "1642848",
+      "needs_review": false,
+      "previous": [],
+      "source": "espn_cutout",
+      "team": "WAS",
+      "updated_at_utc": "2027-01-02T06:46:39Z"
     },
     "espn:5254165": {
       "espn_id": "5254165",
@@ -1171,6 +1340,6 @@
       "updated_at_utc": "2026-12-30T08:42:09Z"
     }
   },
-  "updated_at_utc": "2027-01-01T06:46:29Z",
+  "updated_at_utc": "2027-01-02T06:46:40Z",
   "version": 1
 }

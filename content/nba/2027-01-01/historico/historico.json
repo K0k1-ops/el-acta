@@ -1,0 +1,35 @@
+{
+  "kind": "game",
+  "label": "ANOMALÍA",
+  "score": 115.0,
+  "hero": "+35",
+  "hero_sub": "Margen final · LAC 95-130 TOR",
+  "title": "LAC @ TOR",
+  "subtitle": "Final 95-130 · Triunfo de TOR",
+  "person_id": 0,
+  "team": "TOR",
+  "jersey": "",
+  "metrics": [
+    {
+      "label": "Visitante",
+      "value": "LAC 95"
+    },
+    {
+      "label": "Local",
+      "value": "TOR 130"
+    },
+    {
+      "label": "Diferencia",
+      "value": "+35"
+    },
+    {
+      "label": "TC visitante",
+      "value": "40.7%"
+    }
+  ],
+  "headline": "TOR cierra el partido con una renta de 35 puntos.",
+  "note": "Marcador definitivo LAC 95-130 TOR en la jornada del 2027-01-01.",
+  "slate_date": "2027-01-01",
+  "lint_ok": true,
+  "triggered": true
+}
